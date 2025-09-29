@@ -1,0 +1,169 @@
+networks:
+  microservices-net:
+    driver: bridge
+
+volumes:
+  postgres-auth-data:
+  postgres-profile-data:
+  postgres-order-data:
+  postgres-item-data:
+  postgres-cart-data:
+  kafka-data:
+
+services:
+  ### BACKEND DATABASES ###
+  postgres-auth:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: auth_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_AUTH_PASSWORD}
+    volumes:
+      - postgres-auth-data:/var/lib/postgresql/data
+    networks:
+      - microservices-net
+
+  postgres-profile:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: profile_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PROFILE_PASSWORD}
+    volumes:
+      - postgres-profile-data:/var/lib/postgresql/data
+    networks:
+      - microservices-net
+
+  postgres-order:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: order_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_ORDER_PASSWORD}
+    volumes:
+      - postgres-order-data:/var/lib/postgresql/data
+    networks:
+      - microservices-net
+
+  postgres-item:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: item_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_ITEM_PASSWORD}
+    volumes:
+      - postgres-item-data:/var/lib/postgresql/data
+    networks:
+      - microservices-net
+
+  postgres-cart:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: cart_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_CART_PASSWORD}
+    volumes:
+      - postgres-cart-data:/var/lib/postgresql/data
+    networks:
+      - microservices-net
+
+  ### KAFKA ###
+  kafka:
+    image: bitnami/kafka:3.6
+    environment:
+      KAFKA_ENABLE_KRAFT: "yes"
+      KAFKA_CFG_PROCESS_ROLES: "controller,broker"
+      KAFKA_CFG_CONTROLLER_LISTENER_NAMES: "CONTROLLER"
+      KAFKA_CFG_LISTENERS: "PLAINTEXT://:9092,CONTROLLER://:9093"
+      KAFKA_CFG_ADVERTISED_LISTENERS: "PLAINTEXT://kafka:9092"
+      KAFKA_CFG_NODE_ID: "1"
+      KAFKA_CFG_CONTROLLER_QUORUM_VOTERS: "1@kafka:9093"
+      KAFKA_CLUSTER_ID: "ibsu-cluster-1"
+      ALLOW_PLAINTEXT_LISTENER: "yes"
+    volumes:
+      - kafka-data:/bitnami
+    networks:
+      - microservices-net
+
+  ### REDIS ###
+  redis:
+    image: redis:7
+    command: [ "redis-server", "--notify-keyspace-events", "Ex" ]
+    networks:
+      - microservices-net
+
+  ### BACKEND SERVICES ###
+  eureka-server:
+    image: europe-central2-docker.pkg.dev/angels-project-469718/microservices-repo/eurekaserver:latest
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    networks:
+      - microservices-net
+
+  api-gateway:
+    image: europe-central2-docker.pkg.dev/angels-project-469718/microservices-repo/apigateway:latest
+    depends_on:
+      - eureka-server
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    networks:
+      - microservices-net
+    ports: ["8080:8080"]
+
+  auth-service:
+    image: europe-central2-docker.pkg.dev/angels-project-469718/microservices-repo/authservice:latest
+    depends_on:
+      - postgres-auth
+      - eureka-server
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    networks:
+      - microservices-net
+
+  profile-service:
+    image: europe-central2-docker.pkg.dev/angels-project-469718/microservices-repo/profileservice:latest
+    depends_on:
+      - postgres-profile
+      - eureka-server
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    networks:
+      - microservices-net
+
+  order-service:
+    image: europe-central2-docker.pkg.dev/angels-project-469718/microservices-repo/orderservice:latest
+    depends_on:
+      - postgres-order
+      - eureka-server
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    networks:
+      - microservices-net
+
+  item-service:
+    image: europe-central2-docker.pkg.dev/angels-project-469718/microservices-repo/itemservice:latest
+    depends_on:
+      - postgres-item
+      - eureka-server
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    networks:
+      - microservices-net
+
+  cart-service:
+    image: europe-central2-docker.pkg.dev/angels-project-469718/microservices-repo/cartservice:latest
+    depends_on:
+      - postgres-cart
+      - eureka-server
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    networks:
+      - microservices-net
+
+  ### FRONTEND ###
+  frontend:
+    image: europe-central2-docker.pkg.dev/angels-project-469718/microservices-repo/frontend:latest
+    depends_on:
+      - api-gateway
+    networks:
+      - microservices-net

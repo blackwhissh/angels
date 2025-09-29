@@ -1,0 +1,96 @@
+import React, { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+import { useTranslation } from "react-i18next";
+
+function LoginPage() {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const { login } = useAuth();
+
+  const [form, setForm] = useState({ username: "", password: "" });
+  const [error, setError] = useState("");
+
+  const handleChange = (e) => {
+    setForm({ ...form, [e.target.name]: e.target.value });
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+
+    try {
+      await login(form.username, form.password);
+      navigate("/"); // or any protected page
+    } catch (err) {
+      setError(t("invalidUsername"));
+    }
+  };
+
+  return (
+  <div className="flex flex-col flex-grow items-center justify-center mt-20 px-4 md:px-40 py-5">
+    <form
+      onSubmit={handleSubmit}
+      className="w-full max-w-[512px] bg-white rounded-2xl shadow-lg p-8"
+    >
+      <h2 className="text-[#181511] text-[28px] font-bold leading-tight text-center pb-3 pt-5">
+        {t("welcomeBack")}
+      </h2>
+
+      {error && (
+        <p className="text-red-600 text-sm font-medium text-center">{error}</p>
+      )}
+
+      <div className="py-3">
+        <label className="block text-[#181511] text-base font-medium pb-2">
+          {t("username")}
+        </label>
+        <input
+          type="text"
+          name="username"
+          placeholder="Enter your username"
+          value={form.username}
+          onChange={handleChange}
+          required
+          className="w-full rounded-xl border border-[#e6e1db] bg-white h-14 px-[15px] text-base text-[#181511] placeholder:text-[#897661] focus:outline-none focus:border-[#e6e1db]"
+        />
+      </div>
+
+      <div className="py-3">
+        <label className="block text-[#181511] text-base font-medium pb-2">
+          {t("password")}
+        </label>
+        <input
+          type="password"
+          name="password"
+          placeholder="Enter your password"
+          value={form.password}
+          onChange={handleChange}
+          required
+          className="w-full rounded-xl border border-[#e6e1db] bg-white h-14 px-[15px] text-base text-[#181511] placeholder:text-[#897661] focus:outline-none focus:border-[#e6e1db]"
+        />
+      </div>
+
+      <div className="py-3">
+        <button
+          type="submit"
+          className="w-full h-10 rounded-full bg-[#ec8d27] text-[#181511] font-bold text-sm tracking-wide"
+        >
+          {t("login")}
+        </button>
+      </div>
+
+      <p className="text-[#897661] text-sm text-center underline cursor-pointer">
+        {t("forgotPassword")}
+      </p>
+      <p className="text-[#897661] text-sm text-center underline cursor-pointer mt-1">
+        <Link to="/register">{t("dontHaveAccount")}</Link>
+      </p>
+    </form>
+  </div>
+);
+
+
+}
+
+export default LoginPage;

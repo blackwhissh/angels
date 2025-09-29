@@ -1,0 +1,226 @@
+package com.ibsu.auction_service.service;
+
+import com.ibsu.auction_service.exceptions.*;
+import com.ibsu.auction_service.model.Auction;
+import com.ibsu.auction_service.repository.AuctionRepository;
+import com.ibsu.auction_service.utils.AuctionCacheMapper;
+import com.ibsu.common.dto.*;
+import com.ibsu.common.enums.AuctionStatus;
+import com.ibsu.common.enums.ItemStatusEnum;
+import com.ibsu.common.exceptions.CouldNotAcquireLockException;
+import jakarta.persistence.OptimisticLockException;
+import jakarta.persistence.criteria.Predicate;
+import org.redisson.api.RLock;
+import org.redisson.api.RedissonClient;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.Duration;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.concurrent.TimeUnit;
+
+@Service
+public class AuctionService {
+    private static final Logger LOGGER = LoggerFactory.getLogger(AuctionService.class);
+    private final AuctionRepository auctionRepository;
+    private final Clock clock;
+    private final RedissonClient redissonClient;
+    private final RedisTemplate<String, AuctionCacheEntry> auctionRedisTemplate;
+    private final SimpMessagingTemplate messagingTemplate;
+    private final Duration auctionCacheTTL = Duration.ofMinutes(10);
+
+
+    public AuctionService(AuctionRepository auctionRepository, Clock clock, RedissonClient redissonClient, RedisTemplate<String, AuctionCacheEntry> auctionRedisTemplate,
+                          SimpMessagingTemplate messagingTemplate) {
+        this.auctionRepository = auctionRepository;
+        this.clock = clock;
+        this.redissonClient = redissonClient;
+        this.auctionRedisTemplate = auctionRedisTemplate;
+        this.messagingTemplate = messagingTemplate;
+    }
+
+    public Page<AuctionResponseDTO> getAllAuctions(Pageable pageable,
+                                                   String artist,
+                                                   String medium,
+                                                   String lang,
+                                                   Double minPrice,
+                                                   Double maxPrice,
+                                                   AuctionStatus auctionStatus) {
+        LOGGER.info("Getting all auctions with filters");
+
+        Page<Auction> auctions = auctionRepository.findAll((root, query, cb) -> {
+            List<Predicate> predicates = new ArrayList<>();
+
+            // Default auction status
+            predicates.add(cb.equal(root.get("status"),
+                    Objects.requireNonNullElse(auctionStatus, AuctionStatus.ACTIVE)));
+
+            // Artist filter
+            if (artist != null && !artist.isEmpty()) {
+                if ("ka".equalsIgnoreCase(lang)) {
+                    predicates.add(cb.equal(root.get("artistKa"), artist));
+                } else {
+                    predicates.add(cb.equal(root.get("artistEn"), artist));
+                }
+            }
+
+            // Medium filter
+            if (medium != null && !medium.isEmpty()) {
+                predicates.add(cb.equal(root.get("medium"), medium));
+            }
+
+            // Price filters
+            if (minPrice != null) {
+                predicates.add(cb.greaterThanOrEqualTo(root.get("price"), minPrice));
+            }
+            if (maxPrice != null) {
+                predicates.add(cb.lessThanOrEqualTo(root.get("price"), maxPrice));
+            }
+
+            return cb.and(predicates.toArray(new Predicate[0]));
+        }, pageable);
+
+        // Convert Page<Auction> -> Page<AuctionResponseDTO>
+        return auctions.map(this::mapToResponseDTO);
+    }
+
+
+    public AuctionResponseDTO getAuctionById(Long auctionId) {
+        LOGGER.info("Getting auction by id: {}", auctionId);
+        return mapToResponseDTO(
+                auctionRepository.findById(auctionId).orElseThrow(AuctionNotFoundException::new)
+        );
+    }
+
+    @Transactional
+    public BidResponseDTO safePlaceBid(Long auctionId, Long userId, long bidAmount) {
+        LOGGER.info("Trying to safe place bid: {} by user: {} for auction: {}", bidAmount, userId, auctionId);
+        String lockKey = "lock:auction:" + auctionId;
+        RLock lock = redissonClient.getLock(lockKey);
+        boolean locked = false;
+
+        try {
+            // Try to acquire distributed lock
+            locked = lock.tryLock(500, 15000, TimeUnit.MILLISECONDS);
+            if (!locked) {
+                LOGGER.error("Failed to acquire lock for auction: {}", auctionId);
+                throw new CouldNotAcquireLockException("Server busy. Please retry.");
+            }
+
+            // Load auction from DB (authoritative)
+            Auction auction = auctionRepository.findById(auctionId)
+                    .orElseThrow(AuctionNotFoundException::new);
+
+            // Validate bid
+            validateBid(auction, bidAmount);
+
+            // Apply update
+            applyBid(auction, userId, bidAmount);
+
+            // Save to DB with optimistic lock
+            try {
+                auctionRepository.save(auction);
+            } catch (OptimisticLockException ole) {
+                // Evict cache if DB update failed
+                auctionRedisTemplate.delete("auction:" + auctionId);
+                throw new AnotherBidWasPlacedException("Another bid was placed just before yours. Please try again.");
+            }
+
+            // Update cache
+            updateCache(auction);
+
+            // Notify via WebSocket
+            notifyBidUpdate(auctionId, bidAmount, userId);
+
+            long minNextBid = bidAmount + auction.getBidIncrement();
+            return new BidResponseDTO(auctionId, bidAmount, userId, "Bid placed successfully", minNextBid, auction.getAuctionStatus());
+
+        } catch (InterruptedException ie) {
+            Thread.currentThread().interrupt();
+            throw new RuntimeException("Interrupted while placing bid", ie);
+        } finally {
+            if (locked && lock.isHeldByCurrentThread()) {
+                lock.unlock();
+            }
+        }
+    }
+
+    // ------------------ PRIVATE HELPERS ------------------
+
+    private void validateBid(Auction auction, long bidAmount) {
+        LocalDateTime now = LocalDateTime.now(clock);
+
+        if (!AuctionStatus.ACTIVE.equals(auction.getAuctionStatus())) {
+            throw new AuctionInactiveException("Auction not active");
+        }
+
+        if (!auction.getEndTime().isAfter(now)) {
+            throw new AuctionAlreadyEndedException("Auction already ended");
+        }
+
+        long current = auction.getCurrentMaxBidPrice() != null ? auction.getCurrentMaxBidPrice() : auction.getStartPrice();
+
+        if (bidAmount <= current) {
+            throw new LowerBidException("Bid must be higher than current max bid: " + current);
+        }
+
+        long increment = auction.getBidIncrement();
+        long diff = bidAmount - current;
+        if (diff % increment != 0) {
+            throw new BidIncrementMismatchException("Bid must be multiple of increment: " + increment);
+        }
+    }
+
+    private void applyBid(Auction auction, Long userId, long bidAmount) {
+        auction.setCurrentMaxBidPrice(bidAmount);
+        auction.setCurrentMaxBidUserId(userId);
+        auction.setUpdatedAt(LocalDateTime.now(clock));
+    }
+
+    private void updateCache(Auction auction) {
+        AuctionCacheEntry cacheEntry = AuctionCacheMapper.fromEntity(auction);
+        auctionRedisTemplate.opsForValue().set("auction:" + auction.getAuctionId(), cacheEntry, auctionCacheTTL);
+    }
+
+    private void notifyBidUpdate(Long auctionId, long bidAmount, Long userId) {
+        BidUpdateMessage update = new BidUpdateMessage(auctionId, bidAmount, userId);
+        messagingTemplate.convertAndSend("/topic/auctions/" + auctionId, update);
+    }
+
+
+
+    private AuctionResponseDTO mapToResponseDTO(Auction auction) {
+        ItemPreviewDTO item = new ItemPreviewDTO();
+        item.setItemId(auction.getItemId());
+        item.setTitle(auction.getTitle());       // if duplicated in auction table
+        item.setDescription(auction.getDescription());
+        item.setPrice(auction.getStartPrice().doubleValue());
+        item.setArtistEn(auction.getArtistEn());
+        item.setArtistKa(auction.getArtistKa());
+        item.setImageUrl(auction.getImageUrl());
+
+        AuctionResponseDTO dto = new AuctionResponseDTO();
+        dto.setAuctionId(auction.getAuctionId());
+        dto.setStatus(auction.getAuctionStatus().name());
+        dto.setCurrentMaxBidPrice(auction.getCurrentMaxBidPrice());
+        dto.setCurrentMaxBidUserId(auction.getCurrentMaxBidUserId());
+        dto.setWinnerUserId(auction.getWinnerUserId());
+        dto.setFinalPrice(auction.getFinalPrice());
+        dto.setStartTime(auction.getStartTime());
+        dto.setEndTime(auction.getEndTime());
+        dto.setItem(item);
+
+        return dto;
+    }
+}

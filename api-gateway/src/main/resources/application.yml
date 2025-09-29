@@ -1,0 +1,35 @@
+server:
+  port: 8080
+  address: 0.0.0.0
+  forward-headers-strategy: native
+jwt:
+  secret: ${JWT_SECRET:dev-only-change-me}
+spring:
+  application:
+    name: api-gateway
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  metrics:
+    tags:
+      application: api-gateway
+  prometheus:
+    metrics:
+      export:
+        enabled: true
+  tracing:
+    sampling:
+      probability: 1.0
+  zipkin:
+    tracing:
+      endpoint: http://localhost:9411/api/v2/spans
+
+cors:
+  origins:
+    - http://localhost:3000
+    - http://localhost
+
+
