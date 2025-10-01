@@ -179,7 +179,9 @@ services:
 
   ### BACKEND SERVICES ###
   eureka-server:
-    image: europe-central2-docker.pkg.dev/angels-project-469718/microservices-repo/eurekaserver:latest
+    build:
+      context: .
+      dockerfile: eureka-server/Dockerfile
     env_file: .env.prod
     environment:
       SPRING_PROFILES_ACTIVE: docker
@@ -198,7 +200,9 @@ services:
       - microservices-net
 
   api-gateway:
-    image: europe-central2-docker.pkg.dev/angels-project-469718/microservices-repo/apigateway:latest
+    build:
+      context: .
+      dockerfile: api-gateway/Dockerfile
     env_file: .env.prod
     depends_on:
       eureka-server:
@@ -218,7 +222,9 @@ services:
     ports: ["8080:8080"]
 
   auth-service:
-    image: europe-central2-docker.pkg.dev/angels-project-469718/microservices-repo/authservice:latest
+    build:
+      context: .
+      dockerfile: auth-service/Dockerfile
     env_file: .env.prod
     depends_on:
       postgres-auth:
@@ -239,7 +245,9 @@ services:
       - microservices-net
 
   profile-service:
-    image: europe-central2-docker.pkg.dev/angels-project-469718/microservices-repo/profileservice:latest
+    build:
+      context: .
+      dockerfile: profile-service/Dockerfile
     env_file: .env.prod
     depends_on:
       postgres-profile:
@@ -260,7 +268,9 @@ services:
       - microservices-net
 
   order-service:
-    image: europe-central2-docker.pkg.dev/angels-project-469718/microservices-repo/orderservice:latest
+    build:
+      context: .
+      dockerfile: order-service/Dockerfile
     env_file: .env.prod
     depends_on:
       postgres-order:
@@ -281,7 +291,9 @@ services:
       - microservices-net
 
   item-service:
-    image: europe-central2-docker.pkg.dev/angels-project-469718/microservices-repo/itemservice:latest
+    build:
+      context: .
+      dockerfile: item-service/Dockerfile
     env_file: .env.prod
     depends_on:
       postgres-item:
@@ -302,7 +314,9 @@ services:
       - microservices-net
 
   cart-service:
-    image: europe-central2-docker.pkg.dev/angels-project-469718/microservices-repo/cartservice:latest
+    build:
+      context: .
+      dockerfile: cart-service/Dockerfile
     env_file: .env.prod
     depends_on:
       postgres-cart:
@@ -324,7 +338,9 @@ services:
 
   ### FRONTEND ###
   frontend:
-    image: europe-central2-docker.pkg.dev/angels-project-469718/microservices-repo/frontend:latest
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
     env_file: .env.prod
     depends_on:
       api-gateway:
