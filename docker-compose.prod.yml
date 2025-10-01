@@ -1,3 +1,5 @@
+version: "3.9"
+
 networks:
   microservices-net:
     driver: bridge
@@ -11,13 +13,25 @@ volumes:
   kafka-data:
 
 services:
-  ### BACKEND DATABASES ###
+  ### BACKEND DATABASES (internal only) ###
   postgres-auth:
     image: postgres:15
+    env_file: .env.prod
     environment:
       POSTGRES_DB: auth_db
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: ${POSTGRES_AUTH_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     volumes:
       - postgres-auth-data:/var/lib/postgresql/data
     networks:
@@ -25,10 +39,22 @@ services:
 
   postgres-profile:
     image: postgres:15
+    env_file: .env.prod
     environment:
       POSTGRES_DB: profile_db
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: ${POSTGRES_PROFILE_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     volumes:
       - postgres-profile-data:/var/lib/postgresql/data
     networks:
@@ -36,10 +62,22 @@ services:
 
   postgres-order:
     image: postgres:15
+    env_file: .env.prod
     environment:
       POSTGRES_DB: order_db
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: ${POSTGRES_ORDER_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     volumes:
       - postgres-order-data:/var/lib/postgresql/data
     networks:
@@ -47,10 +85,22 @@ services:
 
   postgres-item:
     image: postgres:15
+    env_file: .env.prod
     environment:
       POSTGRES_DB: item_db
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: ${POSTGRES_ITEM_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     volumes:
       - postgres-item-data:/var/lib/postgresql/data
     networks:
@@ -58,18 +108,31 @@ services:
 
   postgres-cart:
     image: postgres:15
+    env_file: .env.prod
     environment:
       POSTGRES_DB: cart_db
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: ${POSTGRES_CART_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     volumes:
       - postgres-cart-data:/var/lib/postgresql/data
     networks:
       - microservices-net
 
-  ### KAFKA ###
+  ### KAFKA (internal only) ###
   kafka:
     image: bitnami/kafka:3.6
+    env_file: .env.prod
     environment:
       KAFKA_ENABLE_KRAFT: "yes"
       KAFKA_CFG_PROCESS_ROLES: "controller,broker"
@@ -78,92 +141,202 @@ services:
       KAFKA_CFG_ADVERTISED_LISTENERS: "PLAINTEXT://kafka:9092"
       KAFKA_CFG_NODE_ID: "1"
       KAFKA_CFG_CONTROLLER_QUORUM_VOTERS: "1@kafka:9093"
-      KAFKA_CLUSTER_ID: "ibsu-cluster-1"
+      KAFKA_CLUSTER_ID: ${KAFKA_CLUSTER_ID}
       ALLOW_PLAINTEXT_LISTENER: "yes"
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/localhost/9092' || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     volumes:
       - kafka-data:/bitnami
     networks:
       - microservices-net
 
-  ### REDIS ###
+  ### REDIS (internal only) ###
   redis:
     image: redis:7
     command: [ "redis-server", "--notify-keyspace-events", "Ex" ]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     networks:
       - microservices-net
 
   ### BACKEND SERVICES ###
   eureka-server:
     image: europe-central2-docker.pkg.dev/angels-project-469718/microservices-repo/eurekaserver:latest
+    env_file: .env.prod
     environment:
       SPRING_PROFILES_ACTIVE: docker
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/localhost/8761' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     networks:
       - microservices-net
 
   api-gateway:
     image: europe-central2-docker.pkg.dev/angels-project-469718/microservices-repo/apigateway:latest
+    env_file: .env.prod
     depends_on:
-      - eureka-server
+      eureka-server:
+        condition: service_healthy
     environment:
       SPRING_PROFILES_ACTIVE: docker
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/localhost/8080' || exit 1"]
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     networks:
       - microservices-net
     ports: ["8080:8080"]
 
   auth-service:
     image: europe-central2-docker.pkg.dev/angels-project-469718/microservices-repo/authservice:latest
+    env_file: .env.prod
     depends_on:
-      - postgres-auth
-      - eureka-server
+      postgres-auth:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
     environment:
       SPRING_PROFILES_ACTIVE: docker
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/localhost/8081' || exit 1"]
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     networks:
       - microservices-net
 
   profile-service:
     image: europe-central2-docker.pkg.dev/angels-project-469718/microservices-repo/profileservice:latest
+    env_file: .env.prod
     depends_on:
-      - postgres-profile
-      - eureka-server
+      postgres-profile:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
     environment:
       SPRING_PROFILES_ACTIVE: docker
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/localhost/8083' || exit 1"]
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     networks:
       - microservices-net
 
   order-service:
     image: europe-central2-docker.pkg.dev/angels-project-469718/microservices-repo/orderservice:latest
+    env_file: .env.prod
     depends_on:
-      - postgres-order
-      - eureka-server
+      postgres-order:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
     environment:
       SPRING_PROFILES_ACTIVE: docker
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/localhost/8082' || exit 1"]
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     networks:
       - microservices-net
 
   item-service:
     image: europe-central2-docker.pkg.dev/angels-project-469718/microservices-repo/itemservice:latest
+    env_file: .env.prod
     depends_on:
-      - postgres-item
-      - eureka-server
+      postgres-item:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
     environment:
       SPRING_PROFILES_ACTIVE: docker
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/localhost/8084' || exit 1"]
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     networks:
       - microservices-net
 
   cart-service:
     image: europe-central2-docker.pkg.dev/angels-project-469718/microservices-repo/cartservice:latest
+    env_file: .env.prod
     depends_on:
-      - postgres-cart
-      - eureka-server
+      postgres-cart:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
     environment:
       SPRING_PROFILES_ACTIVE: docker
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/localhost/8086' || exit 1"]
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     networks:
       - microservices-net
 
   ### FRONTEND ###
   frontend:
     image: europe-central2-docker.pkg.dev/angels-project-469718/microservices-repo/frontend:latest
+    env_file: .env.prod
     depends_on:
-      - api-gateway
+      api-gateway:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/localhost/80' || exit 1"]
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     networks:
       - microservices-net
+    ports: ["80:80"]
