@@ -160,6 +160,10 @@ services:
   kafka:
     image: apache/kafka:3.8.1
     env_file: .env.prod
+    container_name: kafka
+    ports:
+      - "9092:9092"
+      - "9094:9094"
     environment:
       KAFKA_ENABLE_KRAFT: "yes"
       KAFKA_CFG_PROCESS_ROLES: "controller,broker"
