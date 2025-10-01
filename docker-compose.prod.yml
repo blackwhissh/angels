@@ -10,6 +10,7 @@ volumes:
   postgres-order-data:
   postgres-item-data:
   postgres-cart-data:
+  postgres-artist-data:
   kafka-data:
 
 services:
