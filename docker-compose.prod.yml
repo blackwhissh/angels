@@ -168,7 +168,7 @@ services:
       KAFKA_CFG_ADVERTISED_LISTENERS: "PLAINTEXT://kafka:9092"
       KAFKA_CFG_NODE_ID: "1"
       KAFKA_CFG_CONTROLLER_QUORUM_VOTERS: "1@kafka:9093"
-      KAFKA_CLUSTER_ID: ${KAFKA_CLUSTER_ID}
+      KAFKA_CLUSTER_ID: prod
       ALLOW_PLAINTEXT_LISTENER: "yes"
     healthcheck:
       test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/localhost/9092' || exit 1"]
@@ -192,8 +192,8 @@ services:
     ports:
       - 8079:8080
     environment:
-      - KAFKA_CLUSTERS_0_NAME=${KAFKA_CLUSTER_ID}
-      - KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS=${KAFKA_BOOTSTRAP_SERVERS}
+      - KAFKA_CLUSTERS_0_NAME=prod
+      - KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS=kafka:9092
     depends_on:
       - kafka
     networks:
