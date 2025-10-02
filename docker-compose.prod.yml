@@ -23,6 +23,17 @@ services:
       POSTGRES_DB: auction_db
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: ${POSTGRES_ARTIST_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     ports:
       - "5438:5432"
     volumes:
