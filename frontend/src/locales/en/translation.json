@@ -6,7 +6,6 @@
   "aboutDesc": "The Museum of Angels is a creative space with distinctly expressed social goals—a haven for art and artists. Just 120 steps up from Chavchavadze Street on the Naphareuli incline, you’ll see a warmly lit display window on your left, welcoming you into a positive and cozy environment. Every item in the space is exclusive and collectible: hand-painted artworks on unique materials, decorations, a variety of New Year accessories, and much more. The museum's collection changes with the seasons.",
   "featured": "Featured Paintings",
   "contact": "Contact",
-  "auction": "Auction",
   "artists": "Artists",
   "home": "Home",
   "shop": "Shop",
@@ -121,6 +120,41 @@
   "artistTypes": {
     "PAINTER": "Painter",
     "SCULPTOR": "Sculptor"
+  },
+  "auctions": {
+    "title": "Auctions",
+    "found": "auctions found",
+    "myFavorites": "My Favorites",
+    "filterArtist": "Filter by artist...",
+    "filterMedium": "Filter by medium...",
+    "minPrice": "Min price",
+    "maxPrice": "Max price",
+    "allStatuses": "All Statuses",
+    "scheduled": "Scheduled",
+    "active": "Active",
+    "ended": "Ended",
+    "closed": "Closed",
+    "viewDetails": "View Details",
+    "bidNow": "Bid Now",
+    "noAuctions": "No auctions found",
+    "noAuctionsDesc": "Try adjusting your filters or check back later."
+  },
+  "favorites": {
+    "title": "My Favorite Auctions",
+    "found": "favorite auctions",
+    "remove": "Remove from favorites",
+    "loginMessage": "Please login to view your favorite auctions.",
+    "noFavorites": "No favorite auctions yet",
+    "noFavoritesDesc": "Browse auctions and add your favorites by clicking the heart icon."
+  },
+  "auth": {
+    "loginRequired": "Login Required",
+    "login": "Login"
+  },
+  "common": {
+    "clear": "Clear",
+    "backToAuctions": "Back to Auctions",
+    "browseAuctions": "Browse Auctions"
   }
 
 

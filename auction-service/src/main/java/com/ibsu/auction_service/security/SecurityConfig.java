@@ -27,6 +27,8 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/actuator/health", "/actuator/prometheus").permitAll()
+                        .requestMatchers("/api/auctions/get-all", "/api/auctions/get/**", "/api/auctions/*/bids").permitAll()
+                        .requestMatchers("/ws/**").permitAll() // WebSocket endpoints
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(securityHeaderFilter, UsernamePasswordAuthenticationFilter.class)

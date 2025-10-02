@@ -36,6 +36,10 @@ public class JwtAuthFilter implements GatewayFilterFactory<JwtAuthFilter.Config>
                 return chain.filter(exchange);
             }
 
+            if (request.getURI().getPath().startsWith("/api/auctions/get-all")) {
+                return chain.filter(exchange);
+            }
+
             if (exchange.getRequest().getPath().toString().equals("/api/item/get-all")) {
                 return chain.filter(exchange); // Skip JWT check
             }

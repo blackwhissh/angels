@@ -17,7 +17,7 @@ const Navbar = () => {
         ]
       : []),
     { to: "/contact", label: t("contact") },
-    // { to: "/auction", label: t("auction") },
+    { to: "/auctions", label: t("auctions.title") },
     { to: "/artists", label: t("artists") }
   ];
 

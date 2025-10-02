@@ -19,7 +19,7 @@
         <module>item-service</module>
         <module>cart-service</module>
         <module>artist-service</module>
-<!--        <module>auction-service</module>-->
+        <module>auction-service</module>
     </modules>
 
     <properties>

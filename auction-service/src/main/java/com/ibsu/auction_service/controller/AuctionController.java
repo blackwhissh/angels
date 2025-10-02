@@ -3,6 +3,7 @@ package com.ibsu.auction_service.controller;
 import com.ibsu.auction_service.model.Auction;
 import com.ibsu.auction_service.model.Bid;
 import com.ibsu.auction_service.service.AuctionService;
+import com.ibsu.auction_service.service.AuctionFavoriteService;
 import com.ibsu.auction_service.service.BidService;
 import com.ibsu.common.dto.AuctionResponseDTO;
 import com.ibsu.common.dto.BidResponseDTO;
@@ -12,21 +13,26 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/auctions")
 public class AuctionController {
     private final AuctionService auctionService;
     private final BidService bidService;
+    private final AuctionFavoriteService favoriteService;
 
-    public AuctionController(AuctionService auctionService, BidService bidService) {
+    public AuctionController(AuctionService auctionService, BidService bidService, AuctionFavoriteService favoriteService) {
         this.auctionService = auctionService;
         this.bidService = bidService;
+        this.favoriteService = favoriteService;
     }
 
     // ------------------- PUBLIC ENDPOINTS -------------------
@@ -67,7 +73,7 @@ public class AuctionController {
             @PathVariable Long auctionId,
             @RequestParam long bidAmount
     ) {
-        Long userId = (Long) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        Long userId = Long.parseLong(SecurityContextHolder.getContext().getAuthentication().getPrincipal().toString());
 
         return ResponseEntity.ok(auctionService.safePlaceBid(auctionId, userId, bidAmount));
     }
@@ -78,16 +84,96 @@ public class AuctionController {
         return ResponseEntity.ok(auctionService.findAuctionsWonByUser(userId));
     }
 
+    // ------------------- FAVORITES ENDPOINTS -------------------
+
+    /** Add auction to favorites */
+    @PostMapping("/{auctionId}/favorite")
+    public ResponseEntity<Map<String, Object>> addToFavorites(@PathVariable Long auctionId) {
+        Long userId = Long.parseLong(SecurityContextHolder.getContext().getAuthentication().getPrincipal().toString());
+        
+        boolean added = favoriteService.addToFavorites(auctionId, userId);
+        long favoriteCount = favoriteService.getFavoriteCount(auctionId);
+        
+        Map<String, Object> response = new HashMap<>();
+        response.put("success", added);
+        response.put("isFavorited", true);
+        response.put("favoriteCount", favoriteCount);
+        response.put("message", added ? "Added to favorites" : "Already in favorites");
+        
+        return ResponseEntity.ok(response);
+    }
+
+    /** Remove auction from favorites */
+    @DeleteMapping("/{auctionId}/favorite")
+    public ResponseEntity<Map<String, Object>> removeFromFavorites(@PathVariable Long auctionId) {
+        Long userId = Long.parseLong(SecurityContextHolder.getContext().getAuthentication().getPrincipal().toString());
+        
+        boolean removed = favoriteService.removeFromFavorites(auctionId, userId);
+        long favoriteCount = favoriteService.getFavoriteCount(auctionId);
+        
+        Map<String, Object> response = new HashMap<>();
+        response.put("success", removed);
+        response.put("isFavorited", false);
+        response.put("favoriteCount", favoriteCount);
+        response.put("message", removed ? "Removed from favorites" : "Not in favorites");
+        
+        return ResponseEntity.ok(response);
+    }
+
+    /** Toggle favorite status */
+    @PostMapping("/{auctionId}/favorite/toggle")
+    public ResponseEntity<Map<String, Object>> toggleFavorite(@PathVariable Long auctionId) {
+        Long userId = Long.parseLong(SecurityContextHolder.getContext().getAuthentication().getPrincipal().toString());
+        
+        boolean isFavorited = favoriteService.toggleFavorite(auctionId, userId);
+        long favoriteCount = favoriteService.getFavoriteCount(auctionId);
+        
+        Map<String, Object> response = new HashMap<>();
+        response.put("success", true);
+        response.put("isFavorited", isFavorited);
+        response.put("favoriteCount", favoriteCount);
+        response.put("message", isFavorited ? "Added to favorites" : "Removed from favorites");
+        
+        return ResponseEntity.ok(response);
+    }
+
+    /** Check if auction is favorited by current user */
+    @GetMapping("/{auctionId}/favorite/status")
+    public ResponseEntity<Map<String, Object>> getFavoriteStatus(@PathVariable Long auctionId) {
+        Long userId = Long.parseLong(SecurityContextHolder.getContext().getAuthentication().getPrincipal().toString());
+        
+        boolean isFavorited = favoriteService.isFavorited(auctionId, userId);
+        long favoriteCount = favoriteService.getFavoriteCount(auctionId);
+        
+        Map<String, Object> response = new HashMap<>();
+        response.put("isFavorited", isFavorited);
+        response.put("favoriteCount", favoriteCount);
+        
+        return ResponseEntity.ok(response);
+    }
+
+    /** Get user's favorite auctions */
+    @GetMapping("/favorites")
+    public ResponseEntity<Page<AuctionResponseDTO>> getUserFavoriteAuctions(
+            @PageableDefault(page = 0, size = 9, sort = "createdAt", direction = Sort.Direction.DESC)
+            Pageable pageable
+    ) {
+        Long userId = Long.parseLong(SecurityContextHolder.getContext().getAuthentication().getPrincipal().toString());
+        return ResponseEntity.ok(auctionService.getUserFavoriteAuctions(userId, pageable));
+    }
+
     // ------------------- ADMIN ENDPOINTS -------------------
 
     /** Create new auction (admin only) */
-    @PostMapping
+    @PostMapping("/create")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
     public ResponseEntity<Auction> createAuction(@RequestBody Auction auction) {
         return ResponseEntity.ok(auctionService.createAuction(auction));
     }
 
     /** Manually close auction (admin only) */
     @PostMapping("/{auctionId}/close")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
     public ResponseEntity<String> closeAuction(@PathVariable Long auctionId) {
         auctionService.closeAuction(auctionId);
         return ResponseEntity.ok("Auction closed");

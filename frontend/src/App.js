@@ -16,6 +16,9 @@ import OrderItemPage from "./pages/OrderItemPage";
 import ContactPage from "./pages/ContactPage";
 import ArtistPage from "./pages/ArtistPage";
 import ArtistDetailsPage from "./pages/ArtistDetailsPage";
+import AuctionListPage from "./pages/AuctionListPage";
+import AuctionDetailsPage from "./pages/AuctionDetailsPage";
+import AuctionFavoritesPage from "./pages/AuctionFavoritesPage";
 // import other pages later...
 
 function App() {
@@ -38,7 +41,9 @@ function App() {
           <Route path="/orders/get/:orderId" element={<OrderItemPage />} />
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/artists" element={<ArtistPage />}/>
-          {/* <Route path="/auction" element={<AuctionPage />}/> */}
+          <Route path="/auctions" element={<AuctionListPage />}/>
+          <Route path="/auctions/favorites" element={<ProtectedRoute><AuctionFavoritesPage /></ProtectedRoute>}/>
+          <Route path="/auctions/:auctionId" element={<AuctionDetailsPage />}/>
 
         </Route>
         <Route path="/register" element={<RegisterPage />} />

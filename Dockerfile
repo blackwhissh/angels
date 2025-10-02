@@ -16,6 +16,7 @@ COPY profile-service ./profile-service
 COPY item-service ./item-service
 COPY cart-service ./cart-service
 COPY artist-service ./artist-service
+COPY auction-service ./auction-service
 COPY common ./common
 
 # Download dependencies offline (optional)

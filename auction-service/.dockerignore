@@ -1,0 +1,19 @@
+# Ignore version control
+.git
+.gitignore
+
+# Ignore IDE/editor files
+*.iml
+.idea/
+.vscode/
+
+# Ignore OS-specific files
+.DS_Store
+Thumbs.db
+
+# Ignore local environment/config
+*.log
+
+# Ignore build artifacts
+target/
+build/

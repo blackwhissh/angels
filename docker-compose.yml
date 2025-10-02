@@ -1,4 +1,17 @@
 services:
+  postgres-auction:
+    image: postgres:15
+    container_name: postgres-auction
+    environment:
+      POSTGRES_DB: auction_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 12345678
+    ports:
+      - "5438:5432"
+    volumes:
+      - postgres-auction-data:/var/lib/postgresql/data
+    networks:
+      - microservices-net
   postgres-artist:
     image: postgres:15
     container_name: postgres-artist
@@ -94,7 +107,7 @@ services:
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: broker,controller
       KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,PLAINTEXT_HOST://:9094
-      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,PLAINTEXT_HOST://localhost:9094
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092,PLAINTEXT_HOST://localhost:9094
       KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
       KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
       KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
@@ -305,6 +318,22 @@ services:
       - SPRING_PROFILES_ACTIVE=docker
     networks:
       - microservices-net
+  
+  auction-service:
+    build:
+      context: .
+      dockerfile: auction-service/Dockerfile
+    container_name: auction-service
+    ports:
+      - "8089:8089"
+    depends_on:
+      - postgres-profile
+      - eureka-server
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+    networks:
+      - microservices-net
+
 
 
 volumes:
@@ -314,6 +343,7 @@ volumes:
   postgres-item-data:
   postgres-cart-data:
   postgres-artist-data:
+  postgres-auction-data:
   kafka-data:
 
 networks:

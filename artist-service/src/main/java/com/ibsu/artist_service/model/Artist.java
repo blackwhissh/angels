@@ -1,10 +1,8 @@
 package com.ibsu.artist_service.model;
 
 import com.ibsu.common.enums.ArtistType;
-import com.ibsu.common.enums.ItemStatusEnum;
 import jakarta.persistence.*;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;

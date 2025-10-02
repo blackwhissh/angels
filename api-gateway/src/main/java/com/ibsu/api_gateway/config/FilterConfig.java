@@ -35,7 +35,7 @@ public class FilterConfig {
                 .route("profile-service", r -> r.path("/api/profile/**")
                         .filters(f -> f.filter(jwtAuthFilter.apply(new JwtAuthFilter.Config())))
                         .uri("lb://profile-service"))
-		.route("item-ws", r -> r.path("/ws-items/**")
+		        .route("item-ws", r -> r.path("/ws-items/**")
        	 	        .uri("lb://item-service"))
                 .route("item-service-open", r -> r
                         .path("/api/item/get-all-by-artist")
@@ -46,7 +46,9 @@ public class FilterConfig {
                 .route("cart-service", r -> r.path("/api/cart/**")
                         .filters(f -> f.filter(jwtAuthFilter.apply(new JwtAuthFilter.Config())))
                         .uri("lb://cart-service"))
-
+                .route("auction-service", r -> r.path("/api/auctions/**")
+                        .filters(f -> f.filter(jwtAuthFilter.apply(new JwtAuthFilter.Config())))
+                        .uri("lb://auction-service"))
                 .build();
     }
 }

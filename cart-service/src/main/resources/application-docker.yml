@@ -8,6 +8,7 @@ spring:
     # username/password remain inherited from application.yml
 
   kafka:
+    bootstrap-servers: kafka:9092
     consumer:
       bootstrap-servers: kafka:9092
       group-id: cart-service-group
@@ -15,6 +16,10 @@ spring:
       value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
       properties:
         spring.json.trusted.packages: "*"
+    producer:
+      bootstrap-servers: kafka:9092
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
 
 eureka:
   client:

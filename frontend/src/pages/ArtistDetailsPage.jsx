@@ -39,6 +39,7 @@ const ArtistDetailsPage = () => {
             size: 5
           },
         });
+        console.log(artworksRes);
 
         if (artworksRes.status === 200) {
           setArtworks(artworksRes.data.content || []);
@@ -103,9 +104,9 @@ const ArtistDetailsPage = () => {
         {/* Artwork Carousel */}
         {slides.length > 0 && (
           <>
-         // <h2 className="text-[#111618] text-xl sm:text-2xl font-semibold mb-4">
-         //   {t("artworks")}
-         //   </h2>
+          <h2 className="text-[#111618] text-xl sm:text-2xl font-semibold mb-4">
+            {t("artworks")}
+          </h2>
             <EmblaCarousel
               slides={slides.map((slide) => slide.imageUrl)}
               options={{

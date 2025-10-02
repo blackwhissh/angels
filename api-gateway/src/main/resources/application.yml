@@ -7,7 +7,8 @@ jwt:
 spring:
   application:
     name: api-gateway
-
+  kafka:
+    bootstrap-servers: localhost:9092
 management:
   endpoints:
     web:
@@ -31,5 +32,3 @@ cors:
   origins:
     - http://localhost:3000
     - http://localhost
-
-

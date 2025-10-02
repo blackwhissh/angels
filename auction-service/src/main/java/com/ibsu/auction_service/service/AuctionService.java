@@ -15,9 +15,11 @@ import org.redisson.api.RedissonClient;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -39,9 +41,13 @@ public class AuctionService {
     private final RedisTemplate<String, AuctionCacheEntry> auctionRedisTemplate;
     private final SimpMessagingTemplate messagingTemplate;
     private final Duration auctionCacheTTL = Duration.ofMinutes(10);
+    
+    @Autowired
+    private AuctionFavoriteService favoriteService;
 
 
-    public AuctionService(AuctionRepository auctionRepository, Clock clock, RedissonClient redissonClient, RedisTemplate<String, AuctionCacheEntry> auctionRedisTemplate,
+    public AuctionService(AuctionRepository auctionRepository, Clock clock, RedissonClient redissonClient, 
+                          RedisTemplate<String, AuctionCacheEntry> auctionRedisTemplate,
                           SimpMessagingTemplate messagingTemplate) {
         this.auctionRepository = auctionRepository;
         this.clock = clock;
@@ -63,7 +69,7 @@ public class AuctionService {
             List<Predicate> predicates = new ArrayList<>();
 
             // Default auction status
-            predicates.add(cb.equal(root.get("status"),
+            predicates.add(cb.equal(root.get("auctionStatus"),
                     Objects.requireNonNullElse(auctionStatus, AuctionStatus.ACTIVE)));
 
             // Artist filter
@@ -222,5 +228,101 @@ public class AuctionService {
         dto.setItem(item);
 
         return dto;
+    }
+
+    /**
+     * Get user's favorite auctions with pagination
+     */
+    @Transactional(readOnly = true)
+    public Page<AuctionResponseDTO> getUserFavoriteAuctions(Long userId, Pageable pageable) {
+        LOGGER.info("Getting favorite auctions for user: {}", userId);
+        
+        Page<Long> favoriteAuctionIds = favoriteService.getUserFavoriteAuctionIds(userId, pageable);
+        
+        if (favoriteAuctionIds.isEmpty()) {
+            return new PageImpl<>(List.of(), pageable, 0);
+        }
+        
+        List<Auction> auctions = auctionRepository.findAllById(favoriteAuctionIds.getContent());
+        List<AuctionResponseDTO> auctionDTOs = auctions.stream()
+                .map(this::mapToResponseDTO)
+                .toList();
+        
+        return new PageImpl<>(auctionDTOs, pageable, favoriteAuctionIds.getTotalElements());
+    }
+
+    /**
+     * Find auctions won by user
+     */
+    @Transactional(readOnly = true)
+    public List<Auction> findAuctionsWonByUser(Long userId) {
+        LOGGER.info("Finding auctions won by user: {}", userId);
+        return auctionRepository.findAll((root, query, criteriaBuilder) -> {
+            Predicate winnerPredicate = criteriaBuilder.equal(root.get("winnerUserId"), userId);
+            Predicate statusPredicate = criteriaBuilder.equal(root.get("auctionStatus"), AuctionStatus.CLOSED);
+            return criteriaBuilder.and(winnerPredicate, statusPredicate);
+        });
+    }
+
+    /**
+     * Create new auction
+     */
+    @Transactional
+    public Auction createAuction(Auction auction) {
+        LOGGER.info("Creating new auction for item: {}", auction.getItemId());
+        
+        // Validate auction times
+        if (auction.getStartTime().isAfter(auction.getEndTime())) {
+            throw new WrongTimesException("Start time must be before end time");
+        }
+        
+        // Check if auction already exists for this item
+        if (auctionRepository.existsByItemId(auction.getItemId())) {
+            throw new AuctionAlreadyExistsException("Auction already exists for this item");
+        }
+        
+        // Set initial status
+        LocalDateTime now = LocalDateTime.now(clock);
+        if (auction.getStartTime().isAfter(now)) {
+            auction.setAuctionStatus(AuctionStatus.SCHEDULED);
+        } else if (auction.getEndTime().isAfter(now)) {
+            auction.setAuctionStatus(AuctionStatus.ACTIVE);
+        } else {
+            auction.setAuctionStatus(AuctionStatus.ENDED);
+        }
+        
+        return auctionRepository.save(auction);
+    }
+
+    /**
+     * Manually close auction
+     */
+    @Transactional
+    public void closeAuction(Long auctionId) {
+        LOGGER.info("Manually closing auction: {}", auctionId);
+        
+        Auction auction = auctionRepository.findById(auctionId)
+                .orElseThrow(AuctionNotFoundException::new);
+        
+        if (auction.getAuctionStatus() == AuctionStatus.CLOSED) {
+            LOGGER.info("Auction {} is already closed", auctionId);
+            return;
+        }
+        
+        // Set winner and final price if there were bids
+        if (auction.getCurrentMaxBidUserId() != null) {
+            auction.setWinnerUserId(auction.getCurrentMaxBidUserId());
+            auction.setFinalPrice(auction.getCurrentMaxBidPrice());
+        }
+        
+        auction.setAuctionStatus(AuctionStatus.CLOSED);
+        auction.setUpdatedAt(LocalDateTime.now(clock));
+        
+        auctionRepository.save(auction);
+        
+        // Clear cache
+        auctionRedisTemplate.delete("auction:" + auctionId);
+        
+        LOGGER.info("Auction {} closed successfully", auctionId);
     }
 }

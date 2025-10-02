@@ -26,7 +26,7 @@ public class User {
     private Boolean isActive;
     private LocalDate registrationDate;
 
-    public User(String username, String password, RoleEnum role, String email, String phone, String firstName, String lastName, LocalDate deactivationDate, Boolean isActive) {
+    public User(String username, String password, RoleEnum role, String email, String phone, String firstName, String lastName, Boolean isActive) {
         this.username = username;
         this.password = password;
         this.role = role;
@@ -34,7 +34,6 @@ public class User {
         this.phone = phone;
         this.firstName = firstName;
         this.lastName = lastName;
-        this.deactivationDate = deactivationDate;
         this.isActive = isActive;
         this.registrationDate = LocalDate.now();
     }
