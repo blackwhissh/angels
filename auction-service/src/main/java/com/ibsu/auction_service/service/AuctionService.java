@@ -1,12 +1,14 @@
 package com.ibsu.auction_service.service;
 
+import com.ibsu.auction_service.dto.CreateAuctionDTO;
 import com.ibsu.auction_service.exceptions.*;
 import com.ibsu.auction_service.model.Auction;
+import com.ibsu.auction_service.model.Bid;
 import com.ibsu.auction_service.repository.AuctionRepository;
+import com.ibsu.auction_service.repository.BidRepository;
 import com.ibsu.auction_service.utils.AuctionCacheMapper;
 import com.ibsu.common.dto.*;
 import com.ibsu.common.enums.AuctionStatus;
-import com.ibsu.common.enums.ItemStatusEnum;
 import com.ibsu.common.exceptions.CouldNotAcquireLockException;
 import jakarta.persistence.OptimisticLockException;
 import jakarta.persistence.criteria.Predicate;
@@ -23,13 +25,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 
 @Service
@@ -44,9 +44,16 @@ public class AuctionService {
     
     @Autowired
     private AuctionFavoriteService favoriteService;
+    
+    @Autowired
+    private BidService bidService;
+    
+    @Autowired
+    private BidRepository bidRepository;
+    
 
 
-    public AuctionService(AuctionRepository auctionRepository, Clock clock, RedissonClient redissonClient, 
+    public AuctionService(AuctionRepository auctionRepository, Clock clock, RedissonClient redissonClient,
                           RedisTemplate<String, AuctionCacheEntry> auctionRedisTemplate,
                           SimpMessagingTemplate messagingTemplate) {
         this.auctionRepository = auctionRepository;
@@ -68,9 +75,10 @@ public class AuctionService {
         Page<Auction> auctions = auctionRepository.findAll((root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
 
-            // Default auction status
-            predicates.add(cb.equal(root.get("auctionStatus"),
-                    Objects.requireNonNullElse(auctionStatus, AuctionStatus.ACTIVE)));
+            if (auctionStatus != null) {
+                predicates.add(cb.equal(root.get("auctionStatus"),
+                        auctionStatus));
+            }
 
             // Artist filter
             if (artist != null && !artist.isEmpty()) {
@@ -209,8 +217,10 @@ public class AuctionService {
     private AuctionResponseDTO mapToResponseDTO(Auction auction) {
         ItemPreviewDTO item = new ItemPreviewDTO();
         item.setItemId(auction.getItemId());
-        item.setTitle(auction.getTitle());       // if duplicated in auction table
-        item.setDescription(auction.getDescription());
+        item.setTitleEn(auction.getTitleEn());
+        item.setTitleKa(auction.getTitleKa());
+        item.setDescriptionEn(auction.getDescriptionEn());
+        item.setDescriptionKa(auction.getDescriptionKa());
         item.setPrice(auction.getStartPrice().doubleValue());
         item.setArtistEn(auction.getArtistEn());
         item.setArtistKa(auction.getArtistKa());
@@ -268,7 +278,7 @@ public class AuctionService {
      * Create new auction
      */
     @Transactional
-    public Auction createAuction(Auction auction) {
+    public Auction createAuction(CreateAuctionDTO auction) {
         LOGGER.info("Creating new auction for item: {}", auction.getItemId());
         
         // Validate auction times
@@ -280,18 +290,20 @@ public class AuctionService {
         if (auctionRepository.existsByItemId(auction.getItemId())) {
             throw new AuctionAlreadyExistsException("Auction already exists for this item");
         }
-        
+        Auction newAuction = new Auction();
         // Set initial status
         LocalDateTime now = LocalDateTime.now(clock);
         if (auction.getStartTime().isAfter(now)) {
-            auction.setAuctionStatus(AuctionStatus.SCHEDULED);
+            newAuction.setAuctionStatus(AuctionStatus.SCHEDULED);
         } else if (auction.getEndTime().isAfter(now)) {
-            auction.setAuctionStatus(AuctionStatus.ACTIVE);
+            newAuction.setAuctionStatus(AuctionStatus.ACTIVE);
         } else {
-            auction.setAuctionStatus(AuctionStatus.ENDED);
+            newAuction.setAuctionStatus(AuctionStatus.ENDED);
         }
+
+        newAuction = auction.toEntity();
         
-        return auctionRepository.save(auction);
+        return auctionRepository.save(newAuction);
     }
 
     /**
@@ -324,5 +336,47 @@ public class AuctionService {
         auctionRedisTemplate.delete("auction:" + auctionId);
         
         LOGGER.info("Auction {} closed successfully", auctionId);
+    }
+
+    /**
+     * Delete auction and all related data
+     */
+    @Transactional
+    public void deleteAuction(Long auctionId) {
+        LOGGER.info("Deleting auction: {}", auctionId);
+        
+        Auction auction = auctionRepository.findById(auctionId)
+                .orElseThrow(AuctionNotFoundException::new);
+        
+        // Check if auction can be deleted (only if not closed/ended)
+        if (auction.getAuctionStatus() == AuctionStatus.CLOSED) {
+            LOGGER.warn("Auction {} is already closed, can not be deleted", auctionId);
+            throw new AuctionCanNotBeDeletedException("Cannot delete closed auction. Auction has already been finalized.");
+        }
+        
+        // Delete all related bids
+        List<Bid> bids = bidService.getBidsForAuction(auctionId);
+        if (!bids.isEmpty()) {
+            LOGGER.info("Deleting {} bids for auction {}", bids.size(), auctionId);
+            bidRepository.deleteAll(bids);
+        }
+        
+        // Delete all favorites
+        List<Long> favoriteUserIds = favoriteService.getUsersWhoFavorited(auctionId);
+        if (!favoriteUserIds.isEmpty()) {
+            LOGGER.info("Deleting {} favorites for auction {}", favoriteUserIds.size(), auctionId);
+            // Delete each favorite individually since there's no bulk delete method
+            for (Long userId : favoriteUserIds) {
+                favoriteService.removeFromFavorites(auctionId, userId);
+            }
+        }
+        
+        // Clear cache
+        auctionRedisTemplate.delete("auction:" + auctionId);
+        
+        // Delete the auction
+        auctionRepository.delete(auction);
+        
+        LOGGER.info("Auction {} deleted successfully", auctionId);
     }
 }

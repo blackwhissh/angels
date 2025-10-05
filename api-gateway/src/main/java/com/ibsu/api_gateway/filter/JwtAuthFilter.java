@@ -26,6 +26,7 @@ public class JwtAuthFilter implements GatewayFilterFactory<JwtAuthFilter.Config>
         return (exchange, chain) -> {
             ServerHttpRequest request = exchange.getRequest();
 
+            System.out.println("=== GATEWAY DEBUG ===");
             System.out.println("Gateway received request for path: " + request.getURI().getPath());
             System.out.println("Auth header: " + request.getHeaders().getFirst(HttpHeaders.AUTHORIZATION));
             String authHeader = request.getHeaders().getFirst(HttpHeaders.AUTHORIZATION);
@@ -86,10 +87,10 @@ public class JwtAuthFilter implements GatewayFilterFactory<JwtAuthFilter.Config>
                         .header("X-User-Id", claims.get("userId").toString())
                         .header("X-Role", claims.get("role").toString())
                         .build();
-
                 return chain.filter(exchange.mutate().request(mutatedRequest).build());
 
             } catch (JwtException e) {
+                System.out.println("unauthorized: " + e.getMessage());
                 return unauthorized(exchange);
             }
         };

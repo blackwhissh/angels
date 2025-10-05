@@ -1,15 +1,13 @@
 package com.ibsu.item_service.controller;
 
 import com.ibsu.common.dto.ImagePreview;
+import com.ibsu.common.dto.ItemPreviewDTO;
 import com.ibsu.common.enums.ItemStatusEnum;
 import com.ibsu.item_service.client.ArtistClient;
 import com.ibsu.item_service.dto.AddItemDTO;
-import com.ibsu.item_service.dto.PriceRangeDto;
 import com.ibsu.item_service.dto.UpdateItemDTO;
 import com.ibsu.item_service.service.ItemService;
-import com.ibsu.common.dto.ItemPreviewDTO;
 import com.ibsu.item_service.model.Item;
-import com.ibsu.item_service.repository.ItemRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -22,7 +20,6 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -40,7 +37,12 @@ public class ItemController {
     }
 
     @GetMapping("/get/{itemId}")
-    public ResponseEntity<Item> getItem(@PathVariable Long itemId) {
+    public ResponseEntity<ItemPreviewDTO> getItem(@PathVariable Long itemId) {
+        return ResponseEntity.ok(mapToDto(itemService.getItemById(itemId)));
+    }
+
+    @GetMapping("/details/{itemId}")
+    public ResponseEntity<Item> getItemDetails(@PathVariable Long itemId) {
         return ResponseEntity.ok(itemService.getItemById(itemId));
     }
 
@@ -107,7 +109,7 @@ public class ItemController {
     @PreAuthorize("hasRole('ROLE_ADMIN')")
     public ResponseEntity<Item> updateItem(@RequestBody UpdateItemDTO updateItemDTO) {
         return ResponseEntity.ok(itemService.updateItemById(
-                updateItemDTO.id(), updateItemDTO.title(), updateItemDTO.description(), updateItemDTO.price(),
+                updateItemDTO.id(), updateItemDTO.titleEn(), updateItemDTO.titleKa(), updateItemDTO.descriptionEn(), updateItemDTO.descriptionKa(), updateItemDTO.price(),
                 updateItemDTO.artistEn(), updateItemDTO.artistKa(), updateItemDTO.size(), updateItemDTO.medium(), updateItemDTO.imageFile(),
                 updateItemDTO.paintedDate()
         ));
@@ -121,7 +123,7 @@ public class ItemController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid artist name");
         }
         Item saved = itemService.addItem(
-                addItemDTO.getTitle(), addItemDTO.getDescription(), addItemDTO.getSize(),
+                addItemDTO.getTitleEn(), addItemDTO.getTitleKa(), addItemDTO.getDescriptionEn(), addItemDTO.getDescriptionKa(), addItemDTO.getSize(),
                 addItemDTO.getMedium(), addItemDTO.getPrice(), addItemDTO.getImageFile(),
                 addItemDTO.getPaintedDate(), addItemDTO.getArtistEn(), addItemDTO.getArtistKa()
         );
@@ -148,8 +150,10 @@ public class ItemController {
     private ItemPreviewDTO mapToDto(Item item) {
         return new ItemPreviewDTO(
                 item.getItemId(),
-                item.getTitle(),
-                item.getDescription(),
+                item.getTitleEn(),
+                item.getTitleKa(),
+                item.getDescriptionEn(),
+                item.getDescriptionKa(),
                 item.getPrice(),
                 item.getArtistEn(),
                 item.getArtistKa(),

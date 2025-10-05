@@ -13,8 +13,14 @@ public class Item {
     @SequenceGenerator(name = "item_id_seq", sequenceName = "item_id_seq", allocationSize = 1)
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "item_id_seq")
     private Long itemId;
-    private String title;
-    private String description;
+    @Column(name = "title_en")
+    private String titleEn;
+    @Column(name = "title_ka")
+    private String titleKa;
+    @Column(name = "description_en")
+    private String descriptionEn;
+    @Column(name = "description_ka")
+    private String descriptionKa;
     private Double price;
     private String artistEn;
     private String artistKa;
@@ -35,10 +41,12 @@ public class Item {
         this.cloudinaryPublicId = cloudinaryPublicId;
     }
 
-    public Item(String title, String description, String size, String medium, Double price,
+    public Item(String titleEn, String titleKa, String descriptionEn, String descriptionKa, String size, String medium, Double price,
                 String imageUrl, LocalDate paintedDate, String artistEn, String artistKa) {
-        this.title = title;
-        this.description = description;
+        this.titleEn = titleEn;
+        this.titleKa = titleKa;
+        this.descriptionEn = descriptionEn;
+        this.descriptionKa = descriptionKa;
         this.price = price;
         this.artistEn = artistEn;
         this.artistKa = artistKa;
@@ -61,20 +69,36 @@ public class Item {
         this.itemId = itemId;
     }
 
-    public String getTitle() {
-        return title;
+    public String getTitleEn() {
+        return titleEn;
     }
 
-    public void setTitle(String title) {
-        this.title = title;
+    public void setTitleEn(String titleEn) {
+        this.titleEn = titleEn;
     }
 
-    public String getDescription() {
-        return description;
+    public String getTitleKa() {
+        return titleKa;
     }
 
-    public void setDescription(String description) {
-        this.description = description;
+    public void setTitleKa(String titleKa) {
+        this.titleKa = titleKa;
+    }
+
+    public String getDescriptionEn() {
+        return descriptionEn;
+    }
+
+    public void setDescriptionEn(String descriptionEn) {
+        this.descriptionEn = descriptionEn;
+    }
+
+    public String getDescriptionKa() {
+        return descriptionKa;
+    }
+
+    public void setDescriptionKa(String descriptionKa) {
+        this.descriptionKa = descriptionKa;
     }
 
     public Double getPrice() {

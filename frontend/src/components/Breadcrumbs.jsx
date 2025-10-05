@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 
 const Breadcrumbs = ({ category, title, t }) => (
   <div className="flex flex-wrap gap-2 p-4 text-base text-[#607c8a] font-medium">
-    <Link to="/shop" className="hover:text-[#34b3f3] transition-colors">{t("shop")}</Link>
+    <Link to="/shop" className="hover:text-[#34b3f3] transition-colors">{t("shop.title")}</Link>
     <span>/</span>
     {category ? (
       <>

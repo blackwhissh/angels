@@ -1,14 +1,13 @@
 package com.ibsu.cart_service.service;
 
 import com.ibsu.cart_service.client.ItemClient;
-import com.ibsu.common.dto.CartItemResponseDTO;
+import com.ibsu.common.dto.LocaleItemSnapshotDTO;
 import com.ibsu.common.dto.CartResponseDTO;
-import com.ibsu.cart_service.dto.ItemDTO;
+import com.ibsu.common.dto.ItemPreviewDTO;
 import com.ibsu.cart_service.model.CartItem;
 import com.ibsu.cart_service.repository.CartItemRepository;
 import com.ibsu.common.enums.ItemStatusEnum;
 import jakarta.transaction.Transactional;
-import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -30,25 +29,28 @@ public class CartItemService {
     public CartResponseDTO getCartByUserId(Long userId) {
         List<CartItem> cartItems = cartItemRepository.findByUserId(userId);
 
-        List<CartItemResponseDTO> itemDTOs = cartItems.stream()
+        System.out.println(cartItems);
+        List<LocaleItemSnapshotDTO> itemDTOs = cartItems.stream()
                 .map(this::mapToDTO)
                 .toList();
 
         double total = itemDTOs.stream()
-                .mapToDouble(CartItemResponseDTO::getTotal)
+                .mapToDouble(LocaleItemSnapshotDTO::getPriceSnapshot)
                 .sum();
 
+        System.out.println(itemDTOs);
         return new CartResponseDTO(itemDTOs, total);
     }
 
-    public CartItem addToCart(Long userId, Long itemId, double priceSnapshot, String artistName) {
+    public CartItem addToCart(Long userId, Long itemId) {
+        ItemPreviewDTO itemById = itemClient.getItemById(itemId);
         if (cartItemRepository.existsByUserIdAndItemId(userId, itemId)) {
             throw new IllegalArgumentException("Item already in current user's cart");
         }
         if (!itemClient.getItemStatus(itemId).equals(ItemStatusEnum.AVAILABLE)) {
             throw new IllegalArgumentException("Item is not available");
         }
-        CartItem newItem = new CartItem(itemId, userId, priceSnapshot, artistName);
+        CartItem newItem = new CartItem(itemId, userId, itemById.getPrice());
         return cartItemRepository.save(newItem);
     }
 
@@ -66,17 +68,21 @@ public class CartItemService {
         return cartItemRepository.existsByUserIdAndItemId(userId, itemId);
     }
 
-    private CartItemResponseDTO mapToDTO(CartItem item) {
-        ItemDTO itemDTO = cachedItemService.getItemById(item.getItemId());
+    private LocaleItemSnapshotDTO mapToDTO(CartItem item) {
+        ItemPreviewDTO itemDTO = cachedItemService.getItemById(item.getItemId());
 
-        return new CartItemResponseDTO(
+        return new LocaleItemSnapshotDTO(
                 item.getItemId(),
-                itemDTO.getTitle(),
+                itemDTO.getTitleEn(),
+                itemDTO.getTitleKa(),
+                itemDTO.getDescriptionEn(),
+                itemDTO.getDescriptionKa(),
+                itemDTO.getArtistEn(),
+                itemDTO.getArtistKa(),
                 itemDTO.getImageUrl(),
-                item.getPriceSnapshot(),
-                item.getPriceSnapshot(),
-                item.getArtistName()
+                item.getPriceSnapshot()
         );
     }
+
 
 }

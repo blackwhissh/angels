@@ -7,9 +7,12 @@ import {
   NotificationContainer,
 } from "../components/Notification";
 import apiClient from "../services/apiClient";
+import { SkeletonCartItem } from "../components/SkeletonLoader";
+import EmptyState from "../components/EmptyState";
 
 const CartPage = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const currentLang = i18n.language;
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [checkoutLoading, setCheckoutLoading] = useState(false);
@@ -39,6 +42,7 @@ const CartPage = () => {
   }, [t]);
 
   const calculateSubtotal = () => {
+    console.log(cartItems);
     return (
       cartItems.items?.reduce((sum, item) => sum + item.priceSnapshot, 0) || 0
     );
@@ -130,7 +134,7 @@ const CartPage = () => {
   if (error)
     return (
       <div className="flex justify-center items-center min-h-screen text-red-500 text-base sm:text-lg">
-        {t("error")}: {error}
+        {t("error.title")}: {error}
       </div>
     );
 
@@ -153,26 +157,35 @@ const CartPage = () => {
                 <table className="w-full table-auto md:table-fixed">
                   <thead className="hidden md:table-header-group">
                     <tr className="bg-white">
-                      <th className="px-4 py-3 text-left text-sm font-medium text-[#111618] w-14">
+                      <th className="px-5 py-3 text-left text-sm font-medium text-[#111618] w-16">
                         {t("product")}
                       </th>
-                      <th className="px-4 py-3 text-left text-sm font-medium text-[#111618]">
+                      <th className="px-5 py-3 text-left text-sm font-medium text-[#111618] w-32">
                         {t("title")}
                       </th>
-                      <th className="px-4 py-3 text-left text-sm font-medium text-[#111618] w-24">
+                      <th className="px-5 py-3 text-left text-sm font-medium text-[#111618] w-24">
+                        {t("author")}
+                      </th>
+                      <th className="px-5 py-3 text-left text-sm font-medium text-[#111618] w-20">
                         {t("price")}
                       </th>
-                      <th className="px-4 py-3 text-left text-sm font-medium text-[#111618] w-24">
+                      <th className="px-5 py-3 text-left text-sm font-medium text-[#111618] w-20">
                         {t("action")}
                       </th>
                     </tr>
                   </thead>
                   <tbody>
-                    {cartItems.items?.length > 0 ? (
+                    {loading ? (
+                      <>
+                        <SkeletonCartItem />
+                        <SkeletonCartItem />
+                        <SkeletonCartItem />
+                      </>
+                    ) : cartItems.items?.length > 0 ? (
                       cartItems.items.map((item) => (
                         <tr
                           key={item.itemId}
-                          className="flex flex-col md:table-row border-t border-[#dbe2e6] md:border-t-0 hover:bg-gray-50 cursor-pointer transition"
+                          className="flex flex-col md:table-row border-t border-[#dbe2e6] md:border-t-0 hover:bg-gray-50 cursor-pointer transition fade-in focus-ring"
                           onClick={() => handleItemClick(item.itemId)}
                           role="link"
                           tabIndex={0}
@@ -182,31 +195,48 @@ const CartPage = () => {
                               handleItemClick(item.itemId);
                             }
                           }}
-                          aria-label={t("viewItemDetails", { name: item.itemName })}
+                          aria-label={t("viewItemDetails", { name: currentLang === 'ka' ? (item.titleKa || item.titleEn) : (item.titleEn || item.titleKa) })}
                         >
                           <td className="flex items-center gap-3 px-4 py-2 md:h-[72px] md:table-cell">
                             <span className="md:hidden font-medium text-[#111618] text-sm">
                               {t("product")}:
                             </span>
                             <div
-                              className="bg-center bg-cover rounded-full w-10 h-10"
+                              className="bg-center bg-cover rounded-full w-12 h-12 md:w-16 md:h-16 border border-gray-200"
                               style={{
-                                backgroundImage: `url(${item.itemImage})`,
+                                backgroundImage: `url(${item.imageUrl})`,
                               }}
-                              aria-label={t("productImage", { name: item.itemName })}
+                              aria-label={t("productImage", { name: currentLang === 'ka' ? (item.titleKa || item.titleEn) : (item.titleEn || item.titleKa) })}
                             ></div>
                           </td>
-                          <td className="flex items-center gap-3 px-4 py-2 md:h-[72px] md:table-cell text-[#111618] text-sm">
+                          <td className="flex flex-col gap-1 px-4 py-2 md:h-[72px] md:table-cell text-[#111618] text-sm">
                             <span className="md:hidden font-medium text-[#111618]">
-                              {t("title")}:
+                              {t("title")}: {currentLang === 'ka' ? (item.titleKa || item.titleEn) : (item.titleEn || item.titleKa)}
                             </span>
-                            {item.itemName}
+                            <span className="hidden md:block font-medium text-sm md:text-base">
+                              {currentLang === 'ka' ? (item.titleKa || item.titleEn) : (item.titleEn || item.titleKa)}
+                            </span>
+                            {item.descriptionEn || item.descriptionKa ? (
+                              <span className="text-xs md:text-sm text-[#607c8a] line-clamp-2">
+                                {currentLang === 'ka' ? (item.descriptionKa || item.descriptionEn) : (item.descriptionEn || item.descriptionKa)}
+                              </span>
+                            ) : null}
                           </td>
                           <td className="flex items-center gap-3 px-4 py-2 md:h-[72px] md:table-cell text-[#607c8a] text-sm">
                             <span className="md:hidden font-medium text-[#111618]">
-                              {t("price")}:
+                              {t("author")}: {currentLang === 'ka' ? item.artistKa : item.artistEn}
                             </span>
-                            ${item.priceSnapshot.toFixed(2)}
+                            <span className="hidden md:block font-medium">
+                              {currentLang === 'ka' ? item.artistKa : item.artistEn}
+                            </span>
+                          </td>
+                          <td className="flex items-center gap-3 px-4 py-2 md:h-[72px] md:table-cell text-[#607c8a] text-sm">
+                            <span className="md:hidden font-medium text-[#111618]">
+                              {t("price")}: ${item.priceSnapshot.toFixed(2)}
+                            </span>
+                            <span className="hidden md:block font-semibold text-lg text-[#ed8b2a]">
+                              ${item.priceSnapshot.toFixed(2)}
+                            </span>
                           </td>
                           <td className="flex items-center gap-3 px-4 py-2 md:h-[72px] md:table-cell">
                             <span className="md:hidden font-medium text-[#111618]">
@@ -217,8 +247,8 @@ const CartPage = () => {
                                 e.stopPropagation(); // Prevent row click from triggering
                                 handleRemoveItem(item.itemId);
                               }}
-                              className="text-red-500 text-sm hover:text-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-opacity-50"
-                              aria-label={t("removeItem", { name: item.itemName })}
+                              className="text-red-500 text-sm hover:text-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-opacity-50 button-press focus-ring px-2 py-1 rounded hover:bg-red-50 transition-colors"
+                              aria-label={t("removeItem", { name: currentLang === 'ka' ? (item.titleKa || item.titleEn) : (item.titleEn || item.titleKa) })}
                             >
                               {t("remove")}
                             </button>
@@ -227,11 +257,14 @@ const CartPage = () => {
                       ))
                     ) : (
                       <tr>
-                        <td
-                          colSpan="4"
-                          className="text-center py-4 text-[#607c8a] text-sm sm:text-base"
-                        >
-                          {t("yourCartIsEmpty")}
+                        <td colSpan="5" className="py-8">
+                          <EmptyState
+                            title={t("yourCartIsEmpty")}
+                            description={t("cart.emptyDescription", "Add some items to your cart to get started.")}
+                            action={true}
+                            actionText={t("cart.startShopping", "Start Shopping")}
+                            onAction={() => window.location.href = "/shop"}
+                          />
                         </td>
                       </tr>
                     )}
@@ -240,10 +273,10 @@ const CartPage = () => {
               </div>
             </div>
 
-            <div className="px-2 sm:px-4 py-3">
+            <div className="px-2 sm:px-4 py-3 bg-gray-50 rounded-lg">
               <label
                 htmlFor="deliveryType"
-                className="block text-sm sm:text-base font-medium text-[#111618] mb-1"
+                className="block text-sm sm:text-base font-medium text-[#111618] mb-2"
               >
                 {t("selectDeliveryType")}
               </label>
@@ -251,7 +284,7 @@ const CartPage = () => {
                 id="deliveryType"
                 value={deliveryType}
                 onChange={(e) => setDeliveryType(e.target.value)}
-                className="border border-[#dbe2e6] rounded-md px-3 py-2 text-sm sm:text-base w-full sm:max-w-xs"
+                className="border border-[#dbe2e6] rounded-md px-3 py-2 text-sm sm:text-base w-full sm:max-w-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#ed8b2a] focus:border-transparent"
                 aria-describedby="deliveryTypeDescription"
               >
                 <option value="ONSITE">{t("onsite")}</option>
@@ -260,45 +293,47 @@ const CartPage = () => {
               </select>
             </div>
 
-            <h3 className="text-base sm:text-lg font-bold px-2 sm:px-4 pt-4 pb-2 text-[#111618]">
-              {t("orderSummary")}
-            </h3>
-            <div className="px-2 sm:px-4 py-2">
-              <div className="flex justify-between py-2">
-                <p className="text-[#607c8a] text-sm sm:text-base">
-                  {t("subtotal")}
-                </p>
-                <p className="text-[#111618] text-sm sm:text-base">
-                  ${calculateSubtotal().toFixed(2)}
-                </p>
-              </div>
-              <div className="flex justify-between py-2">
-                <p className="text-[#607c8a] text-sm sm:text-base">
-                  {t("shipping")}
-                </p>
-                <p className="text-[#111618] text-sm sm:text-base">
-                  {deliveryType === "ONSITE"
-                    ? "Free"
-                    : deliveryType === "TBILISI"
-                    ? "$5.00"
-                    : "$10.00"}
-                </p>
-              </div>
-              <div className="flex justify-between py-2 border-t border-[#dbe2e6] mt-2 pt-2">
-                <p className="text-[#607c8a] text-sm sm:text-base font-medium">
-                  {t("total")}
-                </p>
-                <p className="text-[#111618] text-sm sm:text-base font-medium">
-                  $
-                  {(
-                    calculateSubtotal() +
-                    (deliveryType === "ONSITE"
-                      ? 0
+            <div className="px-2 sm:px-4 py-3 bg-gray-50 rounded-lg">
+              <h3 className="text-base sm:text-lg font-bold pb-3 text-[#111618]">
+                {t("orderSummary")}
+              </h3>
+              <div className="space-y-2">
+                <div className="flex justify-between py-1">
+                  <p className="text-[#607c8a] text-sm sm:text-base">
+                    {t("subtotal")} ({cartItems.items?.length || 0})
+                  </p>
+                  <p className="text-[#111618] text-sm sm:text-base font-medium">
+                    ${calculateSubtotal().toFixed(2)}
+                  </p>
+                </div>
+                <div className="flex justify-between py-1">
+                  <p className="text-[#607c8a] text-sm sm:text-base">
+                    {t("shipping")}
+                  </p>
+                  <p className="text-[#111618] text-sm sm:text-base font-medium">
+                    {deliveryType === "ONSITE"
+                      ? t("free", "Free")
                       : deliveryType === "TBILISI"
-                      ? 5
-                      : 10)
-                  ).toFixed(2)}
-                </p>
+                      ? "$5.00"
+                      : "$10.00"}
+                  </p>
+                </div>
+                <div className="flex justify-between py-2 border-t border-[#dbe2e6] mt-2 pt-2">
+                  <p className="text-[#111618] text-sm sm:text-base font-bold">
+                    {t("total")}
+                  </p>
+                  <p className="text-[#ed8b2a] text-lg sm:text-xl font-bold">
+                    $
+                    {(
+                      calculateSubtotal() +
+                      (deliveryType === "ONSITE"
+                        ? 0
+                        : deliveryType === "TBILISI"
+                        ? 5
+                        : 10)
+                    ).toFixed(2)}
+                  </p>
+                </div>
               </div>
             </div>
 
@@ -331,7 +366,7 @@ const CartPage = () => {
                   checkoutLoading ||
                   !isNoticeChecked
                 }
-                className={`rounded-full h-10 sm:h-12 px-4 sm:px-6 text-sm sm:text-base font-bold w-full sm:w-auto flex items-center justify-center gap-2 transition-colors ${
+                className={`rounded-full h-10 sm:h-12 px-4 sm:px-6 text-sm sm:text-base font-bold w-full sm:w-auto flex items-center justify-center gap-2 transition-colors button-press focus-ring ${
                   !cartItems.items?.length ||
                   checkoutLoading ||
                   !isNoticeChecked

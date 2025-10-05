@@ -6,8 +6,10 @@ import org.springframework.web.multipart.MultipartFile;
 import java.time.LocalDate;
 
 public class AddItemDTO {
-    private String title;
-    private String description;
+    private String titleEn;
+    private String titleKa;
+    private String descriptionEn;
+    private String descriptionKa;
     private String size;
     private String medium;
     private double price;
@@ -17,20 +19,36 @@ public class AddItemDTO {
     private String artistKa;
     private ItemStatusEnum itemStatus;
 
-    public String getTitle() {
-        return title;
+    public String getTitleEn() {
+        return titleEn;
     }
 
-    public void setTitle(String title) {
-        this.title = title;
+    public void setTitleEn(String titleEn) {
+        this.titleEn = titleEn;
     }
 
-    public String getDescription() {
-        return description;
+    public String getTitleKa() {
+        return titleKa;
     }
 
-    public void setDescription(String description) {
-        this.description = description;
+    public void setTitleKa(String titleKa) {
+        this.titleKa = titleKa;
+    }
+
+    public String getDescriptionEn() {
+        return descriptionEn;
+    }
+
+    public void setDescriptionEn(String descriptionEn) {
+        this.descriptionEn = descriptionEn;
+    }
+
+    public String getDescriptionKa() {
+        return descriptionKa;
+    }
+
+    public void setDescriptionKa(String descriptionKa) {
+        this.descriptionKa = descriptionKa;
     }
 
     public String getSize() {

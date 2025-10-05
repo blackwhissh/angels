@@ -1,9 +1,14 @@
 package com.ibsu.common.dto;
 
-public class ItemPreviewDTO {
+import java.io.Serializable;
+
+public class ItemPreviewDTO implements Serializable {
+    private static final long serialVersionUID = 1L;
     private Long itemId;
-    private String title;
-    private String description;
+    private String titleEn;
+    private String titleKa;
+    private String descriptionEn;
+    private String descriptionKa;
     private Double price;
     private String artistEn;
     private String artistKa;
@@ -12,11 +17,13 @@ public class ItemPreviewDTO {
     public ItemPreviewDTO() {
     }
 
-    public ItemPreviewDTO(Long itemId, String title, String description, Double price,
+    public ItemPreviewDTO(Long itemId, String titleEn, String titleKa, String descriptionEn, String descriptionKa, Double price,
                           String artistEn, String artistKa, String imageUrl) {
         this.itemId = itemId;
-        this.title = title;
-        this.description = description;
+        this.titleEn = titleEn;
+        this.titleKa = titleKa;
+        this.descriptionEn = descriptionEn;
+        this.descriptionKa = descriptionKa;
         this.price = price;
         this.artistEn = artistEn;
         this.artistKa = artistKa;
@@ -31,20 +38,36 @@ public class ItemPreviewDTO {
         this.itemId = itemId;
     }
 
-    public String getTitle() {
-        return title;
+    public String getTitleEn() {
+        return titleEn;
     }
 
-    public void setTitle(String title) {
-        this.title = title;
+    public void setTitleEn(String titleEn) {
+        this.titleEn = titleEn;
     }
 
-    public String getDescription() {
-        return description;
+    public String getTitleKa() {
+        return titleKa;
     }
 
-    public void setDescription(String description) {
-        this.description = description;
+    public void setTitleKa(String titleKa) {
+        this.titleKa = titleKa;
+    }
+
+    public String getDescriptionEn() {
+        return descriptionEn;
+    }
+
+    public void setDescriptionEn(String descriptionEn) {
+        this.descriptionEn = descriptionEn;
+    }
+
+    public String getDescriptionKa() {
+        return descriptionKa;
+    }
+
+    public void setDescriptionKa(String descriptionKa) {
+        this.descriptionKa = descriptionKa;
     }
 
     public Double getPrice() {

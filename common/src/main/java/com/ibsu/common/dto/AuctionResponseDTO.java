@@ -16,6 +16,14 @@ public class AuctionResponseDTO {
     private LocalDateTime startTime;
     private LocalDateTime endTime;
 
+    // Locale-specific fields
+    private String titleEn;
+    private String titleKa;
+    private String descriptionEn;
+    private String descriptionKa;
+    private String artistEn;
+    private String artistKa;
+
     // Item info (from item-service)
     private ItemPreviewDTO item;
 
@@ -24,7 +32,9 @@ public class AuctionResponseDTO {
 
     public AuctionResponseDTO(Long auctionId, String status, Long currentMaxBidPrice,
                               Long currentMaxBidUserId, Long winnerUserId, Long finalPrice,
-                              LocalDateTime startTime, LocalDateTime endTime, ItemPreviewDTO item) {
+                              LocalDateTime startTime, LocalDateTime endTime, String titleEn, String titleKa,
+                              String descriptionEn, String descriptionKa, String artistEn, String artistKa,
+                              ItemPreviewDTO item) {
         this.auctionId = auctionId;
         this.status = status;
         this.currentMaxBidPrice = currentMaxBidPrice;
@@ -33,6 +43,12 @@ public class AuctionResponseDTO {
         this.finalPrice = finalPrice;
         this.startTime = startTime;
         this.endTime = endTime;
+        this.titleEn = titleEn;
+        this.titleKa = titleKa;
+        this.descriptionEn = descriptionEn;
+        this.descriptionKa = descriptionKa;
+        this.artistEn = artistEn;
+        this.artistKa = artistKa;
         this.item = item;
     }
 
@@ -106,5 +122,53 @@ public class AuctionResponseDTO {
 
     public void setItem(ItemPreviewDTO item) {
         this.item = item;
+    }
+
+    public String getTitleEn() {
+        return titleEn;
+    }
+
+    public void setTitleEn(String titleEn) {
+        this.titleEn = titleEn;
+    }
+
+    public String getTitleKa() {
+        return titleKa;
+    }
+
+    public void setTitleKa(String titleKa) {
+        this.titleKa = titleKa;
+    }
+
+    public String getDescriptionEn() {
+        return descriptionEn;
+    }
+
+    public void setDescriptionEn(String descriptionEn) {
+        this.descriptionEn = descriptionEn;
+    }
+
+    public String getDescriptionKa() {
+        return descriptionKa;
+    }
+
+    public void setDescriptionKa(String descriptionKa) {
+        this.descriptionKa = descriptionKa;
+    }
+
+    public String getArtistEn() {
+        return artistEn;
+    }
+
+    public void setArtistEn(String artistEn) {
+        this.artistEn = artistEn;
+    }
+
+    public String getArtistKa() {
+        return artistKa;
+    }
+
+    public void setArtistKa(String artistKa) {
+        this.artistKa = artistKa;
     }
 }

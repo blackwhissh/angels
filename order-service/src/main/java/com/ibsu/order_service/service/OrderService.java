@@ -1,8 +1,7 @@
 package com.ibsu.order_service.service;
 
-import com.ibsu.common.dto.CartItemResponseDTO;
 import com.ibsu.common.dto.CartResponseDTO;
-import com.ibsu.common.dto.OrderItemResponseDTO;
+import com.ibsu.common.dto.LocaleItemSnapshotDTO;
 import com.ibsu.common.enums.DeliveryTypeEnum;
 import com.ibsu.common.enums.OrderStatusEnum;
 import com.ibsu.common.event.ItemsReservedEvent;
@@ -79,17 +78,19 @@ public class OrderService {
         }
 
         List<OrderItem> orderItems = new ArrayList<>();
-        for (CartItemResponseDTO cartItem : cart.getItems()) {
+        for (LocaleItemSnapshotDTO cartItem : cart.getItems()) {
             OrderItem orderItem = new OrderItem();
             orderItem.setItemId(cartItem.getItemId());
-            orderItem.setItemName(cartItem.getItemName());
-            orderItem.setItemImage(cartItem.getItemImage());
+            orderItem.setItemNameEn(cartItem.getTitleEn());
+            orderItem.setItemNameKa(cartItem.getTitleKa());
+            orderItem.setItemImage(cartItem.getImageUrl());
             orderItem.setPriceSnapshot(cartItem.getPriceSnapshot());
-            orderItem.setArtistName(cartItem.getArtistName());
+            orderItem.setArtistNameEn(cartItem.getArtistEn());
+            orderItem.setArtistNameKa(cartItem.getArtistKa());
             orderItems.add(orderItem);
         }
         List<Long> cartItemIds = new ArrayList<>();
-        for (CartItemResponseDTO cartItem : cart.getItems()) {
+        for (LocaleItemSnapshotDTO cartItem : cart.getItems()) {
             cartItemIds.add(cartItem.getItemId());
         }
         for (Long id : cartItemIds) {
@@ -100,8 +101,16 @@ public class OrderService {
         }
         double totalPrice = cart.getTotalPrice();
         switch (deliveryType) {
-            case OUT -> totalPrice += 10;
-            case TBILISI -> totalPrice += 5;
+            case OUT:
+                totalPrice += 10;
+                break;
+            case TBILISI:
+                totalPrice += 5;
+                break;
+            case ONSITE:
+            default:
+                // No additional cost for onsite delivery
+                break;
         }
         Order order = new Order();
         order.setUserId(userId);
@@ -118,15 +127,20 @@ public class OrderService {
 
         cartClient.clearCart();
 
-        List<OrderItemResponseDTO> itemDTOs = new ArrayList<>();
+        List<LocaleItemSnapshotDTO> itemDTOs = new ArrayList<>();
         List<Long> itemIds = new ArrayList<>();
         for (OrderItem item : savedOrder.getItems()) {
-            OrderItemResponseDTO itemDTO = new OrderItemResponseDTO();
-            itemDTO.setItemId(item.getItemId());
-            itemDTO.setItemName(item.getItemName());
-            itemDTO.setItemImage(item.getItemImage());
-            itemDTO.setPriceSnapshot(item.getPriceSnapshot());
-            itemDTO.setArtistName(item.getArtistName());
+            LocaleItemSnapshotDTO itemDTO = new LocaleItemSnapshotDTO(
+                item.getItemId(),
+                item.getItemNameEn(),
+                item.getItemNameKa(),
+                null, // OrderItem doesn't have description
+                null,
+                item.getArtistNameEn(),
+                item.getArtistNameKa(),
+                item.getItemImage(),
+                item.getPriceSnapshot()
+            );
             itemDTOs.add(itemDTO);
             itemIds.add(item.getItemId());
         }
@@ -169,10 +183,11 @@ public class OrderService {
     public OrderResponseDTO getOrderDetails(Long userId, Long id) {
         LOGGER.info("Retrieving order details for userId: {}", userId);
         Order order = orderRepository.findById(id).orElseThrow(() -> new OrderNotFoundException("Order not found: " + id));
-        List<OrderItemResponseDTO> orderItems = orderItemRepository.findByOrderIdAndOrder_UserId(id, userId);
+        List<LocaleItemSnapshotDTO> orderItems = orderItemRepository.findByOrderIdAndOrder_UserId(id, userId);
         if (orderItems == null || orderItems.isEmpty()) {
             throw new  OrderItemsNotFoundException("Order items not found!");
         }
+        
         return new OrderResponseDTO(
                 order.getId(), userId, order.getTotalPrice(),
                 order.getCreatedAt(), orderItems, order.getOrderStatus(), order.getDeliveryType()
@@ -244,9 +259,9 @@ public class OrderService {
         }
     }
 
-    private List<Long> getItemIds(List<OrderItemResponseDTO> orderItems) {
+    private List<Long> getItemIds(List<LocaleItemSnapshotDTO> orderItems) {
         List<Long> itemIds = new ArrayList<>();
-        for (OrderItemResponseDTO orderItem : orderItems) {
+        for (LocaleItemSnapshotDTO orderItem : orderItems) {
             itemIds.add(orderItem.getItemId());
         }
         return itemIds;

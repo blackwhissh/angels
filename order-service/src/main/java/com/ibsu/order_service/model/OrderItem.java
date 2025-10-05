@@ -13,23 +13,27 @@ public class OrderItem {
 
     private Long itemId;
 
-    private String itemName;
+    private String itemNameEn;
+    private String itemNameKa;
 
     private String itemImage;
 
     private Double priceSnapshot;
 
-    private String artistName;
+    private String artistNameEn;
+    private String artistNameKa;
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "order_id")
     private Order order;
 
-    public OrderItem(Long itemId, String itemName, String itemImage, Double priceSnapshot, String artistName) {
+    public OrderItem(Long itemId, String itemNameEn, String itemNameKa, String itemImage, Double priceSnapshot, String artistNameEn, String artistNameKa) {
         this.itemId = itemId;
-        this.itemName = itemName;
+        this.itemNameEn = itemNameEn;
+        this.itemNameKa = itemNameKa;
         this.itemImage = itemImage;
         this.priceSnapshot = priceSnapshot;
-        this.artistName = artistName;
+        this.artistNameEn = artistNameEn;
+        this.artistNameKa = artistNameKa;
     }
 
     public OrderItem() {
@@ -49,14 +53,6 @@ public class OrderItem {
 
     public void setItemId(Long itemId) {
         this.itemId = itemId;
-    }
-
-    public String getItemName() {
-        return itemName;
-    }
-
-    public void setItemName(String itemName) {
-        this.itemName = itemName;
     }
 
     public String getItemImage() {
@@ -83,12 +79,36 @@ public class OrderItem {
         this.order = order;
     }
 
-    public String getArtistName() {
-        return artistName;
+    public String getItemNameEn() {
+        return itemNameEn;
     }
 
-    public void setArtistName(String artistName) {
-        this.artistName = artistName;
+    public void setItemNameEn(String itemNameEn) {
+        this.itemNameEn = itemNameEn;
+    }
+
+    public String getItemNameKa() {
+        return itemNameKa;
+    }
+
+    public void setItemNameKa(String itemNameKa) {
+        this.itemNameKa = itemNameKa;
+    }
+
+    public String getArtistNameEn() {
+        return artistNameEn;
+    }
+
+    public void setArtistNameEn(String artistNameEn) {
+        this.artistNameEn = artistNameEn;
+    }
+
+    public String getArtistNameKa() {
+        return artistNameKa;
+    }
+
+    public void setArtistNameKa(String artistNameKa) {
+        this.artistNameKa = artistNameKa;
     }
 }
 

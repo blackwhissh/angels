@@ -2,13 +2,14 @@ package com.ibsu.item_service.service;
 
 import com.ibsu.common.dto.ImagePreview;
 import com.ibsu.common.enums.ItemStatusEnum;
+import com.ibsu.common.event.ItemDeletedEvent;
+import com.ibsu.item_service.kafka.ItemEventProducer;
 import com.ibsu.item_service.model.Item;
 import com.ibsu.item_service.repository.ItemRepository;
 import jakarta.persistence.criteria.Predicate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,19 +28,21 @@ public class ItemService {
     private final static Logger LOGGER = LoggerFactory.getLogger(ItemService.class);
     private final ItemRepository itemRepository;
     private final CloudinaryService cloudinaryService;
+    private final ItemEventProducer itemEventProducer;
 
-    public ItemService(ItemRepository itemRepository, CloudinaryService cloudinaryService) {
+    public ItemService(ItemRepository itemRepository, CloudinaryService cloudinaryService, ItemEventProducer itemEventProducer) {
         this.itemRepository = itemRepository;
         this.cloudinaryService = cloudinaryService;
+        this.itemEventProducer = itemEventProducer;
     }
 
-    public Item addItem(String title, String description, String size, String medium,
+    public Item addItem(String titleEn, String titleKa, String descriptionEn, String descriptionKa, String size, String medium,
                         double price, MultipartFile imageFile, LocalDate paintedDate, String artistEn, String artistKa) {
-        LOGGER.info("Adding item: {}", title);
+        LOGGER.info("Adding item: {}", titleEn);
         Map<String, String> imageInfo = cloudinaryService.uploadImage(imageFile, artistEn);
         String publicId = imageInfo.get("public_id");
         String imageUrl = imageInfo.get("url");
-        Item item = new Item(title, description, size, medium, price, imageUrl, paintedDate, artistEn, artistKa);
+        Item item = new Item(titleEn, titleKa, descriptionEn, descriptionKa, size, medium, price, imageUrl, paintedDate, artistEn, artistKa);
         item.setCloudinaryPublicId(publicId);
         return itemRepository.save(item);
     }
@@ -56,30 +59,28 @@ public class ItemService {
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
             @Override
             public void afterCommit() {
-                for (Item item : items) {
-                    String publicId = item.getCloudinaryPublicId();
-                    if (publicId != null && !publicId.isBlank()) {
-                        try {
-                            cloudinaryService.deleteImage(publicId);
-                            LOGGER.info("Deleted Cloudinary image: {}", publicId);
-                        } catch (Exception e) {
-                            LOGGER.error("Failed to delete Cloudinary image for item {}: {}", item.getItemId(), e.getMessage());
-                        }
-                    }
-                }
+                deleteItemsFromCloudinary(items);
             }
         });
+        for (Long itemId : itemIds) {
+            itemEventProducer.sendItemDeletedEvent(new ItemDeletedEvent(itemId.toString()));
+        }
     }
 
+    @Transactional
     public void deleteItem(Long itemId) {
         Item item = itemRepository.findById(itemId)
                 .orElseThrow(() -> new RuntimeException("Item not found"));
 
-        if (item.getCloudinaryPublicId() != null) {
-            cloudinaryService.deleteImage(item.getCloudinaryPublicId());
-        }
-
         itemRepository.delete(item);
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                deleteItemFromCloudinary(item);
+            }
+        });
+
+        itemEventProducer.sendItemDeletedEvent(new ItemDeletedEvent(itemId.toString()));
     }
 
     public Page<Item> getAllAvailableItems(Pageable pageable,
@@ -146,13 +147,15 @@ public class ItemService {
         return itemRepository.findById(id).orElseThrow();
     }
 
-    public Item updateItemById(Long id, Optional<String> title, Optional<String> description, Optional<Double> price,
+    public Item updateItemById(Long id, Optional<String> titleEn, Optional<String> titleKa, Optional<String> descriptionEn, Optional<String> descriptionKa, Optional<Double> price,
                                Optional<String> artistEn, Optional<String> artistKa, Optional<String> size, Optional<String> medium,
                                Optional<MultipartFile> imageFile, Optional<LocalDate> paintedDate) {
         LOGGER.info("Updating item: {}", id);
         Item item = getItemById(id);
-        title.ifPresent(item::setTitle);
-        description.ifPresent(item::setDescription);
+        titleEn.ifPresent(item::setTitleEn);
+        titleKa.ifPresent(item::setTitleKa);
+        descriptionEn.ifPresent(item::setDescriptionEn);
+        descriptionKa.ifPresent(item::setDescriptionKa);
         price.ifPresent(item::setPrice);
         artistEn.ifPresent(item::setArtistEn);
         artistKa.ifPresent(item::setArtistKa);
@@ -181,5 +184,22 @@ public class ItemService {
         LOGGER.info("Getting images by artist: {}", artist);
 
         return itemRepository.findImagesByArtistEnIgnoreCase(pageable, artist);
+    }
+
+    private void deleteItemFromCloudinary(Item item) {
+        if (item.getCloudinaryPublicId() != null && !item.getCloudinaryPublicId().isEmpty()) {
+            try {
+                cloudinaryService.deleteImage(item.getCloudinaryPublicId());
+                LOGGER.info("Successfully deleted image from Cloudinary: {}", item.getCloudinaryPublicId());
+            } catch (Exception e) {
+                LOGGER.error("Failed to delete image from Cloudinary: {}", item.getCloudinaryPublicId(), e);
+            }
+        }
+    }
+
+    private void deleteItemsFromCloudinary(List<Item> items) {
+        for (Item item : items) {
+            deleteItemFromCloudinary(item);
+        }
     }
 }

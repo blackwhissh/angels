@@ -1,5 +1,6 @@
 package com.ibsu.auction_service.controller;
 
+import com.ibsu.auction_service.dto.CreateAuctionDTO;
 import com.ibsu.auction_service.model.Auction;
 import com.ibsu.auction_service.model.Bid;
 import com.ibsu.auction_service.service.AuctionService;
@@ -17,7 +18,6 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
-import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -39,7 +39,7 @@ public class AuctionController {
 
     @GetMapping("/get-all")
     public ResponseEntity<Page<AuctionResponseDTO>> getAllAuctions(
-            @PageableDefault(page = 0, size = 9, sort = "publishDate", direction = Sort.Direction.DESC)
+            @PageableDefault(page = 0, size = 9, sort = "createdAt", direction = Sort.Direction.DESC)
             Pageable pageable,
             @RequestParam(required = false) String artist,
             @RequestParam(required = false) String medium,
@@ -69,6 +69,7 @@ public class AuctionController {
 
     /** Place a bid */
     @PostMapping("/{auctionId}/bid")
+    @PreAuthorize("hasRole('ROLE_USER')")
     public ResponseEntity<BidResponseDTO> placeBid(
             @PathVariable Long auctionId,
             @RequestParam long bidAmount
@@ -88,6 +89,7 @@ public class AuctionController {
 
     /** Add auction to favorites */
     @PostMapping("/{auctionId}/favorite")
+    @PreAuthorize("hasRole('ROLE_USER')")
     public ResponseEntity<Map<String, Object>> addToFavorites(@PathVariable Long auctionId) {
         Long userId = Long.parseLong(SecurityContextHolder.getContext().getAuthentication().getPrincipal().toString());
         
@@ -105,6 +107,7 @@ public class AuctionController {
 
     /** Remove auction from favorites */
     @DeleteMapping("/{auctionId}/favorite")
+    @PreAuthorize("hasRole('ROLE_USER')")
     public ResponseEntity<Map<String, Object>> removeFromFavorites(@PathVariable Long auctionId) {
         Long userId = Long.parseLong(SecurityContextHolder.getContext().getAuthentication().getPrincipal().toString());
         
@@ -122,6 +125,7 @@ public class AuctionController {
 
     /** Toggle favorite status */
     @PostMapping("/{auctionId}/favorite/toggle")
+    @PreAuthorize("hasRole('ROLE_USER')")
     public ResponseEntity<Map<String, Object>> toggleFavorite(@PathVariable Long auctionId) {
         Long userId = Long.parseLong(SecurityContextHolder.getContext().getAuthentication().getPrincipal().toString());
         
@@ -139,6 +143,7 @@ public class AuctionController {
 
     /** Check if auction is favorited by current user */
     @GetMapping("/{auctionId}/favorite/status")
+    @PreAuthorize("hasRole('ROLE_USER')")
     public ResponseEntity<Map<String, Object>> getFavoriteStatus(@PathVariable Long auctionId) {
         Long userId = Long.parseLong(SecurityContextHolder.getContext().getAuthentication().getPrincipal().toString());
         
@@ -154,6 +159,7 @@ public class AuctionController {
 
     /** Get user's favorite auctions */
     @GetMapping("/favorites")
+    @PreAuthorize("hasRole('ROLE_USER')")
     public ResponseEntity<Page<AuctionResponseDTO>> getUserFavoriteAuctions(
             @PageableDefault(page = 0, size = 9, sort = "createdAt", direction = Sort.Direction.DESC)
             Pageable pageable
@@ -167,8 +173,8 @@ public class AuctionController {
     /** Create new auction (admin only) */
     @PostMapping("/create")
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    public ResponseEntity<Auction> createAuction(@RequestBody Auction auction) {
-        return ResponseEntity.ok(auctionService.createAuction(auction));
+    public ResponseEntity<Auction> createAuction(@RequestBody CreateAuctionDTO auctionDTO) {
+        return ResponseEntity.ok(auctionService.createAuction(auctionDTO));
     }
 
     /** Manually close auction (admin only) */
@@ -177,5 +183,12 @@ public class AuctionController {
     public ResponseEntity<String> closeAuction(@PathVariable Long auctionId) {
         auctionService.closeAuction(auctionId);
         return ResponseEntity.ok("Auction closed");
+    }
+
+    @DeleteMapping("/{auctionId}/delete")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    public ResponseEntity<String> deleteAuction(@PathVariable Long auctionId) {
+        auctionService.deleteAuction(auctionId);
+        return ResponseEntity.ok("Auction deleted");
     }
 }

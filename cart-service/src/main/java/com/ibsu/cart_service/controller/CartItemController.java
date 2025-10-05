@@ -30,9 +30,8 @@ public class CartItemController {
     public CartItem addToCart(@RequestBody Map<String, Object> payload) {
         Long userId = Long.valueOf(SecurityContextHolder.getContext().getAuthentication().getPrincipal().toString());
         Long itemId = Long.valueOf(payload.get("itemId").toString());
-        double priceSnapshot = Double.parseDouble(payload.get("priceSnapshot").toString());
-        String artistName = payload.get("artistName").toString();
-        return cartItemService.addToCart(userId, itemId, priceSnapshot, artistName);
+
+        return cartItemService.addToCart(userId, itemId);
     }
 
     @DeleteMapping("/remove")

@@ -1,20 +1,32 @@
 package com.ibsu.common.dto;
 
+/**
+ * @deprecated Use LocaleItemSnapshotDTO instead
+ */
+@Deprecated
 public class CartItemResponseDTO {
     private Long itemId;
-    private String itemName;
+    private String itemNameEn;
+    private String itemNameKa;
     private String itemImage;
     private double priceSnapshot;
-    private double total;
-    private String artistName;
+    private String artistNameEn;
+    private String artistNameKa;
+    private String descriptionEn;
+    private String descriptionKa;
 
-    public CartItemResponseDTO(Long itemId, String itemName, String itemImage, double priceSnapshot, double total, String artistName) {
+    public CartItemResponseDTO(Long itemId, String itemNameEn, String itemNameKa,
+                               String itemImage, double priceSnapshot,
+                               String artistNameEn, String artistNameKa, String descriptionEn, String descriptionKa) {
         this.itemId = itemId;
-        this.itemName = itemName;
         this.itemImage = itemImage;
         this.priceSnapshot = priceSnapshot;
-        this.total = total;
-        this.artistName = artistName;
+        this.artistNameEn = artistNameEn;
+        this.artistNameKa = artistNameKa;
+        this.itemNameEn = itemNameEn;
+        this.itemNameKa = itemNameKa;
+        this.descriptionEn = descriptionEn;
+        this.descriptionKa = descriptionKa;
     }
 
     public CartItemResponseDTO() {
@@ -26,14 +38,6 @@ public class CartItemResponseDTO {
 
     public void setItemId(Long itemId) {
         this.itemId = itemId;
-    }
-
-    public String getItemName() {
-        return itemName;
-    }
-
-    public void setItemName(String itemName) {
-        this.itemName = itemName;
     }
 
     public String getItemImage() {
@@ -52,19 +56,51 @@ public class CartItemResponseDTO {
         this.priceSnapshot = priceSnapshot;
     }
 
-    public double getTotal() {
-        return total;
+    public String getItemNameEn() {
+        return itemNameEn;
     }
 
-    public void setTotal(double total) {
-        this.total = total;
+    public void setItemNameEn(String itemNameEn) {
+        this.itemNameEn = itemNameEn;
     }
 
-    public String getArtistName() {
-        return artistName;
+    public String getItemNameKa() {
+        return itemNameKa;
     }
 
-    public void setArtistName(String artistName) {
-        this.artistName = artistName;
+    public void setItemNameKa(String itemNameKa) {
+        this.itemNameKa = itemNameKa;
+    }
+
+    public String getArtistNameEn() {
+        return artistNameEn;
+    }
+
+    public void setArtistNameEn(String artistNameEn) {
+        this.artistNameEn = artistNameEn;
+    }
+
+    public String getArtistNameKa() {
+        return artistNameKa;
+    }
+
+    public void setArtistNameKa(String artistNameKa) {
+        this.artistNameKa = artistNameKa;
+    }
+
+    public String getDescriptionKa() {
+        return descriptionKa;
+    }
+
+    public void setDescriptionKa(String descriptionKa) {
+        this.descriptionKa = descriptionKa;
+    }
+
+    public String getDescriptionEn() {
+        return descriptionEn;
+    }
+
+    public void setDescriptionEn(String descriptionEn) {
+        this.descriptionEn = descriptionEn;
     }
 }

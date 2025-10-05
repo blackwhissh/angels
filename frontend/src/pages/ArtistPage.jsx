@@ -5,6 +5,7 @@ import LoadingSpinner from "../components/LoadingSpinner";
 import ErrorDisplay from "../components/ErrorDisplay";
 import NotFound from "../components/NotFound";
 import Pagination from "../components/Pagination";
+import EmptyState from "../components/EmptyState"; // Import EmptyState
 
 const ArtistPage = () => {
   const { t, i18n } = useTranslation();
@@ -46,9 +47,13 @@ const ArtistPage = () => {
     fetchArtists();
   }, [page, currentLang, t]);
 
+  const clearFilters = () => {
+    // If you have filters in the future, you can add them here
+    setPage(0);
+  };
+
   if (loading) return <LoadingSpinner />;
   if (error) return <ErrorDisplay message={error} />;
-  if (!artists || artists.length === 0) return <NotFound />;
 
   return (
     <div className="flex flex-col flex-grow px-4 sm:px-6 md:px-8 lg:px-16">
@@ -56,7 +61,7 @@ const ArtistPage = () => {
         <div className="flex flex-1 justify-center py-4 sm:py-6 md:py-8">
           <div className="layout-content-container flex flex-col max-w-[1200px] w-full">
             <div className="flex flex-wrap justify-between gap-3 p-2 sm:p-4">
-              <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-[#111618] tracking-tight min-w-[200px]">
+              <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-white tracking-tight min-w-[200px]">
                 {t("artists")}
               </h1>
             </div>
@@ -74,7 +79,6 @@ const ArtistPage = () => {
                     ? artist.artistBioKa
                     : artist.artistBioEn;
                 const artistTypes = artist.artistTypes;
-
 
                 return (
                   <div
@@ -95,11 +99,29 @@ const ArtistPage = () => {
                     </h3>
 
                     <h4 className="text-gray-600 text-sm sm:text-base">
-          {artistTypes.map((type) => t(`artistTypes.${type}`)).join(", ")}
-        </h4>
+                      {artistTypes.map((type) => t(`artistTypes.${type}`)).join(", ")}
+                    </h4>
                   </div>
                 );
               })}
+
+              {/* Empty State */}
+              {artists.length === 0 && !loading && (
+                <div className="col-span-full">
+                  <EmptyState
+                    icon={
+                      <svg className="mx-auto h-16 w-16 text-[#ed8b2a]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                      </svg>
+                    }
+                    title={t('artists.noArtists', 'No artists found')}
+                    description={" "}
+                    action={false} // Set to true if you want a button
+                    // actionText={t('artists.clearFilters', 'Clear Filters')}
+                    // onAction={clearFilters}
+                  />
+                </div>
+              )}
             </div>
 
             {/* Pagination */}

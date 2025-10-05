@@ -1,16 +1,24 @@
 package com.ibsu.common.dto;
 
+/**
+ * @deprecated Use LocaleItemSnapshotDTO instead
+ */
+@Deprecated
 public class OrderItemResponseDTO {
     private Long itemId;
-    private String itemName;
-    private String artistName;
+    private String itemNameEn;
+    private String itemNameKa;
+    private String artistNameEn;
+    private String artistNameKa;
     private String itemImage;
     private Double priceSnapshot;
 
-    public OrderItemResponseDTO(Long itemId, String itemName, String artistName, String itemImage, Double priceSnapshot) {
+    public OrderItemResponseDTO(Long itemId, String itemNameEn, String itemNameKa, String artistNameKa, String artistNameEn, String itemImage, Double priceSnapshot) {
         this.itemId = itemId;
-        this.itemName = itemName;
-        this.artistName = artistName;
+        this.itemNameEn = itemNameEn;
+        this.itemNameKa = itemNameKa;
+        this.artistNameKa = artistNameKa;
+        this.artistNameEn = artistNameEn;
         this.itemImage = itemImage;
         this.priceSnapshot = priceSnapshot;
     }
@@ -24,14 +32,6 @@ public class OrderItemResponseDTO {
 
     public void setItemId(Long itemId) {
         this.itemId = itemId;
-    }
-
-    public String getItemName() {
-        return itemName;
-    }
-
-    public void setItemName(String itemName) {
-        this.itemName = itemName;
     }
 
     public String getItemImage() {
@@ -50,11 +50,35 @@ public class OrderItemResponseDTO {
         this.priceSnapshot = priceSnapshot;
     }
 
-    public String getArtistName() {
-        return artistName;
+    public String getItemNameEn() {
+        return itemNameEn;
     }
 
-    public void setArtistName(String artistName) {
-        this.artistName = artistName;
+    public void setItemNameEn(String itemNameEn) {
+        this.itemNameEn = itemNameEn;
+    }
+
+    public String getItemNameKa() {
+        return itemNameKa;
+    }
+
+    public void setItemNameKa(String itemNameKa) {
+        this.itemNameKa = itemNameKa;
+    }
+
+    public String getArtistNameKa() {
+        return artistNameKa;
+    }
+
+    public void setArtistNameKa(String artistNameKa) {
+        this.artistNameKa = artistNameKa;
+    }
+
+    public String getArtistNameEn() {
+        return artistNameEn;
+    }
+
+    public void setArtistNameEn(String artistNameEn) {
+        this.artistNameEn = artistNameEn;
     }
 }

@@ -24,11 +24,14 @@ public class SecurityHeaderFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request,
                                     HttpServletResponse response,
                                     FilterChain filterChain) throws ServletException, IOException {
-
         String userId = request.getHeader(USER_ID_HEADER);
         String role = request.getHeader(ROLE_HEADER);
-        role = "ROLE_" + role;
-        if (userId != null && role != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+        
+        if (role != null) {
+            role = "ROLE_" + role;
+        }
+        
+        if (userId != null && role != null) {
             List<GrantedAuthority> authorities = List.of(new SimpleGrantedAuthority(role));
 
             UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(userId, null, authorities);

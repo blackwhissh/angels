@@ -6,10 +6,13 @@ import ErrorDisplay from '../components/ErrorDisplay';
 import Pagination from '../components/Pagination';
 import { useAuth } from '../context/AuthContext';
 import { useTranslation } from 'react-i18next';
+import { SkeletonAuctionCard } from '../components/SkeletonLoader';
+import EmptyState from '../components/EmptyState';
 
 const AuctionListPage = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { accessToken, userId } = useAuth();
+  const currentLang = i18n.language;
   const [auctions, setAuctions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -17,6 +20,7 @@ const AuctionListPage = () => {
   const [totalPages, setTotalPages] = useState(0);
   const [totalElements, setTotalElements] = useState(0);
   const [favorites, setFavorites] = useState(new Set());
+  const [showFilters, setShowFilters] = useState(false);
   
   // Filters
   const [filters, setFilters] = useState({
@@ -66,6 +70,8 @@ const AuctionListPage = () => {
 
   const fetchUserFavorites = async () => {
     try {
+      if (auctions.length === 0) return;
+      
       const favoriteAuctions = auctions.map(auction => auction.auctionId);
       const favoritePromises = favoriteAuctions.map(auctionId =>
         apiClient.get(`/auctions/${auctionId}/favorite/status`)
@@ -176,97 +182,214 @@ const AuctionListPage = () => {
   }
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      {/* Header */}
-      <div className="flex justify-between items-center mb-8">
-        <div>
-          <h1 className="text-3xl font-bold text-[#ed8b2a] mb-2">
-            {t('auctions.title')}
-          </h1>
-          <p className="text-[#ed8b2a]">
-            {totalElements} {t('auctions.found', 'auctions found')}
-          </p>
-        </div>
-        
-        {accessToken && (
-          <Link
-            to="/auctions/favorites"
-            className="bg-[#ed8b2a] text-white px-4 py-2 rounded-lg hover:bg-[#faa83c] transition-colors flex items-center"
-          >
-            <svg className="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
-              <path fillRule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clipRule="evenodd" />
-            </svg>
-            {t('auctions.myFavorites', 'My Favorites')}
-          </Link>
-        )}
-      </div>
+    <div className="flex flex-col flex-grow px-4 sm:px-6 md:px-8 lg:px-16">
+      <div className="layout-container flex h-full grow flex-col">
+        <div className="flex flex-1 justify-center py-4 sm:py-6 md:py-8">
+          <div className="layout-content-container flex flex-col max-w-[1200px] w-full">
+            <div className="flex flex-wrap justify-between gap-3 p-2 sm:p-4">
+              <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-white tracking-tight min-w-[200px]">
+                {t('auctions.title')}
+              </h1>
+              {accessToken && (
+                <Link
+                  to="/auctions/favorites"
+                  className="bg-[#ed8b2a] text-white px-4 py-2 rounded-lg hover:brightness-110 hover:shadow-md transition-colors flex items-center"
+                >
+                  <svg className="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clipRule="evenodd" />
+                  </svg>
+                  {t('auctions.myFavorites', 'My Favorites')}
+                </Link>
+              )}
+            </div>
 
-      {/* Filters */}
-      <div className="bg-white p-6 rounded-lg shadow-md mb-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6 gap-4">
-          <input
-            type="text"
-            placeholder={t('auctions.filterArtist', 'Filter by artist...')}
+      {/* Toggle Filters Button (only on phones) */}
+      <button
+        onClick={() => setShowFilters(true)}
+        className="sm:hidden w-full mb-3 px-3 py-2 border rounded bg-white text-[#111618] shadow-sm"
+      >
+        {t('showFilters', 'Show Filters')}
+      </button>
+
+      {/* Drawer Overlay (mobile only) */}
+      {showFilters && (
+        <div
+          className="fixed inset-0 bg-black bg-opacity-40 z-40 sm:hidden"
+          onClick={() => setShowFilters(false)}
+        ></div>
+      )}
+
+      {/* Filters Drawer for mobile */}
+      <div
+        className={`fixed top-0 left-0 h-full w-72 bg-white shadow-xl transform transition-transform duration-300 z-50 sm:hidden ${
+          showFilters ? "translate-x-0" : "-translate-x-full"
+        }`}
+      >
+        {/* Drawer Header */}
+        <div className="flex justify-between items-center p-4 border-b">
+          <h2 className="text-lg font-semibold">{t('filters', 'Filters')}</h2>
+          <button
+            onClick={() => setShowFilters(false)}
+            className="text-gray-500 hover:text-gray-700 button-press focus-ring"
+          >
+            ✕
+          </button>
+        </div>
+
+        {/* Drawer Content */}
+        <div className="p-4 flex flex-col gap-4 overflow-y-auto h-full">
+          {/* Artist */}
+          <select
             value={filters.artist}
             onChange={(e) => handleFilterChange('artist', e.target.value)}
-            className="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
-          
-          <input
-            type="text"
-            placeholder={t('auctions.filterMedium', 'Filter by medium...')}
+            className="border rounded p-2 text-sm"
+          >
+            <option value="">{t("allArtists")}</option>
+            {/* Artist options would go here - using placeholder for now */}
+          </select>
+
+          {/* Medium */}
+          <select
             value={filters.medium}
             onChange={(e) => handleFilterChange('medium', e.target.value)}
-            className="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
-          
-          <input
-            type="number"
-            placeholder={t('auctions.minPrice', 'Min price')}
-            value={filters.minPrice}
-            onChange={(e) => handleFilterChange('minPrice', e.target.value)}
-            className="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
-          
-          <input
-            type="number"
-            placeholder={t('auctions.maxPrice', 'Max price')}
-            value={filters.maxPrice}
-            onChange={(e) => handleFilterChange('maxPrice', e.target.value)}
-            className="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
-          
+            className="border rounded p-2 text-sm"
+          >
+            <option value="">{t("allMediums")}</option>
+            {/* Medium options would go here - using placeholder for now */}
+          </select>
+
+          {/* Price Range */}
+          <div className="flex flex-col gap-2">
+            <label className="text-sm font-medium">
+              {t("priceRange")}:
+            </label>
+            <div className="flex gap-2">
+              <input
+                type="number"
+                value={filters.minPrice}
+                onChange={(e) => handleFilterChange('minPrice', e.target.value)}
+                className="w-full border rounded p-1 text-sm"
+                placeholder="Min"
+              />
+              <input
+                type="number"
+                value={filters.maxPrice}
+                onChange={(e) => handleFilterChange('maxPrice', e.target.value)}
+                className="w-full border rounded p-1 text-sm"
+                placeholder="Max"
+              />
+            </div>
+          </div>
+
+          {/* Sort */}
           <select
             value={filters.status}
             onChange={(e) => handleFilterChange('status', e.target.value)}
-            className="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="border rounded p-2 text-sm"
           >
-            <option value="">{t('auctions.allStatuses', 'All Statuses')}</option>
+            <option value="">{t("sortBy")}</option>
             <option value="SCHEDULED">{t('auctions.scheduled', 'Scheduled')}</option>
             <option value="ACTIVE">{t('auctions.active', 'Active')}</option>
             <option value="ENDED">{t('auctions.ended', 'Ended')}</option>
             <option value="CLOSED">{t('auctions.closed', 'Closed')}</option>
           </select>
-          
+
+          {/* Clear Filters */}
           <button
-            onClick={clearFilters}
-            className="px-4 py-2 bg-[#ed8b2a] text-white rounded-md hover:bg-[#faa83c] transition-colors"
+            onClick={() => {
+              clearFilters();
+              setShowFilters(false);
+            }}
+            className="px-3 py-2 border rounded bg-gray-100 hover:bg-gray-200 text-sm"
           >
-            {t('common.clear', 'Clear')}
+            {t("clearFilters")}
           </button>
         </div>
       </div>
 
-      {/* Auctions Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-        {auctions.map((auction) => (
-          <div key={auction.auctionId} className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow">
+      {/* Filters always visible on desktop */}
+      <div className="hidden sm:block w-full bg-white rounded-xl p-3 sm:p-4 mb-4">
+        <div className="flex flex-wrap gap-3">
+          <select
+            value={filters.artist}
+            onChange={(e) => handleFilterChange('artist', e.target.value)}
+            className="border rounded p-2 text-sm sm:text-base"
+          >
+            <option value="">{t(`allArtists`)}</option>
+            {/* Artist options would go here - using placeholder for now */}
+          </select>
+
+          <select
+            value={filters.medium}
+            onChange={(e) => handleFilterChange('medium', e.target.value)}
+            className="border rounded p-2 text-sm sm:text-base"
+          >
+            <option value="">{t(`allMediums`)}</option>
+            {/* Medium options would go here - using placeholder for now */}
+          </select>
+
+          <div className="flex flex-col sm:flex-row items-center gap-2 w-full sm:w-auto">
+            <label className="text-sm font-medium">
+              {t("priceRange")}:
+            </label>
+            <input
+              type="number"
+              value={filters.minPrice}
+              onChange={(e) => handleFilterChange('minPrice', e.target.value)}
+              className="w-20 border rounded p-1 text-sm"
+              placeholder="Min"
+            />
+
+            <span>-</span>
+            <input
+              type="number"
+              value={filters.maxPrice}
+              onChange={(e) => handleFilterChange('maxPrice', e.target.value)}
+              className="w-20 border rounded p-1 text-sm"
+              placeholder="Max"
+            />
+          </div>
+
+          <select
+            value={filters.status}
+            onChange={(e) => handleFilterChange('status', e.target.value)}
+            className="border rounded p-2 text-sm sm:text-base"
+          >
+            <option value="">{t("sortBy")}</option>
+            <option value="SCHEDULED">{t('auctions.scheduled', 'Scheduled')}</option>
+            <option value="ACTIVE">{t('auctions.active', 'Active')}</option>
+            <option value="ENDED">{t('auctions.ended', 'Ended')}</option>
+            <option value="CLOSED">{t('auctions.closed', 'Closed')}</option>
+          </select>
+
+          <button
+            onClick={clearFilters}
+            className="px-3 py-2 border rounded bg-gray-100 hover:bg-gray-200 text-sm sm:text-base"
+          >
+            {t("clearFilters")}
+          </button>
+        </div>
+      </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6 p-2 sm:p-4 bg-white rounded-xl">
+        {loading && auctions.length === 0 ? (
+          <>
+            <SkeletonAuctionCard />
+            <SkeletonAuctionCard />
+            <SkeletonAuctionCard />
+            <SkeletonAuctionCard />
+            <SkeletonAuctionCard />
+            <SkeletonAuctionCard />
+          </>
+        ) : (
+          auctions.map((auction) => (
+          <div key={auction.auctionId} className="bg-white rounded-lg shadow-md overflow-hidden hover-lift fade-in">
             {/* Image */}
             <div className="relative h-64">
-              <img
-                src={auction.item?.imageUrl || '/placeholder-image.jpg'}
-                alt={auction.item?.title}
-                className="w-full h-full object-cover"
+                <img
+                  src={auction.item?.imageUrl || '/placeholder-image.jpg'}
+                  alt={currentLang === 'ka' ? (auction.titleKa || auction.titleEn) : (auction.titleEn || auction.titleKa)}
+                  className="w-full h-full object-cover"
                 onError={(e) => {
                   e.target.src = '/placeholder-image.jpg';
                 }}
@@ -290,27 +413,27 @@ const AuctionListPage = () => {
               
               {/* Status Badge */}
               <div className={`absolute top-3 left-3 px-2 py-1 rounded-full text-xs font-semibold ${getStatusColor(auction.status)}`}>
-                {auction.status}
+                {t(`auctionDetails.${auction.status?.toLowerCase()}`, auction.status)}
               </div>
             </div>
 
             {/* Content */}
             <div className="p-6">
               <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                {auction.item?.title}
+                {currentLang === 'ka' ? (auction.titleKa || auction.titleEn) : (auction.titleEn || auction.titleKa)}
               </h3>
               
               <p className="text-sm text-gray-600 mb-2">
-                by {filters.lang === 'ka' ? auction.item?.artistKa : auction.item?.artistEn}
+                {currentLang === 'ka' ? auction.item?.artistKa : auction.item?.artistEn}
               </p>
               
               <p className="text-sm text-gray-500 mb-4 line-clamp-2">
-                {auction.item?.description}
+                {currentLang === 'ka' ? (auction.descriptionKa || auction.descriptionEn) : (auction.descriptionEn || auction.descriptionKa)}
               </p>
               
               <div className="space-y-2 mb-4">
                 <div className="flex justify-between text-sm">
-                  <span className="text-gray-600">Current Bid:</span>
+                  <span className="text-gray-600">{t('auctionDetails.currentBid', 'Current Bid')}:</span>
                   <span className="font-semibold text-green-600">
                     {formatPrice(auction.currentMaxBidPrice || auction.item?.price || 0)}
                   </span>
@@ -318,7 +441,7 @@ const AuctionListPage = () => {
                 
                 {auction.status === 'ACTIVE' && (
                   <div className="flex justify-between text-sm">
-                    <span className="text-gray-600">Time Remaining:</span>
+                    <span className="text-gray-600">{t('auctionDetails.timeRemaining', 'Time Remaining')}:</span>
                     <span className="font-semibold text-red-600">
                       {getTimeRemaining(auction.endTime)}
                     </span>
@@ -328,38 +451,42 @@ const AuctionListPage = () => {
               
               <Link
                 to={`/auctions/${auction.auctionId}`}
-                className="block w-full bg-blue-600 text-white text-center py-2 rounded-md hover:bg-blue-700 transition-colors"
+                className="block w-full bg-[#ed8b2a] text-white text-center py-2 rounded-md hover:brightness-110 hover:shadow-md transition-colors button-press focus-ring"
               >
                 {t('auctions.viewDetails', 'View Details')}
               </Link>
             </div>
           </div>
-        ))}
-      </div>
+        )))}
+              {auctions.length === 0 && !loading && (
+                <div className="col-span-full">
+                  <EmptyState
+                    icon={
+                      <svg className="mx-auto h-16 w-16 text-[#ed8b2a]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                      </svg>
+                    }
+                    title={t('auctions.noAuctions', 'No auctions found')}
+                    description={t('auctions.noAuctionsDesc', 'Try adjusting your filters or check back later.')}
+                    action={true}
+                    actionText={t('auctions.clearFilters', 'Clear Filters')}
+                    onAction={clearFilters}
+                  />
+                </div>
+              )}
+            </div>
 
-      {/* Empty State */}
-      {auctions.length === 0 && !loading && (
-        <div className="text-center py-12">
-          <svg className="mx-auto h-12 w-12 text-[#ed8b2a] mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-          </svg>
-          <h3 className="text-lg font-medium text-white mb-2">
-            {t('auctions.noAuctions', 'No auctions found')}
-          </h3>
-          <p className="text-white">
-            {t('auctions.noAuctionsDesc', 'Try adjusting your filters or check back later.')}
-          </p>
+            {/* Pagination */}
+            {totalPages > 1 && (
+              <Pagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                onPageChange={setCurrentPage}
+              />
+            )}
+          </div>
         </div>
-      )}
-
-      {/* Pagination */}
-      {totalPages > 1 && (
-        <Pagination
-          currentPage={currentPage}
-          totalPages={totalPages}
-          onPageChange={setCurrentPage}
-        />
-      )}
+      </div>
     </div>
   );
 };

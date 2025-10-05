@@ -16,7 +16,6 @@ public class SecurityConfig {
 
     private final SecurityHeaderFilter securityHeaderFilter;
 
-
     public SecurityConfig(SecurityHeaderFilter securityHeaderFilter) {
         this.securityHeaderFilter = securityHeaderFilter;
     }
@@ -26,9 +25,11 @@ public class SecurityConfig {
         http
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/actuator/health", "/actuator/prometheus").permitAll()
+                        .requestMatchers("/ws-auctions/**", "/topic/**").permitAll() // Public WebSocket
                         .requestMatchers("/api/auctions/get-all", "/api/auctions/get/**", "/api/auctions/*/bids").permitAll()
-                        .requestMatchers("/ws/**").permitAll() // WebSocket endpoints
+                        .requestMatchers("/api/auctions/test-auth").permitAll() // Temporary test endpoint
+                        .requestMatchers("/actuator/health", "/actuator/prometheus").permitAll()
+                        .requestMatchers("/api/auctions/internal/**").permitAll()
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(securityHeaderFilter, UsernamePasswordAuthenticationFilter.class)

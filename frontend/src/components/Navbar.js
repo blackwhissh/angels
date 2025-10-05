@@ -2,17 +2,17 @@ import React from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
-const Navbar = () => {
+const Navbar = ({ onNavigate }) => {
   const userId = localStorage.getItem("userId");
   const { t } = useTranslation();
   const location = useLocation();
 
   const navItems = [
     { to: "/", label: t("home") },
-    { to: "/shop", label: t("shop") },
+    { to: "/shop", label: t("shop.title") },
     ...(userId
       ? [
-          { to: "/cart", label: t("cart") },
+          { to: "/cart", label: t("cart.title") },
           { to: "/orders", label: t("orders") },
         ]
       : []),
@@ -27,6 +27,7 @@ const Navbar = () => {
         <Link
           key={to}
           to={to}
+          onClick={onNavigate}
           className={`flex items-center justify-center h-9 px-4 min-w-[64px] rounded-xl text-sm font-bold transition-colors 
             ${
               location.pathname === to

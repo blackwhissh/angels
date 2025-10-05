@@ -53,14 +53,59 @@ export default function OrderItemPage() {
     }
   };
 
+  const formatDate = (dateString) => {
+    const date = new Date(dateString);
+    return date.toLocaleDateString(currentLang === 'ka' ? 'ka-GE' : 'en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  };
+
+  const calculateDeliveryFee = () => {
+    switch (order.deliveryType) {
+      case "OUT":
+        return 10;
+      case "TBILISI":
+        return 5;
+      case "ONSITE":
+      default:
+        return 0;
+    }
+  };
+
+  const getDeliveryFeeText = () => {
+    switch (order.deliveryType) {
+      case "OUT":
+        return t("deliveryFeeOut");
+      case "TBILISI":
+        return t("deliveryFeeTbilisi");
+      case "ONSITE":
+      default:
+        return t("deliveryFeeOnsite");
+    }
+  };
+
+  const calculateSubtotal = () => {
+    return order.totalPrice - calculateDeliveryFee();
+  };
+
   return (
   <div
-    className="min-h-screenbg-cover bg-center flex items-center justify-center px-4 py-10"
+    className="min-h-screen bg-cover bg-center flex items-center justify-center px-4 py-10"
     style={{ fontFamily: '"Plus Jakarta Sans", "Noto Sans", sans-serif' }}
   >
     <div className="w-full max-w-4xl bg-white rounded-2xl shadow-lg p-6 max-h-[90vh] overflow-y-auto">
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="text-2xl font-semibold">{t("order")} #{order.orderId}</h2>
+      {/* Header Section */}
+      <div className="flex items-center justify-between mb-6">
+        <div>
+          <h2 className="text-2xl font-semibold text-gray-900">{t("order")} #{order.orderId}</h2>
+          <p className="text-sm text-gray-600 mt-1">
+            {t("date")}: {formatDate(order.createdAt)}
+          </p>
+        </div>
         <div className="flex gap-2">
           <span
             className={`text-sm px-3 py-1 rounded-full font-medium ${
@@ -89,63 +134,113 @@ export default function OrderItemPage() {
         </div>
       </div>
 
-      <div className="space-y-4">
-        {order.items.map((item, index) => {
-  const artistName = currentLang === "ka" ? item.artistKa : item.artistEn;
+      {/* Items Section */}
+      <div className="mb-6">
+        <h3 className="text-lg font-semibold text-gray-900 mb-4">{t("orderItems", 'Order Items')}</h3>
+        <div className="space-y-4">
+          {order.items.map((item, index) => {
+            const artistName = currentLang === "ka" ? item.artistKa : item.artistEn;
+            const itemTitle = currentLang === "ka" ? (item.titleKa || item.titleEn) : (item.titleEn || item.titleKa);
+            const itemDescription = currentLang === "ka" ? (item.descriptionKa || item.descriptionEn) : (item.descriptionEn || item.descriptionKa);
 
-  return (
-    <div
-      key={index}
-      onClick={() => navigate(`/item/get/${item.itemId}`)}
-      className="flex items-center gap-4 p-4 border rounded-xl shadow-sm bg-white hover:bg-gray-50 cursor-pointer transition"
-    >
-      <img
-        src={item.itemImage}
-        alt={item.itemName}
-        className="w-20 h-20 object-cover rounded-md"
-      />
-      <div className="flex flex-col justify-between">
-        <span className="font-semibold text-lg">{item.itemName}</span>
-        <span className="text-sm text-gray-500">{artistName}</span>
-        <span className="text-md font-medium">${item.priceSnapshot}</span>
+            return (
+              <div
+                key={index}
+                onClick={() => navigate(`/item/get/${item.itemId}`)}
+                className="flex items-start gap-4 p-4 border rounded-xl shadow-sm bg-white hover:bg-gray-50 cursor-pointer transition-all duration-200 hover:shadow-md"
+              >
+                <img
+                  src={item.imageUrl}
+                  alt={itemTitle}
+                  className="w-24 h-24 object-cover rounded-lg flex-shrink-0"
+                />
+                <div className="flex-1 min-w-0">
+                  <h4 className="font-semibold text-lg text-gray-900 mb-1">{itemTitle}</h4>
+                  <p className="text-sm text-gray-600 mb-2">{artistName}</p>
+                  {itemDescription && (
+                    <p className="text-sm text-gray-500 mb-2 line-clamp-2">{itemDescription}</p>
+                  )}
+                  <div className="flex justify-between items-center">
+                    <span className="text-sm text-gray-500">ID: #{item.itemId}</span>
+                    <span className="text-lg font-semibold text-gray-900">${item.priceSnapshot.toFixed(2)}</span>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
       </div>
-    </div>
-  );
-})}
+
+      {/* Pricing Breakdown */}
+      <div className="mb-6">
+        <h3 className="text-lg font-semibold text-gray-900 mb-4">{t("orderSummary")}</h3>
+        <div className="bg-gray-50 rounded-lg p-4 space-y-3">
+          <div className="flex justify-between items-center">
+            <span className="text-gray-700">{t("subtotal")}:</span>
+            <span className="font-medium">${calculateSubtotal().toFixed(2)}</span>
+          </div>
+          <div className="flex justify-between items-center">
+            <span className="text-gray-700">{getDeliveryFeeText()}:</span>
+            <span className="font-medium">
+              {calculateDeliveryFee() > 0 ? `$${calculateDeliveryFee().toFixed(2)}` : t("free")}
+            </span>
+          </div>
+          <div className="border-t border-gray-300 pt-3">
+            <div className="flex justify-between items-center">
+              <span className="text-lg font-semibold text-gray-900">{t("total")}:</span>
+              <span className="text-xl font-bold text-gray-900">${order.totalPrice.toFixed(2)}</span>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <div className="mt-6 text-xl font-bold flex justify-between items-center">
-        <span>{t("total")}:</span>
-        <span>${order.totalPrice.toFixed(2)}</span>
+      
+
+      {/* Action Buttons */}
+      <div className="space-y-3">
+        {order.orderStatus === "PENDING" && (
+          <button
+            onClick={() => setIsModalOpen(true)}
+            className="w-full bg-red-600 text-white py-3 rounded-xl hover:bg-red-700 transition-colors font-medium"
+          >
+            {t("cancelOrder")}
+          </button>
+        )}
+
+        {order.orderStatus === "ACCEPTED" && (
+          <div className="bg-green-50 border border-green-200 rounded-lg p-4 mb-4">
+            <div className="flex items-center">
+              <div className="flex-shrink-0">
+                <svg className="h-5 w-5 text-green-400" viewBox="0 0 20 20" fill="currentColor">
+                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                </svg>
+              </div>
+              <div className="ml-3">
+                <p className="text-sm font-medium text-green-800">
+                  {t("orderAcceptedTitle")}
+                </p>
+                <p className="text-sm text-green-700">
+                  {t("orderAcceptedMessage")}
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        <button
+          className="w-full text-sm text-gray-600 hover:text-black underline transition-colors"
+          onClick={() => navigate("/orders")}
+        >
+          {t("backToOrders")}
+        </button>
       </div>
 
-      <div className="mt-6 space-y-3">
-  {/* <button className="w-full bg-black text-white py-3 rounded-xl hover:bg-gray-800 transition">
-    {t("confirmPayment")}
-  </button> */}
 
-  {order.orderStatus === "PENDING" && (
-    <button
-      onClick={() => setIsModalOpen(true)}
-      className="w-full bg-red-600 text-white py-3 rounded-xl hover:bg-red-700 transition"
-    >
-      {t("cancelOrder")}
-    </button>
-  )}
-
-  <button
-    className="w-full text-sm text-gray-600 hover:text-black underline transition"
-    onClick={() => navigate("/orders")}
-  >
-    {t("backToOrders")}
-  </button>
-</div>
-
-
+      {/* Cancel Order Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center">
+        <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
           <div className="bg-white p-6 rounded-xl shadow-lg w-full max-w-md">
-            <h3 className="text-lg font-semibold mb-4">
+            <h3 className="text-lg font-semibold mb-4 text-gray-900">
               {t("areYouSure")}
             </h3>
             <p className="text-sm text-gray-600 mb-6">
@@ -154,7 +249,7 @@ export default function OrderItemPage() {
             <div className="flex justify-end gap-3">
               <button
                 onClick={() => setIsModalOpen(false)}
-                className="px-4 py-2 rounded-md bg-gray-200 hover:bg-gray-300"
+                className="px-4 py-2 rounded-md bg-gray-200 hover:bg-gray-300 transition-colors text-gray-700"
               >
                 {t("no")}
               </button>
@@ -170,7 +265,7 @@ export default function OrderItemPage() {
                     setIsModalOpen(false);
                   }
                 }}
-                className="px-4 py-2 rounded-md bg-red-600 text-white hover:bg-red-700"
+                className="px-4 py-2 rounded-md bg-red-600 text-white hover:bg-red-700 transition-colors"
               >
                 {t("yesCancel")}
               </button>

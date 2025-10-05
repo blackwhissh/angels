@@ -1,6 +1,6 @@
 package com.ibsu.order_service.dto;
 
-import com.ibsu.common.dto.OrderItemResponseDTO;
+import com.ibsu.common.dto.LocaleItemSnapshotDTO;
 import com.ibsu.common.enums.DeliveryTypeEnum;
 import com.ibsu.common.enums.OrderStatusEnum;
 
@@ -12,10 +12,10 @@ public class OrderResponseDTO {
     private Long userId;
     private Double totalPrice;
     private Instant createdAt;
-    private List<OrderItemResponseDTO> items;
+    private List<LocaleItemSnapshotDTO> items;
     private OrderStatusEnum orderStatus;
     private DeliveryTypeEnum deliveryType;
-    public OrderResponseDTO(Long orderId, Long userId, Double totalPrice, Instant createdAt, List<OrderItemResponseDTO> items, OrderStatusEnum orderStatus, DeliveryTypeEnum deliveryType) {
+    public OrderResponseDTO(Long orderId, Long userId, Double totalPrice, Instant createdAt, List<LocaleItemSnapshotDTO> items, OrderStatusEnum orderStatus, DeliveryTypeEnum deliveryType) {
         this.orderId = orderId;
         this.userId = userId;
         this.totalPrice = totalPrice;
@@ -59,7 +59,7 @@ public class OrderResponseDTO {
         this.createdAt = createdAt;
     }
 
-    public List<OrderItemResponseDTO> getItems() {
+    public List<LocaleItemSnapshotDTO> getItems() {
         return items;
     }
 
@@ -71,7 +71,7 @@ public class OrderResponseDTO {
         this.orderStatus = orderStatus;
     }
 
-    public void setItems(List<OrderItemResponseDTO> items) {
+    public void setItems(List<LocaleItemSnapshotDTO> items) {
         this.items = items;
     }
 

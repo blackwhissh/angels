@@ -8,8 +8,6 @@
   "contact": "Contact",
   "artists": "Artists",
   "home": "Home",
-  "shop": "Shop",
-  "cart": "Cart",
   "orders": "Orders",
   "profile": "Profile",
   "signIn": "Sign In",
@@ -23,7 +21,6 @@
   "removeFromCart": "Remove from Cart",
   "addToCart": "Add to Cart",
   "details": "Details",
-  "error": "Error",
   "itemNotFound": "Item not found",
   "orderConfirmed": "Order #{{orderId}} confirmed!",
   "thankYouPurchase": "Thank you for your purchase!",
@@ -140,6 +137,7 @@
     "noAuctionsDesc": "Try adjusting your filters or check back later."
   },
   "favorites": {
+    "name": "Favorites",
     "title": "My Favorite Auctions",
     "found": "favorite auctions",
     "remove": "Remove from favorites",
@@ -155,7 +153,57 @@
     "clear": "Clear",
     "backToAuctions": "Back to Auctions",
     "browseAuctions": "Browse Auctions"
-  }
+  },
+  "error": {
+    "title": "Error",
+    "occurred": "Something went wrong",
+    "generic": "An unexpected error occurred. Please try again.",
+    "tryAgain": "Try Again",
+    "networkError": "Network connection error. Please check your internet connection.",
+    "serverError": "Server error. Please try again later.",
+    "notFound": "The requested resource was not found.",
+    "unauthorized": "You are not authorized to access this resource.",
+    "forbidden": "Access to this resource is forbidden."
+  },
+  "emptyState": {
+    "title": "No items found",
+    "description": "There are no items to display at the moment.",
+    "action": "Get Started"
+  },
+  "cart": {
+    "title": "Cart",
+    "emptyDescription": "Add some items to your cart to get started.",
+    "startShopping": "Start Shopping"
+  },
+  "shop": {
+    "title": "Shop",
+    "noItems": "No items found",
+    "noItemsDesc": "Try adjusting your filters or check back later.",
+    "clearFilters": "Clear Filters"
+  },
+  "author": "Author",
+  "auctionDetails": {
+    "currentBid": "Current Bid",
+    "startingPrice": "Starting Price",
+    "currentHighestBid": "Current Highest Bid",
+    "timeRemaining": "Time Remaining",
+    "auctionStart": "Auction Start",
+    "auctionEnd": "Auction End",
+    "totalBids": "Total Bids",
+    "bidHistory": "Bid History",
+    "noBidsYet": "No bids yet",
+    "beTheFirstToBid": "Be the first to bid!",
+    "scheduled": "Scheduled",
+    "active": "Active",
+    "ended": "Ended",
+    "closed": "Closed"
+  },
+  "description": "Description",
+  "orderItems": "Order Items",
+  "deliveryFeeOut": "Delivery Fee Outside Tbilisi",
+  "deliveryFeeOnsite": "Delivery Fee Onsite",
+  "deliveryFeeTbilisi": "Delivery Fee Tbilisi"
+
 
 
 }

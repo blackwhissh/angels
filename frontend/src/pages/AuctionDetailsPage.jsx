@@ -9,10 +9,11 @@ import SockJS from 'sockjs-client';
 import { Client } from '@stomp/stompjs';
 
 const AuctionDetailsPage = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { auctionId } = useParams();
   const navigate = useNavigate();
   const { accessToken, userId } = useAuth();
+  const currentLang = i18n.language;
   
   const [auction, setAuction] = useState(null);
   const [bids, setBids] = useState([]);
@@ -251,7 +252,7 @@ const AuctionDetailsPage = () => {
           <div className="relative mb-6">
             <img
               src={auction.item?.imageUrl || '/placeholder-image.jpg'}
-              alt={auction.item?.title}
+              alt={currentLang === 'ka' ? (auction.titleKa || auction.titleEn) : (auction.titleEn || auction.titleKa)}
               className="w-full h-96 object-cover rounded-lg"
               onError={(e) => {
                 e.target.src = '/placeholder-image.jpg';
@@ -260,7 +261,7 @@ const AuctionDetailsPage = () => {
             
             {/* Status Badge */}
             <div className={`absolute top-4 left-4 px-3 py-1 rounded-full text-sm font-semibold ${getStatusColor(auction.status)}`}>
-              {auction.status}
+              {t(`auctionDetails.${auction.status?.toLowerCase()}`, auction.status)}
             </div>
             
             {/* Favorite Button */}
@@ -283,31 +284,31 @@ const AuctionDetailsPage = () => {
           {/* Artwork Details */}
           <div className="bg-white p-6 rounded-lg shadow-md">
             <h1 className="text-2xl font-bold text-gray-900 mb-2">
-              {auction.item?.title}
+              {currentLang === 'ka' ? (auction.titleKa || auction.titleEn) : (auction.titleEn || auction.titleKa)}
             </h1>
             
             <p className="text-lg text-gray-600 mb-4">
-              by {auction.item?.artistEn}
+               {currentLang === 'ka' ? auction.item?.artistKa : auction.item?.artistEn}
             </p>
             
             <div className="space-y-3 mb-6">
               <div className="flex justify-between">
-                <span className="text-gray-600">Medium:</span>
+                <span className="text-gray-600">{t('medium', 'Medium')}:</span>
                 <span className="font-medium">{auction.item?.medium || 'Not specified'}</span>
               </div>
               
               <div className="flex justify-between">
-                <span className="text-gray-600">Dimensions:</span>
+                <span className="text-gray-600">{t('size', 'Size')}:</span>
                 <span className="font-medium">{auction.item?.dimensions || 'Not specified'}</span>
               </div>
               
               <div className="flex justify-between">
-                <span className="text-gray-600">Year:</span>
+                <span className="text-gray-600">{t('date', 'Year')}:</span>
                 <span className="font-medium">{auction.item?.year || 'Not specified'}</span>
               </div>
               
               <div className="flex justify-between">
-                <span className="text-gray-600">Favorites:</span>
+                <span className="text-gray-600">{t('favorites.name', 'Favorites')}:</span>
                 <span className="font-medium flex items-center">
                   <svg className="w-4 h-4 text-red-500 mr-1" fill="currentColor" viewBox="0 0 20 20">
                     <path fillRule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clipRule="evenodd" />
@@ -318,9 +319,9 @@ const AuctionDetailsPage = () => {
             </div>
             
             <div className="border-t pt-4">
-              <h3 className="font-semibold text-gray-900 mb-2">Description</h3>
+              <h3 className="font-semibold text-gray-900 mb-2">{t('description', 'Description')}</h3>
               <p className="text-gray-700 leading-relaxed">
-                {auction.item?.description || 'No description available.'}
+                {currentLang === 'ka' ? (auction.descriptionKa || auction.descriptionEn || t('auctionDetails.noDescriptionAvailable', 'No description available.')) : (auction.descriptionEn || auction.descriptionKa || t('auctionDetails.noDescriptionAvailable', 'No description available.'))}
               </p>
             </div>
           </div>
@@ -335,7 +336,7 @@ const AuctionDetailsPage = () => {
                 {formatPrice(currentPrice)}
               </h2>
               <p className="text-gray-600">
-                {auction.currentMaxBidPrice ? 'Current Highest Bid' : 'Starting Price'}
+                {auction.currentMaxBidPrice ? t('auctionDetails.currentHighestBid', 'Current Highest Bid') : t('auctionDetails.startingPrice', 'Starting Price')}
               </p>
             </div>
 
@@ -344,23 +345,23 @@ const AuctionDetailsPage = () => {
                 <div className="text-2xl font-bold text-red-600 mb-1">
                   {timeRemaining}
                 </div>
-                <p className="text-gray-600">Time Remaining</p>
+                <p className="text-gray-600">{t('auctionDetails.timeRemaining', 'Time Remaining')}</p>
               </div>
             )}
 
             <div className="space-y-3 mb-6">
               <div className="flex justify-between">
-                <span className="text-gray-600">Auction Start:</span>
+                <span className="text-gray-600">{t('auctionDetails.auctionStart', 'Auction Start')}:</span>
                 <span className="font-medium">{formatDateTime(auction.startTime)}</span>
               </div>
               
               <div className="flex justify-between">
-                <span className="text-gray-600">Auction End:</span>
+                <span className="text-gray-600">{t('auctionDetails.auctionEnd', 'Auction End')}:</span>
                 <span className="font-medium">{formatDateTime(auction.endTime)}</span>
               </div>
               
               <div className="flex justify-between">
-                <span className="text-gray-600">Total Bids:</span>
+                <span className="text-gray-600">{t('auctionDetails.totalBids', 'Total Bids')}:</span>
                 <span className="font-medium">{bids.length}</span>
               </div>
             </div>
@@ -368,14 +369,14 @@ const AuctionDetailsPage = () => {
             {/* Bidding Section */}
             {isActive && accessToken && (
               <div className="border-t pt-6">
-                <h3 className="font-semibold text-gray-900 mb-4">Place Your Bid</h3>
+                <h3 className="font-semibold text-gray-900 mb-4">{t('auctionDetails.placeYourBid', 'Place Your Bid')}</h3>
                 
                 <div className="flex gap-2 mb-4">
                   <input
                     type="number"
                     value={bidAmount}
                     onChange={(e) => setBidAmount(e.target.value)}
-                    placeholder="Enter bid amount"
+                      placeholder={t('auctionDetails.enterBidAmount', 'Enter bid amount')}
                     min={currentPrice + 1}
                     className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
@@ -384,24 +385,24 @@ const AuctionDetailsPage = () => {
                     disabled={bidding || !bidAmount}
                     className="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
                   >
-                    {bidding ? 'Bidding...' : 'Place Bid'}
+                    {bidding ? t('auctionDetails.bidding', 'Bidding...') : t('auctionDetails.placeBid', 'Place Bid')}
                   </button>
                 </div>
                 
                 <p className="text-sm text-gray-600">
-                  Minimum bid: {formatPrice(currentPrice + 1)}
+                  {t('auctionDetails.minimumBid', 'Minimum bid')}: {formatPrice(currentPrice + 1)}
                 </p>
               </div>
             )}
 
             {isActive && !accessToken && (
               <div className="border-t pt-6 text-center">
-                <p className="text-gray-600 mb-4">Please login to place bids</p>
+                <p className="text-gray-600 mb-4">{t('auctionDetails.pleaseLoginToPlaceBids', 'Please login to place bids')}</p>
                 <button
                   onClick={() => navigate('/login')}
                   className="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
                 >
-                  Login to Bid
+                  {t('auctionDetails.loginToBid', 'Login to Bid')}
                 </button>
               </div>
             )}
@@ -409,16 +410,16 @@ const AuctionDetailsPage = () => {
             {hasEnded && (
               <div className="border-t pt-6 text-center">
                 <div className="bg-gray-100 p-4 rounded-lg">
-                  <h3 className="font-semibold text-gray-900 mb-2">Auction Ended</h3>
+                  <h3 className="font-semibold text-gray-900 mb-2">{t('auctionDetails.auctionEnded', 'Auction Ended')}</h3>
                   {auction.winnerUserId ? (
                     <div>
-                      <p className="text-gray-600">Winning Bid:</p>
+                      <p className="text-gray-600">{t('auctionDetails.winningBid', 'Winning Bid')}:</p>
                       <p className="text-2xl font-bold text-green-600">
                         {formatPrice(auction.finalPrice)}
                       </p>
                     </div>
                   ) : (
-                    <p className="text-gray-600">No bids were placed</p>
+                    <p className="text-gray-600">{t('auctionDetails.noBidsWerePlaced', 'No bids were placed')}</p>
                   )}
                 </div>
               </div>
@@ -428,7 +429,7 @@ const AuctionDetailsPage = () => {
           {/* Bid History */}
           <div className="bg-white p-6 rounded-lg shadow-md">
             <h3 className="font-semibold text-gray-900 mb-4">
-              Bid History ({bids.length})
+              {t('auctionDetails.bidHistory', 'Bid History')} ({bids.length})
             </h3>
             
             {bids.length > 0 ? (
@@ -443,11 +444,11 @@ const AuctionDetailsPage = () => {
                     </div>
                     <div className="text-right">
                       <p className="text-sm text-gray-600">
-                        Bidder #{bid.userId}
+                        {t('auctionDetails.bidder', 'Bidder')} #{bid.userId}
                       </p>
                       {index === 0 && (
                         <span className="inline-block px-2 py-1 bg-green-100 text-green-800 text-xs rounded-full">
-                          Highest
+                          {t('auctionDetails.highest', 'Highest')}
                         </span>
                       )}
                     </div>
@@ -459,8 +460,8 @@ const AuctionDetailsPage = () => {
                 <svg className="mx-auto h-12 w-12 text-gray-400 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
                 </svg>
-                <p>No bids yet</p>
-                {isActive && <p className="text-sm">Be the first to bid!</p>}
+                <p>{t('auctionDetails.noBidsYet', 'No bids yet')}</p>
+                {isActive && <p className="text-sm">{t('auctionDetails.beTheFirstToBid', 'Be the first to bid!')}</p>}
               </div>
             )}
           </div>

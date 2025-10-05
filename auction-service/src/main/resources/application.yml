@@ -6,7 +6,7 @@ spring:
     name: auction-service
 
   datasource:
-    url: jdbc:postgresql://localhost:5438/auction_db
+    url: jdbc:postgresql://localhost:5432/auction_db
     username: postgres
     password: 12345678
     driver-class-name: org.postgresql.Driver

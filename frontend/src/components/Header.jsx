@@ -8,6 +8,7 @@ const Header = () => {
   const { t } = useTranslation();
   const { accessToken, logout } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
+  const closeMenu = () => setMenuOpen(false);
 
   const toggleMenu = () => {
     setMenuOpen(!menuOpen);
@@ -19,7 +20,7 @@ const Header = () => {
   };
 
   return (
-    <header className="bg-[#111] text-white px-4 sm:px-6 md:px-10 py-3">
+    <header id="navigation" className="bg-[#111] text-white px-4 sm:px-6 md:px-10 py-3">
       <div className="flex items-center justify-between">
         {/* Left side: Logo and Title */}
         <div className="flex items-center gap-4">
@@ -48,7 +49,7 @@ const Header = () => {
           {/* Hamburger for mobile */}
           <button
             onClick={toggleMenu}
-            className="md:hidden text-white focus:outline-none focus:ring-2 focus:ring-[#ed8b2a] focus:ring-opacity-50"
+            className="md:hidden text-white focus:outline-none focus:ring-2 focus:ring-[#ed8b2a] focus:ring-opacity-50 p-2 min-h-[44px] min-w-[44px] flex items-center justify-center"
             aria-label={menuOpen ? t("closeMenu") : t("openMenu")}
           >
             <svg
@@ -63,9 +64,7 @@ const Header = () => {
                 strokeLinejoin="round"
                 strokeWidth={2}
                 d={
-                  menuOpen
-                    ? "M6 18L18 6M6 6l12 12"
-                    : "M4 6h16M4 12h16M4 18h16"
+                  menuOpen ? "M6 18L18 6M6 6l12 12" : "M4 6h16M4 12h16M4 18h16"
                 }
                 className="transition-all duration-300"
               />
@@ -77,15 +76,16 @@ const Header = () => {
       {/* Mobile Dropdown */}
       <div
         className={`md:hidden overflow-hidden transition-all duration-300 ease-in-out ${
-          menuOpen ? "max-h-96 opacity-100" : "max-h-0 opacity-0"
+          menuOpen ? "max-h-[500px] opacity-100" : "max-h-0 opacity-0"
         }`}
       >
-        <div className="flex flex-col mt-4 gap-4 bg-[#111]/80 py-4 px-2 rounded-lg">
+        <div className="flex flex-col mt-4 gap-4 bg-[#111]/80 py-4 px-2 rounded-lg slide-in">
           <LanguageSwitcher />
-          <Navbar />
+          <Navbar onNavigate={closeMenu} />
           <NavbarLoginCheck
             accessToken={accessToken}
             handleLogout={handleLogout}
+            onNavigate={closeMenu}
           />
         </div>
       </div>
@@ -104,13 +104,13 @@ function LanguageSwitcher() {
     <div className="flex gap-2">
       <button
         onClick={() => changeLanguage("en")}
-        className="text-sm font-medium hover:text-[#ed8b2a] focus:outline-none focus:ring-2 focus:ring-[#ed8b2a] focus:ring-opacity-50"
+        className="text-sm font-medium hover:text-[#ed8b2a] focus:outline-none focus:ring-2 focus:ring-[#ed8b2a] focus:ring-opacity-50 p-2 min-h-[44px] min-w-[44px] flex items-center justify-center button-press"
       >
         EN
       </button>
       <button
         onClick={() => changeLanguage("ka")}
-        className="text-sm font-medium hover:text-[#ed8b2a] focus:outline-none focus:ring-2 focus:ring-[#ed8b2a] focus:ring-opacity-50"
+        className="text-sm font-medium hover:text-[#ed8b2a] focus:outline-none focus:ring-2 focus:ring-[#ed8b2a] focus:ring-opacity-50 p-2 min-h-[44px] min-w-[44px] flex items-center justify-center button-press"
       >
         ქა
       </button>

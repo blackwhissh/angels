@@ -24,7 +24,7 @@ const Layout = () => {
         <div className="bg-yellow-100 text-yellow-900 px-4 py-2 text-center shadow-md">
           {t("alert")}
         </div>
-        <main className="flex-grow">
+        <main id="main-content" className="flex-grow">
           <Outlet />
         </main>
       </div>

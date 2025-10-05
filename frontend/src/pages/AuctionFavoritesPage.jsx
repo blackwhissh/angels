@@ -8,8 +8,9 @@ import { useAuth } from '../context/AuthContext';
 import { useTranslation } from 'react-i18next';
 
 const AuctionFavoritesPage = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { accessToken, userId } = useAuth();
+  const currentLang = i18n.language;
   const [favorites, setFavorites] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -172,7 +173,7 @@ const AuctionFavoritesPage = () => {
             <div className="relative h-64">
               <img
                 src={auction.item?.imageUrl || '/placeholder-image.jpg'}
-                alt={auction.item?.title}
+                alt={currentLang === 'ka' ? (auction.titleKa || auction.titleEn) : (auction.titleEn || auction.titleKa)}
                 className="w-full h-full object-cover"
                 onError={(e) => {
                   e.target.src = '/placeholder-image.jpg';
@@ -192,22 +193,22 @@ const AuctionFavoritesPage = () => {
               
               {/* Status Badge */}
               <div className={`absolute top-3 left-3 px-2 py-1 rounded-full text-xs font-semibold ${getStatusColor(auction.status)}`}>
-                {auction.status}
+                {t(`auctionDetails.${auction.status?.toLowerCase()}`, auction.status)}
               </div>
             </div>
 
             {/* Content */}
             <div className="p-6">
               <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                {auction.item?.title}
+                {currentLang === 'ka' ? (auction.titleKa || auction.titleEn) : (auction.titleEn || auction.titleKa)}
               </h3>
               
               <p className="text-sm text-gray-600 mb-2">
-                by {auction.item?.artistEn}
+                 {currentLang === 'ka' ? auction.item?.artistKa : auction.item?.artistEn}
               </p>
               
               <p className="text-sm text-gray-500 mb-4 line-clamp-2">
-                {auction.item?.description}
+                {currentLang === 'ka' ? (auction.descriptionKa || auction.descriptionEn) : (auction.descriptionEn || auction.descriptionKa)}
               </p>
               
               <div className="space-y-2 mb-4">
@@ -240,7 +241,7 @@ const AuctionFavoritesPage = () => {
               <div className="flex gap-2">
                 <Link
                   to={`/auctions/${auction.auctionId}`}
-                  className="flex-1 bg-blue-600 text-white text-center py-2 rounded-md hover:bg-blue-700 transition-colors"
+                  className="flex-1 [#ed8b2a] text-white text-center py-2 rounded-md hover:bg-blue-700 transition-colors"
                 >
                   {t('auctions.viewDetails', 'View Details')}
                 </Link>

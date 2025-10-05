@@ -2,6 +2,7 @@ package com.ibsu.cart_service.kafka;
 
 import com.ibsu.cart_service.repository.CartItemRepository;
 import com.ibsu.common.event.ItemsReservedEvent;
+import com.ibsu.common.event.ItemDeletedEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.cache.annotation.CacheEvict;
@@ -21,11 +22,11 @@ public class CartEventListener {
     }
 
     @KafkaListener(topics = "item.deleted")
-    @CacheEvict(value = "items", key = "#itemId")
+    @CacheEvict(value = "itemPreviews", key = "#itemDeletedEvent.itemId")
     @Transactional
-    public void handleItemDeleted(String itemId) {
-        LOGGER.info("Received item.deleted event for itemId: {}", itemId);
-        cartItemRepository.deleteByItemId(Long.parseLong(itemId));
+    public void handleItemDeleted(ItemDeletedEvent itemDeletedEvent) {
+        LOGGER.info("Received item.deleted event for itemId: {}", itemDeletedEvent.getItemId());
+        cartItemRepository.deleteByItemId(Long.parseLong(itemDeletedEvent.getItemId()));
     }
 
     @KafkaListener(topics = "user.deleted")

@@ -34,7 +34,7 @@ const ItemDetailsPage = () => {
       try {
         
         const [itemResponse, cartResponse] = await Promise.all([
-          apiClient.get(`/item/get/${itemId}`),
+          apiClient.get(`/item/details/${itemId}`),
           apiClient.get(`/cart/exists`, {
             params: { itemId },
           }),
@@ -123,16 +123,16 @@ const ItemDetailsPage = () => {
     <div className="px-4 md:px-40 flex justify-center py-4 flex-grow">
       {/* White content container */}
       <div className="bg-white rounded-2xl shadow-lg max-w-[960px] w-full p-6 flex flex-col">
-        <Breadcrumbs category={item.category} title={item.title} t={t}/>
+        <Breadcrumbs category={item.category} title={currentLang === 'ka' ? (item.titleKa || item.titleEn) : (item.titleEn || item.titleKa)} t={t}/>
 
         <ImageSection imageUrl={item.imageUrl} />
 
         <h1 className="text-[#121517] text-xl md:text-[22px] font-bold pt-5 pb-3 px-4">
-          {item.title}
+          {currentLang === 'ka' ? (item.titleKa || item.titleEn) : (item.titleEn || item.titleKa)}
         </h1>
 
         <p className="text-[#121517] text-base font-normal pt-1 pb-3 px-4">
-          {item.description}
+          {currentLang === 'ka' ? (item.descriptionKa || item.descriptionEn) : (item.descriptionEn || item.descriptionKa)}
         </p>
 
         <DetailsSection item={item} t={t} />

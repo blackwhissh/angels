@@ -6,6 +6,8 @@ import { useAuth } from "../context/AuthContext";
 import apiClient from "../services/apiClient";
 import { useTranslation } from "react-i18next";
 import Pagination from "../components/Pagination";
+import { SkeletonCard } from "../components/SkeletonLoader";
+import EmptyState from "../components/EmptyState";
 const SOCKET_URL = process.env.REACT_APP_ITEMS_SOCKET_URL;
 
 function ShopPage() {
@@ -106,7 +108,7 @@ function ShopPage() {
           <div className="layout-content-container flex flex-col max-w-[1200px] w-full">
             <div className="flex flex-wrap justify-between gap-3 p-2 sm:p-4">
               <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-white tracking-tight min-w-[200px]">
-                {t("shop")}
+                {t("shop.title")}
               </h1>
             </div>
 
@@ -310,13 +312,18 @@ function ShopPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6 p-2 sm:p-4 bg-white rounded-xl">
               {loading && (
-                <p className="text-center text-[#111618] text-base sm:text-lg col-span-full">
-                  {t("loading")}
-                </p>
+                <>
+                  <SkeletonCard />
+                  <SkeletonCard />
+                  <SkeletonCard />
+                  <SkeletonCard />
+                  <SkeletonCard />
+                  <SkeletonCard />
+                </>
               )}
               {error && (
                 <p className="text-center text-red-500 text-base sm:text-lg col-span-full">
-                  {t("error")}: {error}
+                  {t("error.title")}: {error}
                 </p>
               )}
               {!loading &&
@@ -329,7 +336,7 @@ function ShopPage() {
                     return (
                       <div
                         key={itemId}
-                        className="border border-gray-200 rounded-md p-3 sm:p-4 flex flex-col items-center cursor-pointer hover:shadow-md transition-shadow"
+                        className="border border-gray-200 rounded-md p-3 sm:p-4 flex flex-col items-center cursor-pointer hover-lift fade-in focus-ring"
                         onClick={() => redirectToItem(itemId)}
                         role="link"
                         tabIndex={0}
@@ -360,6 +367,28 @@ function ShopPage() {
                     );
                   }
                 )}
+              {artworks.length === 0 && !loading && !error && (
+                <div className="col-span-full">
+                  <EmptyState
+                    icon={
+                      <svg className="mx-auto h-16 w-16 text-[#ed8b2a]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                      </svg>
+                    }
+                    title={t('shop.noItems', 'No items found')}
+                    description={t('shop.noItemsDesc', 'Try adjusting your filters or check back later.')}
+                    action={true}
+                    actionText={t('shop.clearFilters', 'Clear Filters')}
+                    onAction={() => {
+                      setSelectedArtist("");
+                      setSelectedMedium("");
+                      setSortOption("");
+                      setMinPrice("");
+                      setMaxPrice("");
+                    }}
+                  />
+                </div>
+              )}
             </div>
             {/* Pagination */}
         {totalPages > 1 && (

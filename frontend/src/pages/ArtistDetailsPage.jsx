@@ -70,7 +70,7 @@ const ArtistDetailsPage = () => {
   // Map artworks for carousel slides
   const slides = artworks.map((art) => ({
     id: art.itemId,
-    title: art.title,
+    title: currentLang === 'ka' ? (art.titleKa || art.titleEn) : (art.titleEn || art.titleKa),
     imageUrl: art.imageUrl,
     price: art.price,
   }));

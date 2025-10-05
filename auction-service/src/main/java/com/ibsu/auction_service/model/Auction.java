@@ -22,9 +22,17 @@ public class Auction {
     @Column(name = "artist_en")
     private String artistEn;
 
-    private String title;
+    @Column(name = "title_en")
+    private String titleEn;
 
-    private String description;
+    @Column(name = "title_ka")
+    private String titleKa;
+
+    @Column(name = "description_en")
+    private String descriptionEn;
+
+    @Column(name = "description_ka")
+    private String descriptionKa;
 
     private String imageUrl;
     // Timing
@@ -224,20 +232,36 @@ public class Auction {
         this.artistEn = artistEn;
     }
 
-    public String getTitle() {
-        return title;
+    public String getTitleEn() {
+        return titleEn;
     }
 
-    public void setTitle(String title) {
-        this.title = title;
+    public void setTitleEn(String titleEn) {
+        this.titleEn = titleEn;
     }
 
-    public String getDescription() {
-        return description;
+    public String getTitleKa() {
+        return titleKa;
     }
 
-    public void setDescription(String description) {
-        this.description = description;
+    public void setTitleKa(String titleKa) {
+        this.titleKa = titleKa;
+    }
+
+    public String getDescriptionEn() {
+        return descriptionEn;
+    }
+
+    public void setDescriptionEn(String descriptionEn) {
+        this.descriptionEn = descriptionEn;
+    }
+
+    public String getDescriptionKa() {
+        return descriptionKa;
+    }
+
+    public void setDescriptionKa(String descriptionKa) {
+        this.descriptionKa = descriptionKa;
     }
 
     public String getImageUrl() {
@@ -248,4 +272,31 @@ public class Auction {
         this.imageUrl = imageUrl;
     }
 
+    @Override
+    public String toString() {
+        return "Auction{" +
+                "auctionId=" + auctionId +
+                ", itemId=" + itemId +
+                ", artistKa='" + artistKa + '\'' +
+                ", artistEn='" + artistEn + '\'' +
+                ", titleEn='" + titleEn + '\'' +
+                ", titleKa='" + titleKa + '\'' +
+                ", descriptionEn='" + descriptionEn + '\'' +
+                ", descriptionKa='" + descriptionKa + '\'' +
+                ", imageUrl='" + imageUrl + '\'' +
+                ", startTime=" + startTime +
+                ", endTime=" + endTime +
+                ", startPrice=" + startPrice +
+                ", reservePrice=" + reservePrice +
+                ", bidIncrement=" + bidIncrement +
+                ", auctionStatus=" + auctionStatus +
+                ", currentMaxBidPrice=" + currentMaxBidPrice +
+                ", currentMaxBidUserId=" + currentMaxBidUserId +
+                ", winnerUserId=" + winnerUserId +
+                ", finalPrice=" + finalPrice +
+                ", createdAt=" + createdAt +
+                ", updatedAt=" + updatedAt +
+                ", version=" + version +
+                '}';
+    }
 }

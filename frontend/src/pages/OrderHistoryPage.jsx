@@ -53,18 +53,24 @@ const OrderHistoryPage = () => {
   if (error)
     return (
       <div className="flex justify-center items-center min-h-screen text-red-500 text-base sm:text-lg">
-        {t("error")}: {error}
+        {t("error.title")}: {error}
       </div>
     );
 
   return (
-    <main className="flex flex-col flex-1 items-center py-6 sm:py-8 md:py-10 px-4 sm:px-6 md:px-8 lg:px-16">
-      <NotificationContainer />
-      <div className="w-full max-w-[1200px]">
-        <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-4 sm:mb-6 text-white">
-          {t("orderHistory")}
-        </h2>
-        <div className="overflow-x-auto rounded-xl border border-[#dde2e4] bg-white">
+    <div className="flex flex-col flex-grow px-4 sm:px-6 md:px-8 lg:px-16">
+      <div className="layout-container flex h-full grow flex-col">
+        <div className="flex flex-1 justify-center py-4 sm:py-6 md:py-8">
+          <div className="layout-content-container flex flex-col max-w-[1200px] w-full">
+            <NotificationContainer />
+            <div className="flex flex-wrap justify-between gap-3 p-2 sm:p-4">
+              <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-white min-w-[200px]">
+                {t("orderHistory")}
+              </h1>
+            </div>
+
+            <div className="p-2 sm:p-4 bg-white rounded-xl">
+              <div className="overflow-x-auto">
           <table className="w-full table-auto md:table-fixed">
             <thead className="hidden md:table-header-group">
               <tr className="bg-white">
@@ -207,8 +213,8 @@ const OrderHistoryPage = () => {
               )}
             </tbody>
           </table>
-          
-        </div>
+              </div>
+            </div>
         {totalPages > 0 && (
             <div className="flex flex-wrap justify-center items-center gap-2 p-4">
               <button
@@ -301,8 +307,10 @@ const OrderHistoryPage = () => {
               </button>
             </div>
           )}
+          </div>
+        </div>
       </div>
-    </main>
+    </div>
   );
 };
 
