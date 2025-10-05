@@ -383,7 +383,20 @@ const AuctionListPage = () => {
           </>
         ) : (
           auctions.map((auction) => (
-          <div key={auction.auctionId} className="bg-white rounded-lg shadow-md overflow-hidden hover-lift fade-in">
+          <div 
+            key={auction.auctionId} 
+            className="bg-white rounded-lg shadow-md overflow-hidden hover-lift fade-in cursor-pointer"
+            onClick={() => window.location.href = `/auctions/${auction.auctionId}`}
+            role="link"
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                window.location.href = `/auctions/${auction.auctionId}`;
+              }
+            }}
+            aria-label={t('auctions.viewDetails', 'View auction details')}
+          >
             {/* Image */}
             <div className="relative h-64">
                 <img
@@ -398,7 +411,10 @@ const AuctionListPage = () => {
               {/* Favorite Button */}
               {accessToken && (
                 <button
-                  onClick={() => toggleFavorite(auction.auctionId)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    toggleFavorite(auction.auctionId);
+                  }}
                   className={`absolute top-3 right-3 p-2 rounded-full transition-colors ${
                     favorites.has(auction.auctionId)
                       ? 'bg-red-500 text-white'
@@ -449,12 +465,9 @@ const AuctionListPage = () => {
                 )}
               </div>
               
-              <Link
-                to={`/auctions/${auction.auctionId}`}
-                className="block w-full bg-[#ed8b2a] text-white text-center py-2 rounded-md hover:brightness-110 hover:shadow-md transition-colors button-press focus-ring"
-              >
+              <div className="block w-full bg-[#ed8b2a] text-white text-center py-2 rounded-md hover:brightness-110 hover:shadow-md transition-colors button-press focus-ring">
                 {t('auctions.viewDetails', 'View Details')}
-              </Link>
+              </div>
             </div>
           </div>
         )))}

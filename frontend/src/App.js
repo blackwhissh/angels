@@ -26,7 +26,7 @@ function App() {
   setupInterceptors(auth);
 
   return (
-    <div className="overflow-auto scrollbar-none">
+    <div className="overflow-auto">
     <Router>
       <Routes>
         <Route path="/" element={<Layout />}>

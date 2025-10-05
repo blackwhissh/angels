@@ -71,6 +71,16 @@ public class ItemController {
 
     }
 
+    @GetMapping("/get-all-by-artist-full")
+    public ResponseEntity<Page<Item>> getAllByArtistFull(
+            @RequestParam("artistEn") String artist,
+            @RequestParam(required = false, defaultValue = "en") String lang,
+            @PageableDefault(page = 0, size = 12, sort = "publishDate", direction = Sort.Direction.DESC)
+            Pageable pageable) {
+
+        return ResponseEntity.ok(itemService.getItemsByArtist(pageable, artist, lang));
+    }
+
 
     @GetMapping("/artists/{lang}")
     public ResponseEntity<List<String>> getAllArtists(@PathVariable String lang) {

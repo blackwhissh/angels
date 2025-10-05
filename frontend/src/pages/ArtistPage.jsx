@@ -83,18 +83,27 @@ const ArtistPage = () => {
                 return (
                   <div
                     key={artist.artistId}
-                    className="border border-gray-200 cursor-pointer hover:shadow-lg rounded-md p-4 flex flex-col items-center text-center hover:shadow-md transition-shadow"
+                    className="border border-gray-200 rounded-md p-4 flex flex-col items-center text-center hover:shadow-lg transition-all duration-200 cursor-pointer hover:scale-105"
                     onClick={() => window.location.href = `/artist/get/${artist.artistId}`}
+                    role="link"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        window.location.href = `/artist/get/${artist.artistId}`;
+                      }
+                    }}
+                    aria-label={t("viewArtist", { name })}
                   >
                     <div className="w-32 h-32 sm:w-40 sm:h-40 mb-3">
                       <img
                         src={artist.imageUrl}
                         alt={name}
-                        className="w-full h-full object-cover rounded-full"
+                        className="w-full h-full object-cover rounded-full hover:scale-105 transition-transform"
                         loading="lazy"
                       />
                     </div>
-                    <h3 className="font-semibold text-base sm:text-lg text-[#111618]">
+                    <h3 className="font-semibold text-base sm:text-lg text-[#111618] hover:text-orange-500 transition-colors">
                       {name}
                     </h3>
 

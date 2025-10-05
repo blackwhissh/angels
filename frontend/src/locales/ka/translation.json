@@ -204,5 +204,14 @@
   "orderItems": "ნამუშევრები",
   "deliveryFeeOut": "მიტანის საკომისიო თბილისის გარეთ",
   "deliveryFeeOnsite": "მიტანის საკომისიო ადგილზე",
-  "deliveryFeeTbilisi": "მიტანის საკომისიო თბილისში"
+  "deliveryFeeTbilisi": "მიტანის საკომისიო თბილისში",
+  "privateCollection": {
+    "title": "კერძო კოლექცია",
+    "artworks": "ნამუშევრები",
+    "items": "ნივთი",
+    "noArtworks": "ნამუშევრები არ მოიძებნა",
+    "noArtworksDesc": "ამ მხატვარს ჯერ არ აქვს ხელმისაწვდომი ნამუშევრები.",
+    "viewCollection": "იხილეთ კერძო კოლექცია"
+  },
+  "artworks": "ნამუშევრები"
 }

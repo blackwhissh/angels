@@ -10,13 +10,31 @@ body {
   scrollbar-width: none;     /* Firefox */
 }
 
-body, #root {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
+/* Hide scrollbars globally */
+* {
+  -ms-overflow-style: none !important;  /* IE and Edge */
+  scrollbar-width: none !important;     /* Firefox */
 }
 
-body::-webkit-scrollbar, #root::-webkit-scrollbar {
-  display: none;
+*::-webkit-scrollbar {
+  display: none !important;             /* WebKit browsers */
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* Additional global scrollbar hiding */
+html, body, #root, div, section, main, article, aside, nav, header, footer {
+  -ms-overflow-style: none !important;
+  scrollbar-width: none !important;
+}
+
+html::-webkit-scrollbar, body::-webkit-scrollbar, #root::-webkit-scrollbar,
+div::-webkit-scrollbar, section::-webkit-scrollbar, main::-webkit-scrollbar,
+article::-webkit-scrollbar, aside::-webkit-scrollbar, nav::-webkit-scrollbar,
+header::-webkit-scrollbar, footer::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -202,4 +220,74 @@ button, a, input, select, textarea {
   .embla__slide {
     padding-left: var(--slide-spacing, 25px);
   }
+}
+
+/* Ultimate scrollbar hiding solution */
+::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  background: transparent !important;
+}
+
+::-webkit-scrollbar-track {
+  display: none !important;
+  background: transparent !important;
+}
+
+::-webkit-scrollbar-thumb {
+  display: none !important;
+  background: transparent !important;
+}
+
+::-webkit-scrollbar-corner {
+  display: none !important;
+  background: transparent !important;
+}
+
+/* Force hide scrollbars on all elements with overflow */
+.overflow-auto,
+.overflow-x-auto,
+.overflow-y-auto,
+.overflow-scroll {
+  -ms-overflow-style: none !important;
+  scrollbar-width: none !important;
+}
+
+.overflow-auto::-webkit-scrollbar,
+.overflow-x-auto::-webkit-scrollbar,
+.overflow-y-auto::-webkit-scrollbar,
+.overflow-scroll::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* Additional force hiding */
+.scrollbar-none,
+.no-scrollbar {
+  -ms-overflow-style: none !important;
+  scrollbar-width: none !important;
+}
+
+.scrollbar-none::-webkit-scrollbar,
+.no-scrollbar::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* Force hide all scrollbars - nuclear option */
+.hide-scrollbar,
+.hide-scrollbar * {
+  -ms-overflow-style: none !important;
+  scrollbar-width: none !important;
+}
+
+.hide-scrollbar::-webkit-scrollbar,
+.hide-scrollbar *::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  background: transparent !important;
 }

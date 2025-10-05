@@ -186,6 +186,24 @@ public class ItemService {
         return itemRepository.findImagesByArtistEnIgnoreCase(pageable, artist);
     }
 
+    public Page<Item> getItemsByArtist(Pageable pageable, String artist, String lang) {
+        LOGGER.info("Getting items by artist: {} with language: {}", artist, lang);
+
+        return itemRepository.findAll((root, query, cb) -> {
+            List<Predicate> predicates = new ArrayList<>();
+
+            predicates.add(cb.equal(root.get("itemStatus"), ItemStatusEnum.AVAILABLE));
+
+            if ("ka".equalsIgnoreCase(lang)) {
+                predicates.add(cb.equal(root.get("artistKa"), artist));
+            } else {
+                predicates.add(cb.equal(root.get("artistEn"), artist));
+            }
+
+            return cb.and(predicates.toArray(new Predicate[0]));
+        }, pageable);
+    }
+
     private void deleteItemFromCloudinary(Item item) {
         if (item.getCloudinaryPublicId() != null && !item.getCloudinaryPublicId().isEmpty()) {
             try {

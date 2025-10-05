@@ -28,6 +28,72 @@
       },
     };
   </script>
+  
+  <!-- Force hide all scrollbars immediately -->
+  <style>
+    /* Immediate scrollbar hiding - applied before any other CSS */
+    * {
+      -ms-overflow-style: none !important;
+      scrollbar-width: none !important;
+    }
+    
+    *::-webkit-scrollbar {
+      display: none !important;
+      width: 0 !important;
+      height: 0 !important;
+      background: transparent !important;
+    }
+    
+    html, body, #root {
+      -ms-overflow-style: none !important;
+      scrollbar-width: none !important;
+      overflow-x: hidden !important;
+    }
+    
+    html::-webkit-scrollbar, body::-webkit-scrollbar, #root::-webkit-scrollbar {
+      display: none !important;
+      width: 0 !important;
+      height: 0 !important;
+    }
+  </style>
+  
+  <!-- JavaScript to force hide scrollbars -->
+  <script>
+    // Force hide scrollbars immediately when page loads
+    (function() {
+      // Apply to all elements
+      const style = document.createElement('style');
+      style.textContent = `
+        * {
+          -ms-overflow-style: none !important;
+          scrollbar-width: none !important;
+        }
+        *::-webkit-scrollbar {
+          display: none !important;
+          width: 0 !important;
+          height: 0 !important;
+          background: transparent !important;
+        }
+        html, body, #root {
+          -ms-overflow-style: none !important;
+          scrollbar-width: none !important;
+          overflow-x: hidden !important;
+        }
+        html::-webkit-scrollbar, body::-webkit-scrollbar, #root::-webkit-scrollbar {
+          display: none !important;
+          width: 0 !important;
+          height: 0 !important;
+        }
+      `;
+      document.head.appendChild(style);
+      
+      // Also apply to body and html directly
+      document.documentElement.style.setProperty('-ms-overflow-style', 'none', 'important');
+      document.documentElement.style.setProperty('scrollbar-width', 'none', 'important');
+      document.body.style.setProperty('-ms-overflow-style', 'none', 'important');
+      document.body.style.setProperty('scrollbar-width', 'none', 'important');
+    })();
+  </script>
 
     <link rel="apple-touch-icon" href="%PUBLIC_URL%/logo192.png" />
     <!--

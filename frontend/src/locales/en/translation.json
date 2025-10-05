@@ -202,7 +202,16 @@
   "orderItems": "Order Items",
   "deliveryFeeOut": "Delivery Fee Outside Tbilisi",
   "deliveryFeeOnsite": "Delivery Fee Onsite",
-  "deliveryFeeTbilisi": "Delivery Fee Tbilisi"
+  "deliveryFeeTbilisi": "Delivery Fee Tbilisi",
+  "privateCollection": {
+    "title": "Private Collection",
+    "artworks": "Artworks",
+    "items": "items",
+    "noArtworks": "No artworks found",
+    "noArtworksDesc": "This artist has no artworks available yet.",
+    "viewCollection": "View Private Collection"
+  },
+  "artworks": "Artworks"
 
 
 
