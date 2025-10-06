@@ -8,7 +8,7 @@ import { useTranslation } from "react-i18next";
 import Pagination from "../components/Pagination";
 import { SkeletonCard } from "../components/SkeletonLoader";
 import EmptyState from "../components/EmptyState";
-const SOCKET_URL = import.meta.env.VITE_APP_ITEMS_SOCKET_URL;
+const SOCKET_URL = import.meta.env.VITE_ITEMS_SOCKET_URL;
 
 function ShopPage() {
   const [selectedArtist, setSelectedArtist] = useState("");
