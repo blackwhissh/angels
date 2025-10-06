@@ -134,7 +134,8 @@
     "viewDetails": "View Details",
     "bidNow": "Bid Now",
     "noAuctions": "No auctions found",
-    "noAuctionsDesc": "Try adjusting your filters or check back later."
+    "noAuctionsDesc": "Try adjusting your filters or check back later.",
+    "clearFilters": "Clear Filters"
   },
   "favorites": {
     "name": "Favorites",
