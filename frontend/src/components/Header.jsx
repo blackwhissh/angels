@@ -1,7 +1,7 @@
 import React, { useState } from "react";
-import { useAuth } from "../context/AuthContext";
-import NavbarLoginCheck from "./NavbarLoginCheck";
-import Navbar from "./Navbar";
+import { useAuth } from "../context/AuthContext.jsx";
+import NavbarLoginCheck from "./NavbarLoginCheck.jsx";
+import Navbar from "./Navbar.jsx";
 import { useTranslation } from "react-i18next";
 
 const Header = () => {

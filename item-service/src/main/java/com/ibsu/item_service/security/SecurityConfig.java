@@ -31,7 +31,7 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/ws-items/**", "/topic/**").permitAll() // Public WebSocket
-                        .requestMatchers("/api/item/get-all/**", "/api/item/get/**", "/api/item/get-all/**").permitAll()
+                        .requestMatchers("/api/item/get-all/**", "/api/item/get/**", "/api/item/get-all-by-artist-full").permitAll()
                         .requestMatchers("/api/item/artists/**", "/api/item/mediums/**", "/api/item/get-all-by-artist").permitAll()// Public GET
                         .requestMatchers("/actuator/health", "/actuator/prometheus").permitAll()
                         .requestMatchers("/api/item/internal/**").permitAll()

@@ -1,24 +1,24 @@
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
-import { useAuth } from "./context/AuthContext";
-import { setupInterceptors } from "./services/apiClient";
+import { useAuth } from "./context/AuthContext.jsx";
+import { setupInterceptors } from "./services/apiClient.jsx";
 import "./i18n";
-import LoginPage from "./pages/LoginPage";
-import RegisterPage from "./pages/RegisterPage";
-import DashboardPage from "./pages/DashboardPage";
-import ShopPage from "./pages/ShopPage";
-import ProfilePage from "./pages/ProfilePage";
-import ItemDetailsPage from "./pages/ItemDetailsPage";
-import ProtectedRoute from "./components/ProtectedRoute";
-import CartPage from "./pages/CartPage";
-import Layout from "./components/Layout";
-import OrderHistoryPage from "./pages/OrderHistoryPage";
-import OrderItemPage from "./pages/OrderItemPage";
-import ContactPage from "./pages/ContactPage";
-import ArtistPage from "./pages/ArtistPage";
-import ArtistDetailsPage from "./pages/ArtistDetailsPage";
-import AuctionListPage from "./pages/AuctionListPage";
-import AuctionDetailsPage from "./pages/AuctionDetailsPage";
-import AuctionFavoritesPage from "./pages/AuctionFavoritesPage";
+import LoginPage from "./pages/LoginPage.jsx";
+import RegisterPage from "./pages/RegisterPage.jsx";
+import DashboardPage from "./pages/DashboardPage.jsx";
+import ShopPage from "./pages/ShopPage.jsx";
+import ProfilePage from "./pages/ProfilePage.jsx";
+import ItemDetailsPage from "./pages/ItemDetailsPage.jsx";
+import ProtectedRoute from "./components/ProtectedRoute.jsx";
+import CartPage from "./pages/CartPage.jsx";
+import Layout from "./components/Layout.jsx";
+import OrderHistoryPage from "./pages/OrderHistoryPage.jsx";
+import OrderItemPage from "./pages/OrderItemPage.jsx";
+import ContactPage from "./pages/ContactPage.jsx";
+import ArtistPage from "./pages/ArtistPage.jsx";
+import ArtistDetailsPage from "./pages/ArtistDetailsPage.jsx";
+import AuctionListPage from "./pages/AuctionListPage.jsx";
+import AuctionDetailsPage from "./pages/AuctionDetailsPage.jsx";
+import AuctionFavoritesPage from "./pages/AuctionFavoritesPage.jsx";
 // import other pages later...
 
 function App() {

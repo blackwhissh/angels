@@ -89,7 +89,7 @@ const ArtistDetailsPage = () => {
   };
 
   const redirectToItem = (itemId) => {
-    navigate(`/item/details/${itemId}`);
+    navigate(`/item/get/${itemId}`);
   };
 
   if (loading) return <LoadingSpinner />;
