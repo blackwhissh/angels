@@ -93,6 +93,9 @@
   "repeatPassword": "Repeat your password",
   "enterPhone": "Enter your phone number",
   "enterEmail": "Enter your email",
+  "emailAddress": "Email Address",
+  "sendResetEmail": "Send Reset Email",
+  "sending": "Sending...",
   "register": "Register",
   "haveAnAccount": "Already have an account? Log in",
   "deliveryType": "Delivery Type",
@@ -224,9 +227,15 @@
   "tokenExpiredMessage": "This verification link has expired or is invalid. Please request a new verification email.",
   "requestNewVerificationEmail": "Request new verification email",
   "verifyEmailFirst": "Please verify your email first",
+  "rateLimitExceeded": "Rate limit exceeded",
+  "waitBeforeNextVerification": "Please wait {{hours}} hours and {{minutes}} minutes before requesting another verification email",
+  "waitBeforeNextPasswordReset": "Please wait {{minutes}} minutes before requesting another password reset",
   "orderStatus": {
     "PENDING": "Pending",
     "ACCEPTED": "Accepted", 
     "REJECTED": "Rejected"
-  }
+  },
+  "forgotPasswordDescription": "Enter your email address to receive a password reset link.",
+  "backToLogin": "Back to Login"
+
 }

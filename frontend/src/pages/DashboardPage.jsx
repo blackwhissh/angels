@@ -40,9 +40,10 @@ function DashboardPage() {
   const slides = [1, 2, 3, 4];
 
   return (
-    <div className="layout-container flex h-full grow flex-col">
-      <div className="px-4 sm:px-8 md:px-16 lg:px-40 flex flex-1 justify-center py-5">
-        <div className="layout-content-container flex flex-col max-w-[960px] flex-1">
+    <div className="flex flex-col flex-grow px-4 sm:px-6 md:px-8 lg:px-16">
+      <div className="layout-container flex h-full grow flex-col">
+        <div className="flex flex-1 justify-center py-4 sm:py-6 md:py-8">
+          <div className="layout-content-container flex flex-col max-w-[960px] flex-1">
           {/* Hero Section */}
           <div className="@container">
             <div className="relative rounded-xl overflow-hidden min-h-[360px] sm:min-h-[400px] md:min-h-[480px] group">
@@ -98,6 +99,7 @@ function DashboardPage() {
             }}
           >
             <EmblaCarousel slides={slides} options={emblaOptions} />
+          </div>
           </div>
         </div>
       </div>

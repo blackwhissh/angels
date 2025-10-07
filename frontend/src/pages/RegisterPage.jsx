@@ -52,17 +52,17 @@ function RegisterPage() {
     }
   };
     return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-white px-4">
+    <div className="flex flex-col items-center justify-center min-h-screen px-4">
       
       <form onSubmit={handleSubmit} className="w-full max-w-md py-5">
-        <h2 className="text-[#181511] text-[28px] font-bold leading-tight text-center pb-3 pt-5">
+        <h2 className="text-white text-[28px] font-bold leading-tight text-center pb-3 pt-5">
           {t("createAccount")}
         </h2>
 
         {/* First Name */}
         <div className="w-full py-2">
           <label className="flex flex-col w-full">
-            <p className="text-[#181511] text-base font-medium pb-2">{t("firstName")}</p>
+            <p className="text-white text-base font-medium pb-2">{t("firstName")}</p>
             <input
               type="text"
               name="firstName"
@@ -78,7 +78,7 @@ function RegisterPage() {
         {/* Last Name */}
         <div className="w-full py-2">
           <label className="flex flex-col w-full">
-            <p className="text-[#181511] text-base font-medium pb-2">{t("lastName")}</p>
+            <p className="text-white text-base font-medium pb-2">{t("lastName")}</p>
             <input
               type="text"
               name="lastName"
@@ -94,7 +94,7 @@ function RegisterPage() {
         {/* Username */}
         <div className="w-full py-2">
           <label className="flex flex-col w-full">
-            <p className="text-[#181511] text-base font-medium pb-2">{t("username")}</p>
+            <p className="text-white text-base font-medium pb-2">{t("username")}</p>
             <input
               type="text"
               name="username"
@@ -110,7 +110,7 @@ function RegisterPage() {
         {/* Password */}
         <div className="w-full py-2">
           <label className="flex flex-col w-full">
-            <p className="text-[#181511] text-base font-medium pb-2">{t("password")}</p>
+            <p className="text-white text-base font-medium pb-2">{t("password")}</p>
             <input
               type="password"
               name="password"
@@ -126,7 +126,7 @@ function RegisterPage() {
         {/* Repeat Password */}
         <div className="w-full py-2">
           <label className="flex flex-col w-full">
-            <p className="text-[#181511] text-base font-medium pb-2">{t("repeatPassword")}</p>
+            <p className="text-white text-base font-medium pb-2">{t("repeatPassword")}</p>
             <input
               type="password"
               name="repeatPassword"
@@ -142,7 +142,7 @@ function RegisterPage() {
         {/* Phone Number */}
         <div className="w-full py-2">
           <label className="flex flex-col w-full">
-            <p className="text-[#181511] text-base font-medium pb-2">{t("phone")}</p>
+            <p className="text-white text-base font-medium pb-2">{t("phone")}</p>
             <input
               type="tel"
               name="phone"
@@ -158,7 +158,7 @@ function RegisterPage() {
         {/* Email */}
         <div className="w-full py-2">
           <label className="flex flex-col w-full">
-            <p className="text-[#181511] text-base font-medium pb-2">{t("email")}</p>
+            <p className="text-white text-base font-medium pb-2">{t("email")}</p>
             <input
               type="email"
               name="email"
@@ -183,7 +183,7 @@ function RegisterPage() {
 
         {/* Links */}
         <p className="text-[#897661] text-sm text-center underline pt-1 pb-3">
-          <Link to={"/login"} className="underline text-[#897661]">{t("haveAnAccount")}</Link>
+          <Link to={"/login"} className="underline text-white">{t("haveAnAccount")}</Link>
         </p>
       </form>
     </div>

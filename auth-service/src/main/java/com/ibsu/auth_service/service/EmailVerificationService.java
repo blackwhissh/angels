@@ -48,13 +48,28 @@ public class EmailVerificationService {
             throw new IllegalArgumentException("Email is already verified");
         }
 
-        // Delete any existing verification tokens for this user
-        try {
-            emailVerificationTokenRepository.deleteByUser(user);
-            emailVerificationTokenRepository.flush();
-            LOGGER.info("Deleted existing verification tokens for user: {}", user.getUsername());
-        } catch (Exception e) {
-            LOGGER.warn("Error deleting existing tokens for user: {} - {}", user.getUsername(), e.getMessage());
+        // Check if user has a recent verification request (within last 24 hours)
+        Optional<EmailVerificationToken> existingToken = emailVerificationTokenRepository.findByUser(user);
+        if (existingToken.isPresent()) {
+            EmailVerificationToken token = existingToken.get();
+            LocalDateTime twentyFourHoursAgo = LocalDateTime.now().minusHours(24);
+            
+            // Check if the existing token was created within the last 24 hours
+            // If createdAt is null (old records), treat as expired and delete
+            if (token.getCreatedAt() == null) {
+                LOGGER.info("Found old token without createdAt for user: {}, deleting it", user.getUsername());
+                emailVerificationTokenRepository.delete(token);
+            } else if (token.getCreatedAt().isAfter(twentyFourHoursAgo)) {
+                long hoursRemaining = java.time.Duration.between(LocalDateTime.now(), token.getCreatedAt().plusHours(24)).toHours();
+                long minutesRemaining = java.time.Duration.between(LocalDateTime.now(), token.getCreatedAt().plusHours(24)).toMinutes() % 60;
+                LOGGER.warn("Rate limit exceeded for user: {} - recent request made {} hours {} minutes ago", 
+                    user.getUsername(), 24 - hoursRemaining, 60 - minutesRemaining);
+                throw new IllegalArgumentException("Please wait " + hoursRemaining + " hours and " + minutesRemaining + " minutes before requesting another verification email");
+            } else {
+                // If token is older than 24 hours, delete it
+                LOGGER.info("Deleting expired token for user: {}", user.getUsername());
+                emailVerificationTokenRepository.delete(token);
+            }
         }
 
         // Generate new verification token

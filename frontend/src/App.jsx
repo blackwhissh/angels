@@ -48,10 +48,11 @@ function App() {
           <Route path="/auctions/favorites" element={<ProtectedRoute><AuctionFavoritesPage /></ProtectedRoute>}/>
           <Route path="/auctions/:auctionId" element={<AuctionDetailsPage />}/>
           <Route path="/email-verification" element={<EmailVerificationPage />}/>
-
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />  
+          <Route path="/register" element={<RegisterPage />} />
         </Route>
-        <Route path="/register" element={<RegisterPage />} />
-        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        
+        
         <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/verify-email" element={<EmailVerificationPage />} />
       </Routes>

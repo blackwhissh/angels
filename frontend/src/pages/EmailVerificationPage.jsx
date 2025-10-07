@@ -30,7 +30,20 @@ const EmailVerificationPage = () => {
       await sendVerificationEmail();
       setMessage(t("verificationEmailSent"));
     } catch (err) {
-      setError(err.message || t("failedToSendVerification"));
+      // Check if it's a rate limiting error
+      if (err.message && err.message.includes("Please wait")) {
+        // Extract hours and minutes from the error message
+        const match = err.message.match(/Please wait (\d+) hours and (\d+) minutes/);
+        if (match) {
+          const hours = match[1];
+          const minutes = match[2];
+          setError(t("waitBeforeNextVerification", { hours, minutes }));
+        } else {
+          setError(t("rateLimitExceeded"));
+        }
+      } else {
+        setError(err.message || t("failedToSendVerification"));
+      }
     } finally {
       setLoading(false);
     }
@@ -83,17 +96,7 @@ const EmailVerificationPage = () => {
   };
 
   return (
-    <div className="relative min-h-screen w-full">
-      {/* Full screen background image */}
-      <div
-        className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-        style={{
-          backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.4)), url("/main.jpg")`,
-        }}
-      ></div>
-      
-      {/* Content over full screen background */}
-      <div className="relative z-10 min-h-screen flex items-center justify-center p-4">
+    <div className="flex flex-col flex-grow items-center justify-center mt-20 px-4 md:px-40 py-5">
         <div className="bg-white/95 backdrop-blur-sm rounded-2xl shadow-lg max-w-[512px] w-full p-8 flex flex-col">
           <div className="text-center">
             <div className={`mx-auto flex items-center justify-center h-16 w-16 rounded-full mb-6 ${
@@ -214,7 +217,6 @@ const EmailVerificationPage = () => {
             )}
           </div>
         </div>
-      </div>
     </div>
   );
 };
