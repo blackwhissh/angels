@@ -15,13 +15,20 @@ public class ApplicationUser implements UserDetails {
     @JsonIgnore
     private final String password;
     private final Set<? extends GrantedAuthority> grantedAuthorities;
+    private final Boolean emailVerified;
 
     public ApplicationUser(Long id, String username, String password,
-                           Set<? extends GrantedAuthority> grantedAuthorities) {
+                           Set<? extends GrantedAuthority> grantedAuthorities, Boolean emailVerified) {
         this.id = id;
         this.username = username;
         this.password = password;
         this.grantedAuthorities = grantedAuthorities;
+        this.emailVerified = emailVerified;
+    }
+
+    public ApplicationUser(Long id, String username, String password,
+                           Set<? extends GrantedAuthority> grantedAuthorities) {
+        this(id, username, password, grantedAuthorities, false);
     }
 
     @Override

@@ -10,26 +10,32 @@ export function AuthProvider({ children }) {
   const [refreshToken, setRefreshToken] = useState(
     localStorage.getItem("refreshToken")
   );
+  const [emailVerified, setEmailVerified] = useState(
+    localStorage.getItem("emailVerified")
+  );
   const [userId, setUserId] = useState(localStorage.getItem("userId")); // <-- Add this
 
   const login = async (username, password) => {
-    const { accessToken, refreshToken, id } = await loginUser({
+    const { accessToken, refreshToken, emailVerified, id } = await loginUser({
       username,
       password,
     });
     setAccessToken(accessToken);
     setRefreshToken(refreshToken);
+    setEmailVerified(emailVerified);
     setUserId(id);
 
     localStorage.setItem("accessToken", accessToken);
     localStorage.setItem("refreshToken", refreshToken);
     localStorage.setItem("userId", id);
+    localStorage.setItem("emailVerified", emailVerified);
   };
 
   const logout = () => {
     setAccessToken(null);
     setRefreshToken(null);
     setUserId(null);
+    setEmailVerified(null);
     localStorage.clear();
     window.location.href = "/";
   };
@@ -47,7 +53,7 @@ export function AuthProvider({ children }) {
 
   return (
     <AuthContext.Provider
-      value={{ accessToken, refreshToken, userId, login, logout, refresh }}
+      value={{ accessToken, refreshToken, userId, emailVerified, login, logout, refresh }}
     >
       {children}
     </AuthContext.Provider>

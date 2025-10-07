@@ -20,6 +20,9 @@ public class FilterConfig {
                 .route("auth-user-admin-filtered", r -> r.path("/api/auth/admin/**")
                         .filters(f -> f.filter(jwtAuthFilter.apply(new JwtAuthFilter.Config())))
                         .uri("lb://auth-service"))
+                .route("auth-email-verification-filtered", r -> r.path("/api/auth/send-verification-email")
+                        .filters(f -> f.filter(jwtAuthFilter.apply(new JwtAuthFilter.Config())))
+                        .uri("lb://auth-service"))
                 .route("auth-service-open", r -> r.path("/api/auth/**")
                         .and().not(ra -> ra.path("/api/auth/user")) // Exclude /auth/user
                         .uri("lb://auth-service"))

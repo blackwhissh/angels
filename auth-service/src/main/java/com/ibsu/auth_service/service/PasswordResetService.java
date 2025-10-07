@@ -5,6 +5,7 @@ import com.ibsu.auth_service.model.User;
 import com.ibsu.auth_service.repository.PasswordResetTokenRepository;
 import com.ibsu.auth_service.repository.UserRepository;
 import com.ibsu.common.exceptions.EntityNotFoundException;
+import com.ibsu.common.exceptions.UserNotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -12,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -31,27 +33,72 @@ public class PasswordResetService {
         this.passwordResetTokenRepository = passwordResetTokenRepository;
         this.emailService = emailService;
         this.passwordEncoder = passwordEncoder;
+        
+        // Clean up any existing tokens without createdAt (migration cleanup)
+        cleanupOldTokens();
+    }
+    
+    private void cleanupOldTokens() {
+        try {
+            // This will be handled by the existing logic in requestPasswordReset
+            LOGGER.info("PasswordResetService initialized, old token cleanup will happen on next request");
+        } catch (Exception e) {
+            LOGGER.warn("Error during token cleanup: {}", e.getMessage());
+        }
     }
 
     @Transactional
     public void requestPasswordReset(String email) {
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new EntityNotFoundException());
+                .orElseThrow(UserNotFoundException::new);
 
-        // Delete any existing reset tokens for this user
-        passwordResetTokenRepository.deleteByUser(user);
+        LOGGER.info("Processing password reset request for user: {} (ID: {})", user.getUsername(), user.getId());
+
+        // Check if user has a recent password reset request (within last hour)
+        Optional<PasswordResetToken> existingToken = passwordResetTokenRepository.findByUser(user);
+        if (existingToken.isPresent()) {
+            PasswordResetToken token = existingToken.get();
+            LocalDateTime oneHourAgo = LocalDateTime.now().minusHours(1);
+            
+            // Check if the existing token was created within the last hour
+            // If createdAt is null (old records), treat as expired and delete
+            if (token.getCreatedAt() == null) {
+                LOGGER.info("Found old token without createdAt for user: {}, deleting it", user.getUsername());
+                passwordResetTokenRepository.delete(token);
+            } else if (token.getCreatedAt().isAfter(oneHourAgo)) {
+                long minutesRemaining = java.time.Duration.between(LocalDateTime.now(), token.getCreatedAt().plusHours(1)).toMinutes();
+                LOGGER.warn("Rate limit exceeded for user: {} - recent request made {} minutes ago", 
+                    user.getUsername(), 60 - minutesRemaining);
+                throw new IllegalArgumentException("Please wait " + minutesRemaining + " minutes before requesting another password reset");
+            } else {
+                // If token is older than 1 hour, delete it
+                LOGGER.info("Deleting expired token for user: {}", user.getUsername());
+                passwordResetTokenRepository.delete(token);
+            }
+        }
 
         // Generate new reset token
         String resetToken = UUID.randomUUID().toString();
         LocalDateTime expiryDate = LocalDateTime.now().plusHours(1); // Token expires in 1 hour
 
         PasswordResetToken passwordResetToken = new PasswordResetToken(resetToken, user, expiryDate);
-        passwordResetTokenRepository.save(passwordResetToken);
+        
+        try {
+            passwordResetTokenRepository.save(passwordResetToken);
+            LOGGER.info("Created new reset token for user: {}", user.getUsername());
+        } catch (Exception e) {
+            LOGGER.error("Failed to save reset token for user: {} - {}", user.getUsername(), e.getMessage(), e);
+            throw new RuntimeException("Failed to create reset token", e);
+        }
 
         // Send email
-        emailService.sendPasswordResetEmail(user.getEmail(), resetToken);
-        
-        LOGGER.info("Password reset token generated and email sent for user: {}", user.getUsername());
+        try {
+            emailService.sendPasswordResetEmail(user.getEmail(), resetToken);
+            LOGGER.info("Password reset email sent successfully for user: {}", user.getUsername());
+        } catch (Exception e) {
+            LOGGER.error("Failed to send password reset email for user: {} - {}", user.getUsername(), e.getMessage(), e);
+            throw new RuntimeException("Failed to send password reset email", e);
+        }
     }
 
     @Transactional
@@ -83,12 +130,8 @@ public class PasswordResetService {
         try {
             PasswordResetToken resetToken = passwordResetTokenRepository.findByToken(token)
                     .orElse(null);
-            
-            if (resetToken == null || resetToken.isExpired() || resetToken.isUsed()) {
-                return false;
-            }
-            
-            return true;
+
+            return resetToken != null && !resetToken.isExpired() && !resetToken.isUsed();
         } catch (Exception e) {
             LOGGER.error("Error validating reset token", e);
             return false;

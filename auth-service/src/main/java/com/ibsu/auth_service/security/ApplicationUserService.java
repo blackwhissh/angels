@@ -34,7 +34,8 @@ public class ApplicationUserService implements UserDetailsService {
                 if (user.getIsActive()) {
                     return new ApplicationUser(
                             user.getId(), user.getUsername(), user.getPassword(),
-                            Collections.singleton(new SimpleGrantedAuthority("ROLE_" + user.getRole()))
+                            Collections.singleton(new SimpleGrantedAuthority("ROLE_" + user.getRole())),
+                            user.getEmailVerified()
                     );
                 }
             }

@@ -25,6 +25,7 @@ public class User {
     private LocalDate deactivationDate;
     private Boolean isActive;
     private LocalDate registrationDate;
+    private Boolean emailVerified = false;
 
     public User(String username, String password, RoleEnum role, String email, String phone, String firstName, String lastName, Boolean isActive) {
         this.username = username;

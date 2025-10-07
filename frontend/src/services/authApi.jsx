@@ -87,3 +87,21 @@ export async function validateResetToken(token) {
 
   return await response.json();
 }
+
+export async function sendVerificationEmail() {
+  const token = localStorage.getItem("accessToken");
+  const response = await fetch(`${API_URL}/auth/send-verification-email`, {
+    method: "POST",
+    headers: { 
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${token}`
+    },
+  });
+
+  if (!response.ok) {
+    const errorData = await response.json();
+    throw new Error(errorData.message || "Failed to send verification email");
+  }
+
+  return await response.json();
+}

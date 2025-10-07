@@ -21,11 +21,12 @@ public class JwtService {
         return Keys.hmacShaKeyFor(SECRET_KEY.getBytes());
     }
 
-    public String generateToken(String username, Long userId, RoleEnum role) {
+    public String generateToken(String username, Long userId, RoleEnum role, Boolean emailVerified) {
         return Jwts.builder()
                 .setSubject(username)
                 .claim("userId", userId)
                 .claim("role", role)
+                .claim("emailVerified", emailVerified)
                 .setIssuedAt(new Date())
                 .setExpiration(new Date(System.currentTimeMillis() + EXPIRATION_MS))
                 .signWith(getSigningKey(), SignatureAlgorithm.HS256)
@@ -39,6 +40,16 @@ public class JwtService {
                 .parseClaimsJws(token)
                 .getBody()
                 .getSubject();
+    }
+
+    public Boolean extractEmailVerified(String token) {
+        Object emailVerified = Jwts.parserBuilder()
+                .setSigningKey(getSigningKey())
+                .build()
+                .parseClaimsJws(token)
+                .getBody()
+                .get("emailVerified");
+        return emailVerified != null ? (Boolean) emailVerified : false;
     }
 
     public boolean isTokenValid(String token, String username) {

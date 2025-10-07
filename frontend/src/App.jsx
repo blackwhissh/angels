@@ -21,6 +21,7 @@ import ArtistDetailsPage from "./pages/ArtistDetailsPage.jsx";
 import AuctionListPage from "./pages/AuctionListPage.jsx";
 import AuctionDetailsPage from "./pages/AuctionDetailsPage.jsx";
 import AuctionFavoritesPage from "./pages/AuctionFavoritesPage.jsx";
+import EmailVerificationPage from "./pages/EmailVerificationPage.jsx";
 // import other pages later...
 
 function App() {
@@ -46,11 +47,13 @@ function App() {
           <Route path="/auctions" element={<AuctionListPage />}/>
           <Route path="/auctions/favorites" element={<ProtectedRoute><AuctionFavoritesPage /></ProtectedRoute>}/>
           <Route path="/auctions/:auctionId" element={<AuctionDetailsPage />}/>
+          <Route path="/email-verification" element={<EmailVerificationPage />}/>
 
         </Route>
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
+        <Route path="/verify-email" element={<EmailVerificationPage />} />
       </Routes>
     </Router>
     </div>

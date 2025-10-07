@@ -3,9 +3,8 @@ package com.ibsu.order_service.controller;
 import com.ibsu.common.enums.DeliveryTypeEnum;
 import com.ibsu.order_service.dto.OrderHistoryDTO;
 import com.ibsu.order_service.dto.OrderResponseDTO;
-import com.ibsu.order_service.model.Order;
+import com.ibsu.order_service.exception.EmailNotVerifiedException;
 import com.ibsu.order_service.service.OrderService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -14,8 +13,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/order")
@@ -29,6 +26,10 @@ public class OrderController {
     @PostMapping(value = "/checkout")
     public ResponseEntity<OrderResponseDTO> checkout(@RequestParam DeliveryTypeEnum delivery) {
         Long userId = Long.valueOf(SecurityContextHolder.getContext().getAuthentication().getPrincipal().toString());
+        
+        // Check email verification status directly from auth-service
+        orderService.checkEmailVerification(userId);
+        
 //        if (delivery == null) {
 //            delivery = DeliveryTypeEnum.ONSITE;
 //        }

@@ -11,9 +11,11 @@ import com.ibsu.common.exceptions.ItemAlreadyExistsInOrderException;
 import com.ibsu.common.exceptions.OrderItemsNotFoundException;
 import com.ibsu.common.exceptions.OrderNotFoundException;
 import com.ibsu.common.exceptions.OrderStatusNotPendingException;
+import com.ibsu.order_service.client.AuthClient;
 import com.ibsu.order_service.client.CartClient;
 import com.ibsu.order_service.dto.OrderHistoryDTO;
 import com.ibsu.order_service.dto.OrderResponseDTO;
+import com.ibsu.order_service.exception.EmailNotVerifiedException;
 import com.ibsu.order_service.model.Order;
 import com.ibsu.order_service.model.OrderItem;
 import com.ibsu.order_service.repository.OrderItemRepository;
@@ -39,6 +41,7 @@ public class OrderService {
 
     private final OrderRepository orderRepository;
     private final CartClient cartClient;
+    private final AuthClient authClient;
     private final KafkaTemplate<String, OrderResponseDTO> orderCheckoutKafkaTemplate;
     private final KafkaTemplate<String, ItemsReservedEvent> itemsReservedKafkaTemplate;
     private final KafkaTemplate<String, OrderCanceledEvent> orderCancelledKafkaTemplate;
@@ -52,7 +55,7 @@ public class OrderService {
     private static final String ORDER_CANCELED_TOPIC = "order.cancelled";
 
 
-    public OrderService(OrderRepository orderRepository, CartClient cartClient,
+    public OrderService(OrderRepository orderRepository, CartClient cartClient, AuthClient authClient,
                         KafkaTemplate<String, OrderResponseDTO> orderCheckoutKafkaTemplate,
                         KafkaTemplate<String, ItemsReservedEvent> itemsReservedKafkaTemplate,
                         KafkaTemplate<String, OrderCanceledEvent> orderCancelledKafkaTemplate,
@@ -60,12 +63,23 @@ public class OrderService {
                         OrderItemRepository orderItemRepository) {
         this.orderRepository = orderRepository;
         this.cartClient = cartClient;
+        this.authClient = authClient;
         this.orderCheckoutKafkaTemplate = orderCheckoutKafkaTemplate;
 
         this.itemsReservedKafkaTemplate = itemsReservedKafkaTemplate;
         this.orderCancelledKafkaTemplate = orderCancelledKafkaTemplate;
         this.orderConfirmedKafkaTemplate = orderConfirmedKafkaTemplate;
         this.orderItemRepository = orderItemRepository;
+    }
+
+    public void checkEmailVerification(Long userId) {
+        LOGGER.info("Checking email verification status for userId: {}", userId);
+        Boolean emailVerified = authClient.isEmailVerified(userId);
+        if (emailVerified == null || !emailVerified) {
+            LOGGER.warn("Email verification check failed for userId: {}", userId);
+            throw new EmailNotVerifiedException();
+        }
+        LOGGER.info("Email verification check passed for userId: {}", userId);
     }
 
     @Transactional

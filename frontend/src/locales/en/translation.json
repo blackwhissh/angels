@@ -63,19 +63,6 @@
   "password": "Password",
   "login": "Login",
   "forgotPassword": "Forgot password?",
-  "forgotPasswordDescription": "Enter your email address and we'll send you a link to reset your password.",
-  "emailAddress": "Email Address",
-  "sendResetEmail": "Send Reset Email",
-  "sending": "Sending...",
-  "backToLogin": "Back to Login",
-  "resetPassword": "Reset Password",
-  "resetPasswordDescription": "Enter your new password below.",
-  "newPassword": "New Password",
-  "confirmPassword": "Confirm Password",
-  "resetting": "Resetting...",
-  "invalidResetLink": "Invalid Reset Link",
-  "resetLinkExpired": "This password reset link is invalid or has expired.",
-  "requestNewReset": "Request New Reset Link",
   "dontHaveAccount": "Don't have an account? Sign up",
   "failedToFetchOrderHistoryItems": "Failed to fetch order history items",
   "orderHistory": "Order History",
@@ -225,8 +212,16 @@
     "noArtworksDesc": "This artist has no artworks available yet.",
     "viewCollection": "View Private Collection"
   },
-  "artworks": "Artworks"
-
-
-
+  "artworks": "Artworks",
+  "emailVerificationRequired": "Email Verification Required",
+  "emailVerificationMessage": "Please verify your email address to continue with your purchase. A verification email will be sent to your email address.",
+  "sendVerificationEmail": "Send Verification Email",
+  "verificationEmailSent": "Verification email sent successfully!",
+  "checkEmailAndVerify": "Please check your email and click the verification link.",
+  "failedToSendVerification": "Failed to send verification email",
+  "emailVerified": "Email Verified",
+  "emailVerifiedSuccessMessage": "Your email has been verified successfully. You can now proceed with your purchase. Redirecting to cart...",
+  "tokenExpiredMessage": "This verification link has expired or is invalid. Please request a new verification email.",
+  "requestNewVerificationEmail": "Request new verification email",
+  "verifyEmailFirst": "Please verify your email first"
 }

@@ -33,7 +33,8 @@ public class WebSecurityConfig {
                         .requestMatchers("/error", "/api/auth/**", "/favicon.ico",
                                 "/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
                         .requestMatchers("/actuator/health", "/actuator/prometheus").permitAll()
-                        .requestMatchers("/api/auth/user", "/api/auth/edit").authenticated()
+                        .requestMatchers("/api/auth/user", "/api/auth/edit",
+                                "/api/auth/send-verification-email").authenticated()
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(securityHeaderFilter, UsernamePasswordAuthenticationFilter.class)

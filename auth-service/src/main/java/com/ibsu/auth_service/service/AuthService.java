@@ -88,7 +88,8 @@ public class AuthService {
 
     @Transactional
     public JwtResponse login(String username, String password) {
-        User user = userRepository.findByUsername(username).orElseThrow(UserNotFoundException::new);
+        User user = userRepository.findByUsername(username).or(() -> userRepository.findByEmail(username))
+                        .orElseThrow(UserNotFoundException::new);
         refreshTokenService.deleteByUserId(user.getId());
         if (user.getDeactivationDate() != null && user.getDeactivationDate().plusMonths(1).plusDays(10).isBefore(LocalDate.now())) {
             throw new UserIsInactiveException();
@@ -96,7 +97,7 @@ public class AuthService {
         if (!user.getIsActive() && user.getDeactivationDate() == null) {
             throw new UserIsInactiveException();
         }
-        return authenticate(username, password, user);
+        return authenticate(user.getUsername(), password, user);
     }
 
     public void deactivateUser(Long userId) {
@@ -166,11 +167,18 @@ public class AuthService {
 
         ApplicationUser applicationUser = (ApplicationUser) authentication.getPrincipal();
 
-        String jwt = jwtService.generateToken(applicationUser.getUsername(), user.getId(), user.getRole());
+        String jwt = jwtService.generateToken(applicationUser.getUsername(), user.getId(), user.getRole(), user.getEmailVerified());
 
         RefreshToken refreshToken = refreshTokenService.createRefreshToken(user.getUsername());
 
-        return new JwtResponse(jwt, refreshToken.getToken(), applicationUser.getId(), applicationUser.getUsername(), applicationUser.getAuthorities().stream().findFirst().get().toString());
+        if (user.getEmailVerified() == null) {
+            user.setEmailVerified(false);
+        }
+
+        return new JwtResponse(jwt, refreshToken.getToken(), applicationUser.getId(),
+                applicationUser.getUsername(),
+                applicationUser.getAuthorities().stream().findFirst().get().toString(),
+                user.getEmailVerified());
     }
 
 

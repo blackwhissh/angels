@@ -33,7 +33,9 @@ public class JwtAuthFilter implements GatewayFilterFactory<JwtAuthFilter.Config>
             if (request.getURI().getPath().startsWith("/api/auth") &&
                     !request.getURI().getPath().equals("/api/auth/user") &&
                     !request.getURI().getPath().equals("/api/auth/edit") &&
-                    !request.getURI().getPath().startsWith("/api/auth/admin")) {
+                    !request.getURI().getPath().startsWith("/api/auth/admin") &&
+                    !request.getURI().getPath().equals("/api/auth/send-verification-email") &&
+                    !request.getURI().getPath().equals("/api/auth/verify-email")) {
                 return chain.filter(exchange);
             }
 

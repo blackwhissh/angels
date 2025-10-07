@@ -23,7 +23,7 @@ const Navbar = ({ onNavigate }) => {
   ];
 
   return (
-    <nav className="flex flex-col md:flex-row gap-2 md:gap-3">
+    <nav className="flex flex-col md:flex-row gap-2 md:gap-2">
       {navItems.map(({ to, label }) => (
         <Link
           key={to}

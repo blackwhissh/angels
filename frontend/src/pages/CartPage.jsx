@@ -104,12 +104,18 @@ const CartPage = () => {
       setCartItems({ items: [] });
       setTimeout(() => navigate("/orders"), 2000);
     } catch (err) {
-      showError(
-        <div>
-          <p className="font-bold">{t("checkoutFailed")}</p>
-          <p className="text-sm">{err.message}</p>
-        </div>
-      );
+      // Check if the error is related to email verification (HTTP 403 Forbidden)
+      if (err.response?.status === 403) {
+        // Redirect to email verification page
+        navigate("/email-verification");
+      } else {
+        showError(
+          <div>
+            <p className="font-bold">{t("checkoutFailed")}</p>
+            <p className="text-sm">{err.message}</p>
+          </div>
+        );
+      }
     } finally {
       setCheckoutLoading(false);
     }
