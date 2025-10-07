@@ -172,7 +172,7 @@ const OrderHistoryPage = () => {
                             : "bg-gray-100 text-gray-800"
                         }`}
                       >
-                        {order.orderStatus}
+                        {t(`orderStatus.${order.orderStatus}`)}
                       </span>
                     </td>
                     <td className="flex items-center gap-3 px-4 py-2 md:h-[72px] md:table-cell">

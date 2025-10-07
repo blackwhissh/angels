@@ -223,5 +223,10 @@
   "emailVerifiedSuccessMessage": "Your email has been verified successfully. You can now proceed with your purchase. Redirecting to cart...",
   "tokenExpiredMessage": "This verification link has expired or is invalid. Please request a new verification email.",
   "requestNewVerificationEmail": "Request new verification email",
-  "verifyEmailFirst": "Please verify your email first"
+  "verifyEmailFirst": "Please verify your email first",
+  "orderStatus": {
+    "PENDING": "Pending",
+    "ACCEPTED": "Accepted", 
+    "REJECTED": "Rejected"
+  }
 }

@@ -145,13 +145,14 @@ const CartPage = () => {
     );
 
   return (
-    <div className="flex flex-col flex-grow px-4 sm:px-6 md:px-8 lg:px-16 py-4 sm:py-6">
+    <div className="flex flex-col flex-grow px-4 sm:px-6 md:px-8 lg:px-16">
       <NotificationContainer />
 
-      <div className="flex flex-col h-full">
-        <div className="flex flex-1 justify-center py-4 sm:py-6">
-          {/* White container with padding, rounded corners, and shadow */}
-          <div className="bg-white rounded-2xl shadow-lg max-w-[1200px] w-full p-4 sm:p-6 flex flex-col">
+      <div className="layout-container flex h-full grow flex-col">
+        <div className="flex flex-1 justify-center py-4 sm:py-6 md:py-8">
+          <div className="layout-content-container flex flex-col max-w-[1200px] w-full">
+            {/* White container with padding, rounded corners, and shadow */}
+            <div className="bg-white rounded-2xl shadow-lg p-4 sm:p-6 flex flex-col">
             <div className="flex flex-wrap justify-between gap-3 p-2 sm:p-4">
               <h1 className="text-2xl sm:text-3xl md:text-[32px] font-bold text-[#111618]">
                 {t("yourCart")}
@@ -390,6 +391,7 @@ const CartPage = () => {
                   t("checkout")
                 )}
               </button>
+            </div>
             </div>
           </div>
         </div>

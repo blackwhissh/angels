@@ -42,11 +42,11 @@ export default function OrderItemPage() {
 
   const getStatusStyle = (orderStatus) => {
     switch (orderStatus) {
-      case "pending":
+      case "PENDING":
         return "bg-yellow-100 text-yellow-800";
-      case "accepted":
+      case "ACCEPTED":
         return "bg-green-100 text-green-800";
-      case "rejected":
+      case "REJECTED":
         return "bg-red-100 text-red-800";
       default:
         return "bg-gray-100 text-gray-800";
@@ -93,11 +93,11 @@ export default function OrderItemPage() {
   };
 
   return (
-  <div
-    className="min-h-screen bg-cover bg-center flex items-center justify-center px-4 py-10"
-    style={{ fontFamily: '"Plus Jakarta Sans", "Noto Sans", sans-serif' }}
-  >
-    <div className="w-full max-w-4xl bg-white rounded-2xl shadow-lg p-6 max-h-[90vh] overflow-y-auto">
+    <div className="flex flex-col flex-grow px-4 sm:px-6 md:px-8 lg:px-16">
+      <div className="layout-container flex h-full grow flex-col">
+        <div className="flex flex-1 justify-center py-4 sm:py-6 md:py-8">
+          <div className="layout-content-container flex flex-col max-w-[1200px] w-full">
+            <div className="bg-white rounded-2xl shadow-lg p-6">
       {/* Header Section */}
       <div className="flex items-center justify-between mb-6">
         <div>
@@ -128,8 +128,7 @@ export default function OrderItemPage() {
               order.orderStatus
             )}`}
           >
-            {order.orderStatus.charAt(0).toUpperCase() +
-              order.orderStatus.slice(1)}
+            {t(`orderStatus.${order.orderStatus}`)}
           </span>
         </div>
       </div>
@@ -273,8 +272,11 @@ export default function OrderItemPage() {
           </div>
         </div>
       )}
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
-  </div>
-);
+  );
 
 }
