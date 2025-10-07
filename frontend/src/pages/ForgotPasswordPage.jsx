@@ -3,6 +3,10 @@ import { Link } from "react-router-dom";
 import { forgotPassword } from "../services/authApi";
 import { useTranslation } from "react-i18next";
 
+// Log environment variables on component load
+console.log('ForgotPasswordPage - VITE_API_URL:', import.meta.env.VITE_API_URL);
+console.log('ForgotPasswordPage - All env vars:', import.meta.env);
+
 function ForgotPasswordPage() {
   const { t } = useTranslation();
   const [email, setEmail] = useState("");

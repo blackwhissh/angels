@@ -2,7 +2,11 @@ const API_URL = import.meta.env.VITE_API_URL;
 
 
 export async function loginUser({ username, password }) {
-  const response = await fetch(`${API_URL}/auth/login`, {
+  const url = `${API_URL}/auth/login`;
+  console.log('Login API URL:', url);
+  console.log('API_URL value:', API_URL);
+  
+  const response = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ username, password }),
@@ -17,8 +21,11 @@ export async function loginUser({ username, password }) {
 }
 
 export async function registerUser({ username, password, email, phone, firstName, lastName}) {
-    console.log(API_URL);
-    const response = await fetch(`${API_URL}/auth/register`, {
+    const url = `${API_URL}/auth/register`;
+    console.log('Register API URL:', url);
+    console.log('API_URL value:', API_URL);
+    
+    const response = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ username, password, email, phone, firstName, lastName }),
@@ -45,7 +52,11 @@ export async function refreshAccessToken(refreshToken) {
 }
 
 export async function forgotPassword(email) {
-  const response = await fetch(`${API_URL}/auth/forgot-password`, {
+  const url = `${API_URL}/auth/forgot-password`;
+  console.log('Forgot password API URL:', url);
+  console.log('API_URL value:', API_URL);
+  
+  const response = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ email }),

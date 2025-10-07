@@ -3,6 +3,10 @@ import axios from "axios";
 import { useAuth } from "../context/AuthContext";
 const API_URL = import.meta.env.VITE_API_URL;
 
+// Log API URL on module load
+console.log('apiClient - API_URL value:', API_URL);
+console.log('apiClient - Full API_URL:', API_URL);
+
 
 const apiClient = axios.create({
   baseURL: API_URL,

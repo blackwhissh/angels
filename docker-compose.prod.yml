@@ -499,9 +499,6 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
-      args:
-        VITE_API_URL: ${VITE_API_URL}
-        VITE_ITEMS_SOCKET_URL: ${VITE_ITEMS_SOCKET_URL}
     env_file: .env.prod
     depends_on:
       api-gateway:
