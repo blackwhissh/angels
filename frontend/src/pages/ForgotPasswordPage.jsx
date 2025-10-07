@@ -3,10 +3,6 @@ import { Link } from "react-router-dom";
 import { forgotPassword } from "../services/authApi";
 import { useTranslation } from "react-i18next";
 
-// Log environment variables on component load
-console.log('ForgotPasswordPage - VITE_API_URL:', import.meta.env.VITE_API_URL);
-console.log('ForgotPasswordPage - All env vars:', import.meta.env);
-
 function ForgotPasswordPage() {
   const { t } = useTranslation();
   const [email, setEmail] = useState("");
@@ -43,8 +39,10 @@ function ForgotPasswordPage() {
   };
 
   return (
-    <div className="flex flex-col flex-grow items-center justify-center mt-20 px-4 md:px-40 py-5">
-      <div className="bg-white/95 backdrop-blur-sm rounded-2xl shadow-lg max-w-[512px] w-full p-8 flex flex-col">
+    <div className="flex flex-col flex-grow px-4 sm:px-6 md:px-40 py-4 sm:py-6 md:py-5">
+      <div className="layout-container flex h-full grow flex-col">
+        <div className="flex flex-1 justify-center items-center">
+          <div className="bg-white/95 backdrop-blur-sm rounded-2xl shadow-lg max-w-[512px] w-full p-8 flex flex-col">
         <form onSubmit={handleSubmit} className="w-full">
           <div className="text-center">
             <div className="mx-auto flex items-center justify-center h-16 w-16 rounded-full mb-6 bg-[#f0f3f5]">
@@ -123,6 +121,8 @@ function ForgotPasswordPage() {
             </div>
           </div>
         </form>
+          </div>
+        </div>
       </div>
     </div>
   );

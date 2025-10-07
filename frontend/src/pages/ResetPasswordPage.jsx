@@ -77,10 +77,14 @@ function ResetPasswordPage() {
 
   if (validating) {
     return (
-      <div className="flex flex-col flex-grow items-center justify-center mt-20 px-4 md:px-40 py-5">
-        <div className="w-full max-w-[512px] bg-white rounded-2xl shadow-lg p-8 text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#ed8b2a] mx-auto mb-4"></div>
-          <p className="text-[#897661]">Validating reset link...</p>
+      <div className="flex flex-col flex-grow px-4 sm:px-6 md:px-40 py-4 sm:py-6 md:py-5">
+        <div className="layout-container flex h-full grow flex-col">
+          <div className="flex flex-1 justify-center items-center">
+            <div className="w-full max-w-[512px] bg-white rounded-2xl shadow-lg p-8 text-center">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#ed8b2a] mx-auto mb-4"></div>
+            <p className="text-[#897661]">Validating reset link...</p>
+            </div>
+          </div>
         </div>
       </div>
     );
@@ -88,31 +92,37 @@ function ResetPasswordPage() {
 
   if (!tokenValid) {
     return (
-      <div className="flex flex-col flex-grow items-center justify-center mt-20 px-4 md:px-40 py-5">
-        <div className="w-full max-w-[512px] bg-white rounded-2xl shadow-lg p-8 text-center">
-          <h2 className="text-[#181511] text-[28px] font-bold leading-tight pb-3">
-            {t("invalidResetLink")}
-          </h2>
-          <p className="text-[#897661] pb-6">
-            {t("resetLinkExpired")}
-          </p>
-          <Link
-            to="/forgot-password"
-            className="inline-block bg-[#ed8b2a] text-white font-medium py-3 px-6 rounded-xl hover:bg-[#d17a1f] focus:outline-none focus:ring-2 focus:ring-[#ed8b2a] focus:ring-opacity-50 transition-colors duration-200"
-          >
-            {t("requestNewReset")}
-          </Link>
+      <div className="flex flex-col flex-grow px-4 sm:px-6 md:px-40 py-4 sm:py-6 md:py-5">
+        <div className="layout-container flex h-full grow flex-col">
+          <div className="flex flex-1 justify-center items-center">
+            <div className="w-full max-w-[512px] bg-white rounded-2xl shadow-lg p-8 text-center">
+            <h2 className="text-[#181511] text-[28px] font-bold leading-tight pb-3">
+              {t("invalidResetLink")}
+            </h2>
+            <p className="text-[#897661] pb-6">
+              {t("resetLinkExpired")}
+            </p>
+            <Link
+              to="/forgot-password"
+              className="inline-block bg-[#ed8b2a] text-white font-medium py-3 px-6 rounded-xl hover:bg-[#d17a1f] focus:outline-none focus:ring-2 focus:ring-[#ed8b2a] focus:ring-opacity-50 transition-colors duration-200"
+            >
+              {t("requestNewReset")}
+            </Link>
+            </div>
+          </div>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col flex-grow items-center justify-center mt-20 px-4 md:px-40 py-5">
-      <form
-        onSubmit={handleSubmit}
-        className="w-full max-w-[512px] bg-white rounded-2xl shadow-lg p-8"
-      >
+    <div className="flex flex-col flex-grow px-4 sm:px-6 md:px-40 py-4 sm:py-6 md:py-5">
+      <div className="layout-container flex h-full grow flex-col">
+        <div className="flex flex-1 justify-center items-center">
+          <form
+            onSubmit={handleSubmit}
+            className="w-full max-w-[512px] bg-white rounded-2xl shadow-lg p-8"
+          >
         <h2 className="text-[#181511] text-[28px] font-bold leading-tight text-center pb-3 pt-5">
           {t("resetPassword")}
         </h2>
@@ -179,7 +189,9 @@ function ResetPasswordPage() {
             {t("backToLogin")}
           </Link>
         </div>
-      </form>
+          </form>
+        </div>
+      </div>
     </div>
   );
 }

@@ -28,11 +28,13 @@ function LoginPage() {
   };
 
   return (
-  <div className="flex flex-col flex-grow items-center justify-center mt-20 px-4 md:px-40 py-5">
-    <form
-      onSubmit={handleSubmit}
-      className="w-full max-w-[512px] bg-white rounded-2xl shadow-lg p-8"
-    >
+  <div className="flex flex-col flex-grow px-4 sm:px-6 md:px-40 py-4 sm:py-6 md:py-5">
+    <div className="layout-container flex h-full grow flex-col">
+      <div className="flex flex-1 justify-center items-center">
+        <form
+          onSubmit={handleSubmit}
+          className="w-full max-w-[512px] bg-white rounded-2xl shadow-lg p-8"
+        >
       <h2 className="text-[#181511] text-[28px] font-bold leading-tight text-center pb-3 pt-5">
         {t("welcomeBack")}
       </h2>
@@ -86,7 +88,9 @@ function LoginPage() {
       <p className="text-[#897661] text-sm text-center underline cursor-pointer mt-1">
         <Link to="/register">{t("dontHaveAccount")}</Link>
       </p>
-    </form>
+        </form>
+      </div>
+    </div>
   </div>
 );
 

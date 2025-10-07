@@ -96,8 +96,10 @@ const EmailVerificationPage = () => {
   };
 
   return (
-    <div className="flex flex-col flex-grow items-center justify-center mt-20 px-4 md:px-40 py-5">
-        <div className="bg-white/95 backdrop-blur-sm rounded-2xl shadow-lg max-w-[512px] w-full p-8 flex flex-col">
+    <div className="flex flex-col flex-grow px-4 sm:px-6 md:px-40 py-4 sm:py-6 md:py-5">
+      <div className="layout-container flex h-full grow flex-col">
+        <div className="flex flex-1 justify-center items-center">
+          <div className="bg-white/95 backdrop-blur-sm rounded-2xl shadow-lg max-w-[512px] w-full p-8 flex flex-col">
           <div className="text-center">
             <div className={`mx-auto flex items-center justify-center h-16 w-16 rounded-full mb-6 ${
               verificationSuccess ? "bg-green-100" : "bg-[#f0f3f5]"
@@ -216,7 +218,9 @@ const EmailVerificationPage = () => {
               </div>
             )}
           </div>
+          </div>
         </div>
+      </div>
     </div>
   );
 };
