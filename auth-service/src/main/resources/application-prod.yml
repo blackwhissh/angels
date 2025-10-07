@@ -17,6 +17,19 @@ spring:
       properties:
         spring.json.trusted.packages: "*"
 
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: blackwhissh@gmail.com
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+
 eureka:
   client:
     service-url:
@@ -30,3 +43,5 @@ management:
 app:
   frontend:
     url: https://angels.ge
+
+
