@@ -1,8 +1,10 @@
 package com.ibsu.auth_service.controller;
 
 import com.ibsu.auth_service.dto.UserDTO;
+import com.ibsu.auth_service.dto.request.ForgotPasswordRequest;
 import com.ibsu.auth_service.dto.request.LoginRequest;
 import com.ibsu.auth_service.dto.request.RegisterRequest;
+import com.ibsu.auth_service.dto.request.ResetPasswordRequest;
 import com.ibsu.auth_service.dto.request.TokenRefreshRequest;
 import com.ibsu.auth_service.dto.response.JwtResponse;
 import com.ibsu.auth_service.dto.response.MessageResponse;
@@ -13,6 +15,7 @@ import com.ibsu.auth_service.repository.UserRepository;
 import com.ibsu.auth_service.security.jwt.JwtService;
 import com.ibsu.auth_service.security.jwt.RefreshTokenService;
 import com.ibsu.auth_service.service.AuthService;
+import com.ibsu.auth_service.service.PasswordResetService;
 import com.ibsu.common.dto.EditUserRequest;
 import com.ibsu.common.exceptions.RefreshTokenNotFoundException;
 import com.ibsu.common.exceptions.UserNotFoundException;
@@ -31,12 +34,14 @@ public class AuthController {
     private final RefreshTokenService refreshTokenService;
     private final JwtService jwtService;
     private final UserRepository userRepository;
+    private final PasswordResetService passwordResetService;
 
-    public AuthController(AuthService authService, RefreshTokenService refreshTokenService, JwtService jwtService, UserRepository userRepository) {
+    public AuthController(AuthService authService, RefreshTokenService refreshTokenService, JwtService jwtService, UserRepository userRepository, PasswordResetService passwordResetService) {
         this.authService = authService;
         this.refreshTokenService = refreshTokenService;
         this.jwtService = jwtService;
         this.userRepository = userRepository;
+        this.passwordResetService = passwordResetService;
     }
 
     @PostMapping("/register")
@@ -64,6 +69,42 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<JwtResponse> login(@RequestBody LoginRequest request) {
         return ResponseEntity.ok(authService.login(request.username(), request.password()));
+    }
+
+    @PostMapping("/forgot-password")
+    public ResponseEntity<?> forgotPassword(@RequestBody ForgotPasswordRequest request) {
+        try {
+            passwordResetService.requestPasswordReset(request.email());
+            return ResponseEntity.ok(new MessageResponse("Password reset email sent successfully"));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(new MessageResponse("Failed to send password reset email"));
+        }
+    }
+
+    @PostMapping("/reset-password")
+    public ResponseEntity<?> resetPassword(@RequestBody ResetPasswordRequest request) {
+        try {
+            if (!request.newPassword().equals(request.confirmPassword())) {
+                return ResponseEntity.badRequest().body(new MessageResponse("Passwords do not match"));
+            }
+            
+            passwordResetService.resetPassword(request.token(), request.newPassword());
+            return ResponseEntity.ok(new MessageResponse("Password reset successfully"));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(new MessageResponse(e.getMessage()));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(new MessageResponse("Failed to reset password"));
+        }
+    }
+
+    @GetMapping("/validate-reset-token")
+    public ResponseEntity<?> validateResetToken(@RequestParam String token) {
+        boolean isValid = passwordResetService.isTokenValid(token);
+        if (isValid) {
+            return ResponseEntity.ok(new MessageResponse("Token is valid"));
+        } else {
+            return ResponseEntity.badRequest().body(new MessageResponse("Invalid or expired token"));
+        }
     }
 
     @PostMapping("/refreshtoken")

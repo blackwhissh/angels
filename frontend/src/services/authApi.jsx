@@ -43,3 +43,47 @@ export async function refreshAccessToken(refreshToken) {
 
   return await response.json();
 }
+
+export async function forgotPassword(email) {
+  const response = await fetch(`${API_URL}/auth/forgot-password`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email }),
+  });
+
+  if (!response.ok) {
+    const errorData = await response.json();
+    throw new Error(errorData.message || "Failed to send reset email");
+  }
+
+  return await response.json();
+}
+
+export async function resetPassword(token, newPassword, confirmPassword) {
+  const response = await fetch(`${API_URL}/auth/reset-password`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ token, newPassword, confirmPassword }),
+  });
+
+  if (!response.ok) {
+    const errorData = await response.json();
+    throw new Error(errorData.message || "Failed to reset password");
+  }
+
+  return await response.json();
+}
+
+export async function validateResetToken(token) {
+  const response = await fetch(`${API_URL}/auth/validate-reset-token?token=${token}`, {
+    method: "GET",
+    headers: { "Content-Type": "application/json" },
+  });
+
+  if (!response.ok) {
+    const errorData = await response.json();
+    throw new Error(errorData.message || "Invalid or expired token");
+  }
+
+  return await response.json();
+}

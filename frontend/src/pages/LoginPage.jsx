@@ -81,7 +81,7 @@ function LoginPage() {
       </div>
 
       <p className="text-[#897661] text-sm text-center underline cursor-pointer">
-        {t("forgotPassword")}
+        <Link to="/forgot-password">{t("forgotPassword")}</Link>
       </p>
       <p className="text-[#897661] text-sm text-center underline cursor-pointer mt-1">
         <Link to="/register">{t("dontHaveAccount")}</Link>

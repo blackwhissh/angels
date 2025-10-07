@@ -4,6 +4,8 @@ import { setupInterceptors } from "./services/apiClient.jsx";
 import "./i18n";
 import LoginPage from "./pages/LoginPage.jsx";
 import RegisterPage from "./pages/RegisterPage.jsx";
+import ForgotPasswordPage from "./pages/ForgotPasswordPage.jsx";
+import ResetPasswordPage from "./pages/ResetPasswordPage.jsx";
 import DashboardPage from "./pages/DashboardPage.jsx";
 import ShopPage from "./pages/ShopPage.jsx";
 import ProfilePage from "./pages/ProfilePage.jsx";
@@ -47,6 +49,8 @@ function App() {
 
         </Route>
         <Route path="/register" element={<RegisterPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
       </Routes>
     </Router>
     </div>
