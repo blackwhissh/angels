@@ -149,7 +149,7 @@ export default function ProfilePage() {
             <div className="pt-6">
               <button
                 type="submit"
-                className="flex w-full cursor-pointer items-center justify-center rounded-full h-12 px-4 bg-[#ec8d27] text-[#181511] text-sm font-bold"
+                className="flex w-full cursor-pointer items-center justify-center rounded-full h-12 px-4 bg-[#ec8d27] hover:bg-[#d67a1f] text-white text-sm font-bold transition-colors"
               >
                 {t("saveChanges")}
               </button>

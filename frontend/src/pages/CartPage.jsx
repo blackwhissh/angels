@@ -378,7 +378,7 @@ const CartPage = () => {
                   checkoutLoading ||
                   !isNoticeChecked
                     ? "bg-gray-300 cursor-not-allowed"
-                    : "bg-[#ed8b2a] hover:bg-[#ad1d4c] text-white"
+                    : "bg-[#ec8d27] hover:bg-[#d67a1f] text-white"
                 }`}
                 aria-label={t("checkout")}
               >

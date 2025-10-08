@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import LoadingSpinner from "../components/LoadingSpinner";
 import ErrorDisplay from "../components/ErrorDisplay";
 import NotFound from "../components/NotFound";
@@ -16,6 +16,7 @@ const ItemDetailsPage = () => {
   const { t, i18n} = useTranslation();
   const currentLang = i18n.language;
   const { itemId } = useParams();
+  const navigate = useNavigate();
   const [item, setItem] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -115,6 +116,10 @@ const ItemDetailsPage = () => {
     }
   };
 
+  const handleGoToCart = () => {
+    navigate("/cart");
+  };
+
   if (loading) return <LoadingSpinner />;
   if (error) return <ErrorDisplay message={error} t={t}/>;
   if (!item) return <NotFound t={t}/>;
@@ -146,13 +151,38 @@ const ItemDetailsPage = () => {
 
         {item.itemStatus === "AVAILABLE" && (
           <div className="px-4 py-3 flex flex-col gap-2">
-            <CartButton
-              isInCart={cartStatus.isInCart}
-              loading={cartStatus.loading}
-              checking={cartStatus.checking}
-              onClick={handleCartAction}
-              t={t}
-            />
+            <div className="flex gap-3">
+              <div className="flex-1">
+                <CartButton
+                  isInCart={cartStatus.isInCart}
+                  loading={cartStatus.loading}
+                  checking={cartStatus.checking}
+                  onClick={handleCartAction}
+                  t={t}
+                />
+              </div>
+              <button
+                onClick={handleGoToCart}
+                className="flex items-center justify-center gap-2 px-4 py-2 rounded-full bg-[#ec8d27] hover:bg-[#d67a1f] transition-colors text-white text-sm font-medium"
+                title={t("goToCart") || "Go to Cart"}
+              >
+                <svg 
+                  className="w-4 h-4" 
+                  fill="none" 
+                  stroke="currentColor" 
+                  viewBox="0 0 24 24" 
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path 
+                    strokeLinecap="round" 
+                    strokeLinejoin="round" 
+                    strokeWidth={2} 
+                    d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-2.5 5M7 13l2.5 5m0 0h8m-8 0a2 2 0 100 4 2 2 0 000-4zm8 0a2 2 0 100 4 2 2 0 000-4z" 
+                  />
+                </svg>
+                <span className="hidden sm:inline">{t("cart") || "Cart"}</span>
+              </button>
+            </div>
 
             {cartStatus.error && (
               <p className="text-red-500 text-sm">{cartStatus.error}</p>

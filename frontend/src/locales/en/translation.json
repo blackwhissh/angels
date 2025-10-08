@@ -236,6 +236,8 @@
     "REJECTED": "Rejected"
   },
   "forgotPasswordDescription": "Enter your email address to receive a password reset link.",
-  "backToLogin": "Back to Login"
+  "backToLogin": "Back to Login",
+  "registering": "Registering...",
+  "loggingIn": "Logging in..."
 
 }

@@ -186,7 +186,7 @@ const EmailVerificationPage = () => {
                   <button
                     onClick={handleSendVerificationEmail}
                     disabled={loading}
-                    className="w-full h-10 rounded-full bg-[#ec8d27] text-[#181511] font-bold text-sm tracking-wide transition-colors hover:bg-[#d67a1f] focus:outline-none focus:ring-2 focus:ring-[#ec8d27] focus:ring-opacity-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="w-full h-10 rounded-full bg-[#ec8d27] text-white font-bold text-sm tracking-wide transition-colors hover:bg-[#d67a1f] focus:outline-none focus:ring-2 focus:ring-[#ec8d27] focus:ring-opacity-50 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {loading ? (
                       <span className="flex items-center justify-center gap-2">

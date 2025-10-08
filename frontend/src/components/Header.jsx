@@ -104,13 +104,13 @@ function LanguageSwitcher() {
     <div className="flex gap-2">
       <button
         onClick={() => changeLanguage("en")}
-        className="text-sm font-medium hover:text-[#ed8b2a] focus:outline-none focus:ring-2 focus:ring-[#ed8b2a] focus:ring-opacity-50 p-2 min-h-[44px] min-w-[44px] flex items-center justify-center button-press"
+        className="text-sm font-medium hover:text-[#d67a1f] focus:outline-none focus:ring-2 focus:ring-[#d67a1f] focus:ring-opacity-50 p-2 min-h-[44px] min-w-[44px] flex items-center justify-center button-press"
       >
         EN
       </button>
       <button
         onClick={() => changeLanguage("ka")}
-        className="text-sm font-medium hover:text-[#ed8b2a] focus:outline-none focus:ring-2 focus:ring-[#ed8b2a] focus:ring-opacity-50 p-2 min-h-[44px] min-w-[44px] flex items-center justify-center button-press"
+        className="text-sm font-medium hover:text-[#d67a1f] focus:outline-none focus:ring-2 focus:ring-[#d67a1f] focus:ring-opacity-50 p-2 min-h-[44px] min-w-[44px] flex items-center justify-center button-press"
       >
         ქა
       </button>

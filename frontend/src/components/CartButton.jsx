@@ -3,10 +3,10 @@ const CartButton = ({ isInCart, loading, checking, onClick, t }) => (
     onClick={onClick}
     disabled={loading || checking}
     className={`rounded-full h-10 px-4 text-sm font-bold transition-colors ${
-      checking ? 'bg-gray-200 cursor-wait' :
-      loading ? 'bg-gray-300 cursor-not-allowed' : 
-      isInCart ? 'bg-[#f0f3f5] hover:bg-[#dbe2e6]' : 
-      'bg-[#34b3f3] hover:bg-[#2a9bda] text-white'
+      checking ? 'bg-gray-200 cursor-wait text-[#181511]' :
+      loading ? 'bg-gray-300 cursor-not-allowed text-[#181511]' : 
+      isInCart ? 'bg-[#f0f3f5] hover:bg-[#d67a1f] text-white' : 
+      'bg-[#ec8d27] hover:bg-[#d67a1f] text-white'
     }`}
   >
     {checking ? (
