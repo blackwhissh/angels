@@ -54,6 +54,9 @@ public class AuthService {
 
     @Transactional
     public JwtResponse register(String username, String password, String email, String phone, String firstName, String lastName) {
+        // Validate input fields
+        validateRegistrationFields(username, password, email, phone, firstName, lastName);
+        
         if (userRepository.existsByUsername(username)) {
             LOGGER.error("User with this username already exists");
             throw new UserAlreadyExistsException();
@@ -186,5 +189,58 @@ public class AuthService {
         userRepository.deleteById(userId);
         UserDeactivatedEvent event = new UserDeactivatedEvent(userId);
         userDeactivatedEventProducer.sendUserDeactivatedEvent(event);
+    }
+
+    private void validateRegistrationFields(String username, String password, String email, String phone, String firstName, String lastName) {
+        // Validate first name - only alphabetic characters
+        if (firstName == null || firstName.trim().isEmpty()) {
+            throw new InvalidFirstNameException("First name is required");
+        }
+        if (!firstName.matches("^[a-zA-Z\\s]+$")) {
+            throw new InvalidFirstNameException("First name can only contain alphabetic characters");
+        }
+
+        // Validate last name - only alphabetic characters
+        if (lastName == null || lastName.trim().isEmpty()) {
+            throw new InvalidLastNameException("Last name is required");
+        }
+        if (!lastName.matches("^[a-zA-Z\\s]+$")) {
+            throw new InvalidLastNameException("Last name can only contain alphabetic characters");
+        }
+
+        // Validate password - at least 8 characters with at least one letter and one number
+        if (password == null || password.trim().isEmpty()) {
+            throw new InvalidPasswordException("Password is required");
+        }
+        if (password.length() < 8) {
+            throw new InvalidPasswordException("Password must be at least 8 characters long");
+        }
+        if (!password.matches("^(?=.*[a-zA-Z])(?=.*\\d).+$")) {
+            throw new InvalidPasswordException("Password must contain at least one letter and one number");
+        }
+
+        // Validate phone - only '+' symbol and numbers
+        if (phone == null || phone.trim().isEmpty()) {
+            throw new InvalidPhoneException("Phone number is required");
+        }
+        if (!phone.matches("^\\+?[0-9]+$")) {
+            throw new InvalidPhoneException("Phone number can only contain '+' symbol and numbers");
+        }
+
+        // Validate email format
+        if (email == null || email.trim().isEmpty()) {
+            throw new IllegalArgumentException("Email is required");
+        }
+        if (!email.matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")) {
+            throw new IllegalArgumentException("Invalid email format");
+        }
+
+        // Validate username
+        if (username == null || username.trim().isEmpty()) {
+            throw new IllegalArgumentException("Username is required");
+        }
+        if (username.length() < 3) {
+            throw new IllegalArgumentException("Username must be at least 3 characters long");
+        }
     }
 }

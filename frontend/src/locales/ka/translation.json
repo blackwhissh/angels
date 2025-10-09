@@ -247,5 +247,18 @@
     "REJECTED": "უარყოფილი"
   },
   "registering": "რეგისტრაცია...",
-  "loggingIn": "შესვლა..."
+  "loggingIn": "შესვლა...",
+  "firstNameRequired": "სახელი აუცილებელია",
+  "firstNameAlphaOnly": "სახელში მხოლოდ ასოები უნდა იყოს",
+  "lastNameRequired": "გვარი აუცილებელია",
+  "lastNameAlphaOnly": "გვარში მხოლოდ ასოები უნდა იყოს",
+  "passwordRequired": "პაროლი აუცილებელია",
+  "passwordMinLength": "პაროლი უნდა იყოს მინიმუმ 8 სიმბოლო",
+  "passwordLetterNumber": "პაროლი უნდა შეიცავდეს მინიმუმ ერთ ასოს და ერთ ციფრს",
+  "phoneRequired": "ტელეფონის ნომერი აუცილებელია",
+  "phoneFormat": "ტელეფონში მხოლოდ '+' სიმბოლო და ციფრები უნდა იყოს",
+  "emailRequired": "ელფოსტა აუცილებელია",
+  "emailInvalid": "ელფოსტის ფორმატი არასწორია",
+  "usernameRequired": "მომხმარებლის სახელი აუცილებელია",
+  "usernameMinLength": "მომხმარებლის სახელი უნდა იყოს მინიმუმ 3 სიმბოლო"
 }

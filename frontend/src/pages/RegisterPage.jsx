@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from 'react-router-dom';
 import { registerUser } from "../services/authApi";
 import { useAuth } from "../context/AuthContext";
@@ -21,21 +21,116 @@ function RegisterPage() {
   });
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [touchedFields, setTouchedFields] = useState({});
 
   const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+    setForm({ ...form, [name]: value });
+    
+    // Mark field as touched
+    setTouchedFields({ ...touchedFields, [name]: true });
+    
+    // Validate field in real-time only if it's been touched
+    const error = validateField(name, value);
+    setFieldErrors({ ...fieldErrors, [name]: error });
+  };
+
+  const handleBlur = (e) => {
+    const { name } = e.target;
+    // Mark field as touched when user leaves it
+    setTouchedFields({ ...touchedFields, [name]: true });
+  };
+
+  // Validate repeat password when password changes
+  useEffect(() => {
+    if (form.repeatPassword.length > 0) {
+      const error = validateField('repeatPassword', form.repeatPassword);
+      setFieldErrors(prev => ({ ...prev, repeatPassword: error }));
+    }
+  }, [form.password, form.repeatPassword]);
+
+  const validateField = (name, value, isSubmission = false) => {
+    // For real-time validation, don't show "required" errors immediately
+    // Only show format/pattern errors as user types
+    
+    switch (name) {
+      case 'firstName':
+        if (isSubmission && !value.trim()) return t("firstNameRequired");
+        if ((touchedFields[name] || isSubmission) && !value.trim()) return t("firstNameRequired");
+        if (value.length > 0 && !/^[a-zA-Z\s]+$/.test(value)) return t("firstNameAlphaOnly");
+        return "";
+      
+      case 'lastName':
+        if (isSubmission && !value.trim()) return t("lastNameRequired");
+        if ((touchedFields[name] || isSubmission) && !value.trim()) return t("lastNameRequired");
+        if (value.length > 0 && !/^[a-zA-Z\s]+$/.test(value)) return t("lastNameAlphaOnly");
+        return "";
+      
+      case 'password':
+        if (isSubmission && !value) return t("passwordRequired");
+        if ((touchedFields[name] || isSubmission) && !value) return t("passwordRequired");
+        if (value.length > 0 && value.length < 8) return t("passwordMinLength");
+        if (value.length >= 8 && !/^(?=.*[a-zA-Z])(?=.*\d).+$/.test(value)) return t("passwordLetterNumber");
+        return "";
+      
+      case 'phone':
+        if (isSubmission && !value.trim()) return t("phoneRequired");
+        if ((touchedFields[name] || isSubmission) && !value.trim()) return t("phoneRequired");
+        if (value.length > 0 && !/^\+?[0-9]+$/.test(value)) return t("phoneFormat");
+        return "";
+      
+      case 'email':
+        if (isSubmission && !value.trim()) return t("emailRequired");
+        if ((touchedFields[name] || isSubmission) && !value.trim()) return t("emailRequired");
+        if (value.length > 0 && !/^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(value)) return t("emailInvalid");
+        return "";
+      
+      case 'username':
+        if (isSubmission && !value.trim()) return t("usernameRequired");
+        if ((touchedFields[name] || isSubmission) && !value.trim()) return t("usernameRequired");
+        if (value.length > 0 && value.length < 3) return t("usernameMinLength");
+        return "";
+      
+      case 'repeatPassword':
+        if (isSubmission && !value.trim()) return t("passwordRequired");
+        if ((touchedFields[name] || isSubmission) && !value.trim()) return t("passwordRequired");
+        if (value.length > 0 && form.password && value !== form.password) return t("passwordsDoNotMatch");
+        return "";
+      
+      default:
+        return "";
+    }
+  };
+
+  const validateForm = () => {
+    const errors = {};
+    let isValid = true;
+
+    // Validate all fields with submission flag
+    Object.keys(form).forEach(key => {
+      const error = validateField(key, form[key], true); // true for submission validation
+      if (error) {
+        errors[key] = error;
+        isValid = false;
+      }
+    });
+
+    setFieldErrors(errors);
+    return isValid;
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
-    setIsLoading(true);
+    setFieldErrors({});
 
-    if (form.password !== form.repeatPassword) {
-      setError(t("passwordsDoNotMatch"));
-      setIsLoading(false);
+    // Validate form before submission
+    if (!validateForm()) {
       return;
     }
+
+    setIsLoading(true);
 
     try {
       await registerUser({
@@ -81,10 +176,16 @@ function RegisterPage() {
                 name="firstName"
                 value={form.firstName}
                 onChange={handleChange}
+                onBlur={handleBlur}
                 placeholder={t("enterFirstName")}
                 required
-                className="w-full rounded-xl border border-[#e6e1db] bg-white h-14 px-[15px] text-base text-[#181511] placeholder:text-[#897661] focus:outline-none focus:border-[#e6e1db]"
+                className={`w-full rounded-xl border bg-white h-14 px-[15px] text-base text-[#181511] placeholder:text-[#897661] focus:outline-none ${
+                  fieldErrors.firstName ? 'border-red-500 focus:border-red-500' : 'border-[#e6e1db] focus:border-[#e6e1db]'
+                }`}
               />
+              {fieldErrors.firstName && (
+                <p className="text-red-500 text-sm mt-1">{fieldErrors.firstName}</p>
+              )}
             </div>
 
             <div className="py-3">
@@ -96,10 +197,16 @@ function RegisterPage() {
                 name="lastName"
                 value={form.lastName}
                 onChange={handleChange}
+                onBlur={handleBlur}
                 placeholder={t("enterLastName")}
                 required
-                className="w-full rounded-xl border border-[#e6e1db] bg-white h-14 px-[15px] text-base text-[#181511] placeholder:text-[#897661] focus:outline-none focus:border-[#e6e1db]"
+                className={`w-full rounded-xl border bg-white h-14 px-[15px] text-base text-[#181511] placeholder:text-[#897661] focus:outline-none ${
+                  fieldErrors.lastName ? 'border-red-500 focus:border-red-500' : 'border-[#e6e1db] focus:border-[#e6e1db]'
+                }`}
               />
+              {fieldErrors.lastName && (
+                <p className="text-red-500 text-sm mt-1">{fieldErrors.lastName}</p>
+              )}
             </div>
 
             <div className="py-3">
@@ -111,10 +218,16 @@ function RegisterPage() {
                 name="username"
                 value={form.username}
                 onChange={handleChange}
+                onBlur={handleBlur}
                 placeholder={t("enterUsername")}
                 required
-                className="w-full rounded-xl border border-[#e6e1db] bg-white h-14 px-[15px] text-base text-[#181511] placeholder:text-[#897661] focus:outline-none focus:border-[#e6e1db]"
+                className={`w-full rounded-xl border bg-white h-14 px-[15px] text-base text-[#181511] placeholder:text-[#897661] focus:outline-none ${
+                  fieldErrors.username ? 'border-red-500 focus:border-red-500' : 'border-[#e6e1db] focus:border-[#e6e1db]'
+                }`}
               />
+              {fieldErrors.username && (
+                <p className="text-red-500 text-sm mt-1">{fieldErrors.username}</p>
+              )}
             </div>
 
             <div className="py-3">
@@ -126,10 +239,16 @@ function RegisterPage() {
                 name="password"
                 value={form.password}
                 onChange={handleChange}
+                onBlur={handleBlur}
                 placeholder={t("enterPassword")}
                 required
-                className="w-full rounded-xl border border-[#e6e1db] bg-white h-14 px-[15px] text-base text-[#181511] placeholder:text-[#897661] focus:outline-none focus:border-[#e6e1db]"
+                className={`w-full rounded-xl border bg-white h-14 px-[15px] text-base text-[#181511] placeholder:text-[#897661] focus:outline-none ${
+                  fieldErrors.password ? 'border-red-500 focus:border-red-500' : 'border-[#e6e1db] focus:border-[#e6e1db]'
+                }`}
               />
+              {fieldErrors.password && (
+                <p className="text-red-500 text-sm mt-1">{fieldErrors.password}</p>
+              )}
             </div>
 
             <div className="py-3">
@@ -141,10 +260,16 @@ function RegisterPage() {
                 name="repeatPassword"
                 value={form.repeatPassword}
                 onChange={handleChange}
+                onBlur={handleBlur}
                 placeholder={t("repeatPassword")}
                 required
-                className="w-full rounded-xl border border-[#e6e1db] bg-white h-14 px-[15px] text-base text-[#181511] placeholder:text-[#897661] focus:outline-none focus:border-[#e6e1db]"
+                className={`w-full rounded-xl border bg-white h-14 px-[15px] text-base text-[#181511] placeholder:text-[#897661] focus:outline-none ${
+                  fieldErrors.repeatPassword ? 'border-red-500 focus:border-red-500' : 'border-[#e6e1db] focus:border-[#e6e1db]'
+                }`}
               />
+              {fieldErrors.repeatPassword && (
+                <p className="text-red-500 text-sm mt-1">{fieldErrors.repeatPassword}</p>
+              )}
             </div>
 
             <div className="py-3">
@@ -156,10 +281,16 @@ function RegisterPage() {
                 name="phone"
                 value={form.phone}
                 onChange={handleChange}
+                onBlur={handleBlur}
                 placeholder={t("enterPhone")}
                 required
-                className="w-full rounded-xl border border-[#e6e1db] bg-white h-14 px-[15px] text-base text-[#181511] placeholder:text-[#897661] focus:outline-none focus:border-[#e6e1db]"
+                className={`w-full rounded-xl border bg-white h-14 px-[15px] text-base text-[#181511] placeholder:text-[#897661] focus:outline-none ${
+                  fieldErrors.phone ? 'border-red-500 focus:border-red-500' : 'border-[#e6e1db] focus:border-[#e6e1db]'
+                }`}
               />
+              {fieldErrors.phone && (
+                <p className="text-red-500 text-sm mt-1">{fieldErrors.phone}</p>
+              )}
             </div>
 
             <div className="py-3">
@@ -171,10 +302,16 @@ function RegisterPage() {
                 name="email"
                 value={form.email}
                 onChange={handleChange}
+                onBlur={handleBlur}
                 placeholder={t("enterEmail")}
                 required
-                className="w-full rounded-xl border border-[#e6e1db] bg-white h-14 px-[15px] text-base text-[#181511] placeholder:text-[#897661] focus:outline-none focus:border-[#e6e1db]"
+                className={`w-full rounded-xl border bg-white h-14 px-[15px] text-base text-[#181511] placeholder:text-[#897661] focus:outline-none ${
+                  fieldErrors.email ? 'border-red-500 focus:border-red-500' : 'border-[#e6e1db] focus:border-[#e6e1db]'
+                }`}
               />
+              {fieldErrors.email && (
+                <p className="text-red-500 text-sm mt-1">{fieldErrors.email}</p>
+              )}
             </div>
 
             <div className="py-3">

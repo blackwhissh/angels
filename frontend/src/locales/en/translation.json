@@ -238,6 +238,19 @@
   "forgotPasswordDescription": "Enter your email address to receive a password reset link.",
   "backToLogin": "Back to Login",
   "registering": "Registering...",
-  "loggingIn": "Logging in..."
+  "loggingIn": "Logging in...",
+  "firstNameRequired": "First name is required",
+  "firstNameAlphaOnly": "First name can only contain letters",
+  "lastNameRequired": "Last name is required",
+  "lastNameAlphaOnly": "Last name can only contain letters",
+  "passwordRequired": "Password is required",
+  "passwordMinLength": "Password must be at least 8 characters",
+  "passwordLetterNumber": "Password must contain at least one letter and one number",
+  "phoneRequired": "Phone number is required",
+  "phoneFormat": "Phone can only contain '+' symbol and numbers",
+  "emailRequired": "Email is required",
+  "emailInvalid": "Invalid email format",
+  "usernameRequired": "Username is required",
+  "usernameMinLength": "Username must be at least 3 characters"
 
 }

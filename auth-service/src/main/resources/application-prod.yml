@@ -18,10 +18,10 @@ spring:
         spring.json.trusted.packages: "*"
 
   mail:
-    host: smtp.gmail.com
-    port: 587
-    username: blackwhissh@gmail.com
-    password: ${MAIL_PASSWORD:}
+    host: ${MAIL_HOST}
+    port: ${MAIL_PORT}
+    username: ${MAIL_USERNAME}
+    password: ${MAIL_PASSWORD}
     properties:
       mail:
         smtp:
