@@ -4,7 +4,6 @@ import com.ibsu.auth_service.model.PasswordResetToken;
 import com.ibsu.auth_service.model.User;
 import com.ibsu.auth_service.repository.PasswordResetTokenRepository;
 import com.ibsu.auth_service.repository.UserRepository;
-import com.ibsu.common.exceptions.EntityNotFoundException;
 import com.ibsu.common.exceptions.UserNotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -84,6 +83,8 @@ public class PasswordResetService {
         PasswordResetToken passwordResetToken = new PasswordResetToken(resetToken, user, expiryDate);
         
         try {
+            // Use atomic delete-and-insert to prevent race conditions
+            passwordResetTokenRepository.deleteByUser(user);
             passwordResetTokenRepository.save(passwordResetToken);
             LOGGER.info("Created new reset token for user: {}", user.getUsername());
         } catch (Exception e) {
