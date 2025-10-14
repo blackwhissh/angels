@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 import NavbarLoginCheck from "./NavbarLoginCheck.jsx";
 import Navbar from "./Navbar.jsx";
@@ -23,7 +24,10 @@ const Header = () => {
     <header id="navigation" className="bg-[#111] text-white px-4 sm:px-6 md:px-10 py-3">
       <div className="flex items-center justify-between">
         {/* Left side: Logo and Title */}
-        <div className="flex items-center gap-4">
+        <Link 
+          to="/" 
+          className="flex items-center gap-4 hover:opacity-80 transition-opacity duration-200 cursor-pointer"
+        >
           <div className="size-10">
             <img
               src="/logo512.png"
@@ -32,7 +36,7 @@ const Header = () => {
             />
           </div>
           <h2 className="text-[#ed8b2a] text-lg font-bold">{t("welcome")}</h2>
-        </div>
+        </Link>
 
         {/* Right side: Desktop nav and hamburger toggle */}
         <div className="flex items-center gap-6">
