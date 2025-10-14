@@ -38,6 +38,12 @@ const ItemDetailsPage = () => {
           apiClient.get(`/item/details/${itemId}`),
           apiClient.get(`/cart/exists`, {
             params: { itemId },
+          }).catch(err => {
+            // If cart check fails due to unauthorized access, just return false
+            if (err.response?.status === 401) {
+              return { data: false };
+            }
+            throw err;
           }),
         ]);
         
@@ -56,8 +62,29 @@ const ItemDetailsPage = () => {
           checking: false,
         }));
       } catch (err) {
-        setError(err.message);
-        setCartStatus((prev) => ({ ...prev, checking: false }));
+        // Don't treat 401 errors for cart check as page errors
+        if (err.response?.status === 401 && err.config?.url?.includes('/cart/exists')) {
+          setCartStatus((prev) => ({ 
+            ...prev, 
+            isInCart: false, 
+            checking: false 
+          }));
+          // Still try to fetch the item data
+          try {
+            const itemResponse = await apiClient.get(`/item/details/${itemId}`);
+            if (itemResponse.status === 200 || itemResponse.status === 201) {
+              const itemData = itemResponse.data;
+              artistName = currentLang === "ka" ? itemData.artistKa : itemData.artistEn;
+              itemData.artist = artistName;
+              setItem(itemData);
+            }
+          } catch (itemErr) {
+            setError(itemErr.message);
+          }
+        } else {
+          setError(err.message);
+          setCartStatus((prev) => ({ ...prev, checking: false }));
+        }
       } finally {
         setLoading(false);
       }
@@ -68,7 +95,8 @@ const ItemDetailsPage = () => {
 
   const handleCartAction = async () => {
     if (localStorage.getItem("accessToken") === null) {
-      window.location.href = "/login";
+      navigate("/login");
+      return;
     }
     setCartStatus((prev) => ({
       ...prev,
@@ -108,6 +136,17 @@ const ItemDetailsPage = () => {
         loading: false,
       }));
     } catch (err) {
+      // Check if the error is due to unauthorized access (401)
+      if (err.response?.status === 401) {
+        // Clear any stored tokens and redirect to login
+        localStorage.removeItem("accessToken");
+        localStorage.removeItem("refreshToken");
+        localStorage.removeItem("userId");
+        localStorage.removeItem("emailVerified");
+        navigate("/login");
+        return;
+      }
+      
       setCartStatus((prev) => ({
         ...prev,
         error: err.message,
@@ -117,6 +156,10 @@ const ItemDetailsPage = () => {
   };
 
   const handleGoToCart = () => {
+    if (localStorage.getItem("accessToken") === null) {
+      navigate("/login");
+      return;
+    }
     navigate("/cart");
   };
 
