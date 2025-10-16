@@ -62,9 +62,9 @@ public class ArtistController {
         return ResponseEntity.noContent().build();
     }
 
-    @PatchMapping("/admin/update")
+    @PatchMapping(value = "/admin/update", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    public ResponseEntity<Artist> updateItem(@RequestParam("artistId") Long artistId, @RequestBody UpdateArtistDTO updateArtistDTO) {
+    public ResponseEntity<Artist> updateItem(@RequestParam("artistId") Long artistId, @ModelAttribute UpdateArtistDTO updateArtistDTO) {
         return ResponseEntity.ok(artistService.updateArtistById(
                 artistId,
                 updateArtistDTO
@@ -76,5 +76,12 @@ public class ArtistController {
     public ResponseEntity<ArtistPreviewDTO> addArtist(@ModelAttribute AddArtistDTO addArtistDTO) {
         Artist saved = artistService.addArtist(addArtistDTO);
         return ResponseEntity.ok(ArtistToPreview.artistToPreview(saved));
+    }
+
+    @GetMapping("/admin/check")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    public ResponseEntity<?> checkAdminStatus() {
+        // If this endpoint is accessible, user is admin
+        return ResponseEntity.ok("Admin access confirmed for artist service");
     }
 }

@@ -2,10 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import { adminApi } from '../services/adminApi';
+import { artistAdminApi } from '../services/artistAdminApi';
 import LoadingSpinner from '../components/LoadingSpinner';
 import ErrorDisplay from '../components/ErrorDisplay';
 import AdminUserManagement from '../components/AdminUserManagement';
 import AdminStats from '../components/AdminStats';
+import AdminArtistManagement from '../components/AdminArtistManagement';
+import AdminArtistStats from '../components/AdminArtistStats';
 
 const AdminDashboard = () => {
   const { t } = useTranslation();
@@ -13,6 +16,7 @@ const AdminDashboard = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [stats, setStats] = useState(null);
+  const [artistStats, setArtistStats] = useState(null);
   const [activeTab, setActiveTab] = useState('overview');
 
   useEffect(() => {
@@ -32,6 +36,7 @@ const AdminDashboard = () => {
       // Load initial stats and user data
       await Promise.all([
         loadStats(),
+        loadArtistStats(),
       ]);
     } catch (err) {
       setError(err.message || 'Failed to load dashboard data');
@@ -61,6 +66,33 @@ const AdminDashboard = () => {
     }
   };
 
+  const loadArtistStats = async () => {
+    try {
+      const artistsResponse = await artistAdminApi.getAllArtists(0, 1000); // Get all artists for stats
+      const artists = artistsResponse.content || [];
+      
+      const statsData = {
+        totalArtists: artists.length,
+        painters: artists.filter(a => a.artistTypes?.includes('PAINTER')).length,
+        sculptors: artists.filter(a => a.artistTypes?.includes('SCULPTOR')).length,
+        multiType: artists.filter(a => a.artistTypes?.length > 1).length,
+        withImages: artists.filter(a => a.imageUrl).length,
+        withoutImages: artists.filter(a => !a.imageUrl).length,
+        recentArtists: artists.filter(a => {
+          const created = new Date(a.created);
+          const weekAgo = new Date();
+          weekAgo.setDate(weekAgo.getDate() - 7);
+          return created > weekAgo;
+        }).length,
+        bilingualArtists: artists.filter(a => a.artistNameEn && a.artistNameKa).length,
+      };
+      
+      setArtistStats(statsData);
+    } catch (err) {
+      console.error('Failed to load artist stats:', err);
+    }
+  };
+
   if (loading) {
     return <LoadingSpinner />;
   }
@@ -72,6 +104,7 @@ const AdminDashboard = () => {
   const tabs = [
     { id: 'overview', label: t('admin.dashboard.overview'), icon: '📊' },
     { id: 'users', label: t('admin.dashboard.users'), icon: '👥' },
+    { id: 'artists', label: t('admin.dashboard.artists'), icon: '🎨' },
   ];
 
   return (
@@ -130,10 +163,16 @@ const AdminDashboard = () => {
       {/* Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {activeTab === 'overview' && (
-          <AdminStats stats={stats} onRefresh={loadStats} />
+          <div className="space-y-8">
+            <AdminStats stats={stats} onRefresh={loadStats} />
+            <AdminArtistStats stats={artistStats} onRefresh={loadArtistStats} />
+          </div>
         )}
         {activeTab === 'users' && (
           <AdminUserManagement onRefresh={loadStats} />
+        )}
+        {activeTab === 'artists' && (
+          <AdminArtistManagement onRefresh={loadArtistStats} />
         )}
       </div>
     </div>
