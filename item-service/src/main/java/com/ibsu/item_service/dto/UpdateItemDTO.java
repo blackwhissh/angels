@@ -1,5 +1,6 @@
 package com.ibsu.item_service.dto;
 
+import com.ibsu.common.enums.ItemStatusEnum;
 import jakarta.validation.constraints.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -7,10 +8,6 @@ import java.time.LocalDate;
 import java.util.Optional;
 
 public record UpdateItemDTO (
-        @NotNull(message = "Item ID is required")
-        @Positive(message = "Item ID must be positive")
-        Long id,
-        
         Optional<@Size(max = 200, message = "Title in English must not exceed 200 characters")
                 String> titleEn,
         
@@ -42,7 +39,9 @@ public record UpdateItemDTO (
         Optional<MultipartFile> imageFile,
         
         Optional<@Past(message = "Painted date must be in the past")
-                LocalDate> paintedDate
+                LocalDate> paintedDate,
+        
+        Optional<ItemStatusEnum> itemStatus
 ) {
 
 }

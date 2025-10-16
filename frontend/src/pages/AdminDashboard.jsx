@@ -3,12 +3,15 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import { adminApi } from '../services/adminApi';
 import { artistAdminApi } from '../services/artistAdminApi';
+import { itemAdminApi } from '../services/itemAdminApi';
 import LoadingSpinner from '../components/LoadingSpinner';
 import ErrorDisplay from '../components/ErrorDisplay';
 import AdminUserManagement from '../components/AdminUserManagement';
 import AdminStats from '../components/AdminStats';
 import AdminArtistManagement from '../components/AdminArtistManagement';
 import AdminArtistStats from '../components/AdminArtistStats';
+import AdminItemManagement from '../components/AdminItemManagement';
+import AdminItemStats from '../components/AdminItemStats';
 
 const AdminDashboard = () => {
   const { t } = useTranslation();
@@ -17,6 +20,7 @@ const AdminDashboard = () => {
   const [error, setError] = useState(null);
   const [stats, setStats] = useState(null);
   const [artistStats, setArtistStats] = useState(null);
+  const [itemStats, setItemStats] = useState(null);
   const [activeTab, setActiveTab] = useState('overview');
 
   useEffect(() => {
@@ -37,6 +41,7 @@ const AdminDashboard = () => {
       await Promise.all([
         loadStats(),
         loadArtistStats(),
+        loadItemStats(),
       ]);
     } catch (err) {
       setError(err.message || 'Failed to load dashboard data');
@@ -93,6 +98,33 @@ const AdminDashboard = () => {
     }
   };
 
+  const loadItemStats = async () => {
+    try {
+      const itemsResponse = await itemAdminApi.getAllItems(0, 1000); // Get all items for stats
+      const items = itemsResponse.content || [];
+      
+      const statsData = {
+        totalItems: items.length,
+        available: items.filter(i => i.itemStatus === 'AVAILABLE').length,
+        sold: items.filter(i => i.itemStatus === 'SOLD').length,
+        reserved: items.filter(i => i.itemStatus === 'RESERVED').length,
+        unavailable: items.filter(i => i.itemStatus === 'UNAVAILABLE').length,
+        totalValue: items.reduce((sum, item) => sum + (item.price || 0), 0),
+        avgPrice: items.length > 0 ? items.reduce((sum, item) => sum + (item.price || 0), 0) / items.length : 0,
+        recentItems: items.filter(i => {
+          const published = new Date(i.publishDate);
+          const weekAgo = new Date();
+          weekAgo.setDate(weekAgo.getDate() - 7);
+          return published > weekAgo;
+        }).length,
+      };
+      
+      setItemStats(statsData);
+    } catch (err) {
+      console.error('Failed to load item stats:', err);
+    }
+  };
+
   if (loading) {
     return <LoadingSpinner />;
   }
@@ -105,6 +137,7 @@ const AdminDashboard = () => {
     { id: 'overview', label: t('admin.dashboard.overview'), icon: '📊' },
     { id: 'users', label: t('admin.dashboard.users'), icon: '👥' },
     { id: 'artists', label: t('admin.dashboard.artists'), icon: '🎨' },
+    { id: 'items', label: t('admin.dashboard.items'), icon: '🖼️' },
   ];
 
   return (
@@ -166,6 +199,7 @@ const AdminDashboard = () => {
           <div className="space-y-8">
             <AdminStats stats={stats} onRefresh={loadStats} />
             <AdminArtistStats stats={artistStats} onRefresh={loadArtistStats} />
+            <AdminItemStats stats={itemStats} onRefresh={loadItemStats} />
           </div>
         )}
         {activeTab === 'users' && (
@@ -173,6 +207,9 @@ const AdminDashboard = () => {
         )}
         {activeTab === 'artists' && (
           <AdminArtistManagement onRefresh={loadArtistStats} />
+        )}
+        {activeTab === 'items' && (
+          <AdminItemManagement onRefresh={loadItemStats} />
         )}
       </div>
     </div>

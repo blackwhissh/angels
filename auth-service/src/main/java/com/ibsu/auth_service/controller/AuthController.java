@@ -170,7 +170,6 @@ public class AuthController {
     }
 
     @PostMapping("/refreshtoken")
-    @PreAuthorize("hasRole('ROLE_USER')")
     public ResponseEntity<?> refreshToken(@RequestBody TokenRefreshRequest request) {
         String requestRefreshToken = request.getRefreshToken();
 

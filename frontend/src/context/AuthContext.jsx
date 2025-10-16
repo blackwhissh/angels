@@ -51,14 +51,20 @@ export function AuthProvider({ children }) {
     window.location.href = "/";
   };
   const refresh = async () => {
+    if (!refreshToken) {
+      logout();
+      throw new Error("No refresh token available");
+    }
+    
     try {
       const { accessToken: newAccess } = await refreshAccessToken(refreshToken);
       setAccessToken(newAccess);
       localStorage.setItem("accessToken", newAccess);
       return newAccess;
-    } catch {
+    } catch (error) {
+      console.error("Token refresh failed:", error);
       logout();
-      throw new Error("Session expired");
+      throw new Error("Session expired - please login again");
     }
   };
 

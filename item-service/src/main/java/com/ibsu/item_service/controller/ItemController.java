@@ -117,13 +117,13 @@ public class ItemController {
         return ResponseEntity.noContent().build();
     }
 
-    @PatchMapping("/admin/update")
+    @PatchMapping(value = "/admin/update", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    public ResponseEntity<Item> updateItem(@Valid @RequestBody UpdateItemDTO updateItemDTO) {
+    public ResponseEntity<Item> updateItem(@RequestParam("id") Long itemId, @Valid @ModelAttribute UpdateItemDTO updateItemDTO) {
         return ResponseEntity.ok(itemService.updateItemById(
-                updateItemDTO.id(), updateItemDTO.titleEn(), updateItemDTO.titleKa(), updateItemDTO.descriptionEn(), updateItemDTO.descriptionKa(), updateItemDTO.price(),
+                itemId, updateItemDTO.titleEn(), updateItemDTO.titleKa(), updateItemDTO.descriptionEn(), updateItemDTO.descriptionKa(), updateItemDTO.price(),
                 updateItemDTO.artistEn(), updateItemDTO.artistKa(), updateItemDTO.size(), updateItemDTO.medium(), updateItemDTO.imageFile(),
-                updateItemDTO.paintedDate()
+                updateItemDTO.paintedDate(), updateItemDTO.itemStatus()
         ));
     }
 
@@ -143,6 +143,13 @@ public class ItemController {
         ItemPreviewDTO dto = mapToDto(saved);
         messagingTemplate.convertAndSend("/topic/items", dto);
         return dto;
+    }
+
+    @GetMapping("/admin/check")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    public ResponseEntity<?> checkAdminStatus() {
+        // If this endpoint is accessible, user is admin
+        return ResponseEntity.ok("Admin access confirmed for item service");
     }
 
     @GetMapping("/get-by-ids")

@@ -89,6 +89,7 @@ public class JwtAuthFilter implements GatewayFilterFactory<JwtAuthFilter.Config>
                path.startsWith("/api/auth/reset-password") ||
                path.startsWith("/api/auth/validate-reset-token") ||
                path.startsWith("/api/auth/verify-email") ||
+               path.startsWith("/api/auth/refreshtoken") ||
                path.startsWith("/api/auctions/get-all") ||
                path.startsWith("/api/item/get-all") ||
                path.startsWith("/api/item/get/") ||

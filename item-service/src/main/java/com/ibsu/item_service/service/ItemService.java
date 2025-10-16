@@ -142,6 +142,14 @@ public class ItemService {
         itemRepository.updateItemsStatusByIds(itemIds, status);
     }
 
+    @Transactional
+    public Item updateItemStatus(Long itemId, ItemStatusEnum status) {
+        LOGGER.info("Updating item status for item: {} to {}", itemId, status);
+        Item item = getItemById(itemId);
+        item.setItemStatus(status);
+        return itemRepository.save(item);
+    }
+
     public Item getItemById(Long id) {
         LOGGER.info("Getting item by id: {}", id);
         return itemRepository.findById(id).orElseThrow();
@@ -149,7 +157,7 @@ public class ItemService {
 
     public Item updateItemById(Long id, Optional<String> titleEn, Optional<String> titleKa, Optional<String> descriptionEn, Optional<String> descriptionKa, Optional<Double> price,
                                Optional<String> artistEn, Optional<String> artistKa, Optional<String> size, Optional<String> medium,
-                               Optional<MultipartFile> imageFile, Optional<LocalDate> paintedDate) {
+                               Optional<MultipartFile> imageFile, Optional<LocalDate> paintedDate, Optional<ItemStatusEnum> itemStatus) {
         LOGGER.info("Updating item: {}", id);
         Item item = getItemById(id);
         titleEn.ifPresent(item::setTitleEn);
@@ -167,6 +175,7 @@ public class ItemService {
             item.setImageUrl(imageInfo.get("url"));
         }
         paintedDate.ifPresent(item::setPaintedDate);
+        itemStatus.ifPresent(item::setItemStatus);
 
         return itemRepository.save(item);
     }

@@ -36,11 +36,7 @@ export const artistAdminApi = {
       formData.append('imageFile', artistData.imageFile);
     }
 
-    const response = await apiClient.post('/artist/admin/add', formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data',
-      },
-    });
+    const response = await apiClient.post('/artist/admin/add', formData);
     return response.data;
   },
 
@@ -74,11 +70,7 @@ export const artistAdminApi = {
       formData.append('imageFile', artistData.imageFile);
     }
 
-    const response = await apiClient.patch(`/artist/admin/update?artistId=${artistId}`, formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data',
-      },
-    });
+    const response = await apiClient.patch(`/artist/admin/update?artistId=${artistId}`, formData);
     return response.data;
   },
 

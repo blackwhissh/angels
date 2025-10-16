@@ -54,7 +54,7 @@ public class CartItemController {
     }
 
     @GetMapping("/exists")
-    @PreAuthorize("hasRole('ROLE_USER')")
+    @PreAuthorize("hasRole('ROLE_USER') or hasRole('ROLE_ADMIN')")
     public boolean isItemInCart(@RequestParam @Positive(message = "Item ID must be positive") Long itemId) {
         String userIdString = SecurityContextHolder.getContext().getAuthentication().getPrincipal().toString();
         if (userIdString.equals("anonymousUser")) {
