@@ -2,26 +2,63 @@ package com.ibsu.auction_service.dto;
 
 import com.ibsu.auction_service.model.Auction;
 import com.ibsu.common.enums.AuctionStatus;
+import jakarta.validation.constraints.*;
 
 import java.time.LocalDateTime;
 
 public class CreateAuctionDTO {
+    @NotNull(message = "Item ID is required")
+    @Positive(message = "Item ID must be positive")
     private Long itemId;
+    
+    @NotBlank(message = "Artist name in Georgian is required")
+    @Size(max = 100, message = "Artist name in Georgian must not exceed 100 characters")
     private String artistKa;
+    
+    @NotBlank(message = "Artist name in English is required")
+    @Size(max = 100, message = "Artist name in English must not exceed 100 characters")
     private String artistEn;
+    
+    @NotBlank(message = "Title in English is required")
+    @Size(max = 200, message = "Title in English must not exceed 200 characters")
     private String titleEn;
+    
+    @NotBlank(message = "Title in Georgian is required")
+    @Size(max = 200, message = "Title in Georgian must not exceed 200 characters")
     private String titleKa;
+    
+    @NotBlank(message = "Description in English is required")
+    @Size(max = 1000, message = "Description in English must not exceed 1000 characters")
     private String descriptionEn;
+    
+    @NotBlank(message = "Description in Georgian is required")
+    @Size(max = 1000, message = "Description in Georgian must not exceed 1000 characters")
     private String descriptionKa;
+    
+    @NotBlank(message = "Image URL is required")
+    @Size(max = 500, message = "Image URL must not exceed 500 characters")
     private String imageUrl;
 
+    @NotNull(message = "Start time is required")
+    @Future(message = "Start time must be in the future")
     private LocalDateTime startTime;
+    
+    @NotNull(message = "End time is required")
+    @Future(message = "End time must be in the future")
     private LocalDateTime endTime;
 
+    @NotNull(message = "Start price is required")
+    @Positive(message = "Start price must be positive")
     private Long startPrice;
+    
+    @Positive(message = "Reserve price must be positive")
     private Long reservePrice;
+    
+    @NotNull(message = "Bid increment is required")
+    @Positive(message = "Bid increment must be positive")
     private Long bidIncrement;
 
+    @NotNull(message = "Auction status is required")
     private AuctionStatus auctionStatus;
 
     public CreateAuctionDTO(Long itemId, String artistKa, String artistEn, String titleEn, String titleKa, String descriptionEn, String descriptionKa, String imageUrl, LocalDateTime startTime, LocalDateTime endTime, Long startPrice, Long reservePrice, Long bidIncrement, AuctionStatus auctionStatus) {

@@ -27,7 +27,7 @@ public class SecurityHeaderFilter extends OncePerRequestFilter {
         String userId = request.getHeader(USER_ID_HEADER);
         String role = request.getHeader(ROLE_HEADER);
         
-        if (role != null) {
+        if (role != null && !role.startsWith("ROLE_")) {
             role = "ROLE_" + role;
         }
         

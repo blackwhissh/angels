@@ -9,14 +9,18 @@ import com.ibsu.auction_service.service.BidService;
 import com.ibsu.common.dto.AuctionResponseDTO;
 import com.ibsu.common.dto.BidResponseDTO;
 import com.ibsu.common.enums.AuctionStatus;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.HashMap;
 import java.util.List;
@@ -72,7 +76,7 @@ public class AuctionController {
     @PreAuthorize("hasRole('ROLE_USER')")
     public ResponseEntity<BidResponseDTO> placeBid(
             @PathVariable Long auctionId,
-            @RequestParam long bidAmount
+            @RequestParam @Positive(message = "Bid amount must be positive") long bidAmount
     ) {
         Long userId = Long.parseLong(SecurityContextHolder.getContext().getAuthentication().getPrincipal().toString());
 
@@ -81,7 +85,13 @@ public class AuctionController {
 
     /** Get auctions a user has won */
     @GetMapping("/user/{userId}/wins")
-    public ResponseEntity<List<Auction>> getUserWins(@PathVariable Long userId) {
+    @PreAuthorize("hasRole('ROLE_USER')")
+    public ResponseEntity<List<Auction>> getUserWins(@PathVariable @Positive(message = "User ID must be positive") Long userId) {
+        // Validate that the current user can only access their own wins
+        Long currentUserId = Long.parseLong(SecurityContextHolder.getContext().getAuthentication().getPrincipal().toString());
+        if (!currentUserId.equals(userId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Access denied: You can only view your own auction wins");
+        }
         return ResponseEntity.ok(auctionService.findAuctionsWonByUser(userId));
     }
 
@@ -173,7 +183,7 @@ public class AuctionController {
     /** Create new auction (admin only) */
     @PostMapping("/create")
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    public ResponseEntity<Auction> createAuction(@RequestBody CreateAuctionDTO auctionDTO) {
+    public ResponseEntity<Auction> createAuction(@Valid @RequestBody CreateAuctionDTO auctionDTO) {
         return ResponseEntity.ok(auctionService.createAuction(auctionDTO));
     }
 

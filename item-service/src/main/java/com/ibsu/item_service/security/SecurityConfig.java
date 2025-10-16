@@ -37,7 +37,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/item/internal/**").permitAll()
                         .anyRequest().authenticated()
                 )
-                .addFilterBefore(securityHeaderFilter, UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(securityHeaderFilter, org.springframework.security.web.access.intercept.AuthorizationFilter.class)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
 
         return http.build();

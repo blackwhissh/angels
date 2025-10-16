@@ -1,6 +1,5 @@
 package com.ibsu.auth_service.controller;
 
-import com.ibsu.auth_service.dto.UserDTO;
 import com.ibsu.auth_service.dto.request.ForgotPasswordRequest;
 import com.ibsu.auth_service.dto.request.LoginRequest;
 import com.ibsu.auth_service.dto.request.RegisterRequest;
@@ -12,7 +11,6 @@ import com.ibsu.auth_service.dto.response.TokenRefreshResponse;
 import com.ibsu.auth_service.model.RefreshToken;
 import com.ibsu.auth_service.model.User;
 import com.ibsu.auth_service.repository.UserRepository;
-import com.ibsu.auth_service.security.ApplicationUser;
 import com.ibsu.auth_service.security.jwt.JwtService;
 import com.ibsu.auth_service.security.jwt.RefreshTokenService;
 import com.ibsu.auth_service.service.AuthService;
@@ -21,15 +19,20 @@ import com.ibsu.auth_service.service.EmailVerificationService;
 import com.ibsu.common.dto.EditUserRequest;
 import com.ibsu.common.exceptions.RefreshTokenNotFoundException;
 import com.ibsu.common.exceptions.UserNotFoundException;
+import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -53,19 +56,21 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<JwtResponse> register(@RequestBody RegisterRequest request) {
+    public ResponseEntity<JwtResponse> register(@Valid @RequestBody RegisterRequest request) {
         return ResponseEntity.ok(authService.register(request.username(), request.password(), request.email(), request.phone(), request.firstName(), request.lastName()));
     }
 
 
     @PostMapping("/edit")
-    public ResponseEntity<?> editCurrentUser(@RequestBody EditUserRequest request) {
+    @PreAuthorize("hasRole('ROLE_USER')")
+    public ResponseEntity<?> editCurrentUser(@Valid @RequestBody EditUserRequest request) {
         Long userId = Long.parseLong(SecurityContextHolder.getContext().getAuthentication().getPrincipal().toString());
-        return ResponseEntity.ok(authService.editUser(request.firstName(), request.lastName(), request.phone(), request.password(), request.newPassword(), request.repeatPassword(), userId));
+        return ResponseEntity.ok(authService.editUser(request.firstName(), request.lastName(), request.phone(), Optional.empty(), request.password(), request.newPassword(), request.repeatPassword(), userId));
     }
 
 
     @GetMapping("/user")
+    @PreAuthorize("hasRole('ROLE_USER')")
     public ResponseEntity<?> getCurrentUser() {
         Long userId = Long.parseLong(SecurityContextHolder.getContext().getAuthentication().getPrincipal().toString());
         return ResponseEntity.ok(authService.getUser(userId));
@@ -75,12 +80,12 @@ public class AuthController {
 
 
     @PostMapping("/login")
-    public ResponseEntity<JwtResponse> login(@RequestBody LoginRequest request) {
+    public ResponseEntity<JwtResponse> login(@Valid @RequestBody LoginRequest request) {
         return ResponseEntity.ok(authService.login(request.username(), request.password()));
     }
 
     @PostMapping("/forgot-password")
-    public ResponseEntity<?> forgotPassword(@RequestBody ForgotPasswordRequest request) {
+    public ResponseEntity<?> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
         LOGGER.info("Forgot password request received for email: {}", request.email());
         try {
             passwordResetService.requestPasswordReset(request.email());
@@ -89,12 +94,12 @@ public class AuthController {
         } catch (Exception e) {
             LOGGER.error("Exception in forgot password for email: {} - {}: {}", 
                 request.email(), e.getClass().getSimpleName(), e.getMessage(), e);
-            return ResponseEntity.badRequest().body(new MessageResponse("Failed to send password reset email: " + e.getMessage()));
+            return ResponseEntity.badRequest().body(new MessageResponse("Failed to send password reset email. Please try again."));
         }
     }
 
     @PostMapping("/reset-password")
-    public ResponseEntity<?> resetPassword(@RequestBody ResetPasswordRequest request) {
+    public ResponseEntity<?> resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
         LOGGER.info("Reset password request received for token: {}", request.token());
         try {
             if (!request.newPassword().equals(request.confirmPassword())) {
@@ -112,7 +117,7 @@ public class AuthController {
         } catch (Exception e) {
             LOGGER.error("Exception in reset password for token: {} - {}: {}", 
                 request.token(), e.getClass().getSimpleName(), e.getMessage(), e);
-            return ResponseEntity.badRequest().body(new MessageResponse("Failed to reset password: " + e.getMessage()));
+            return ResponseEntity.badRequest().body(new MessageResponse("Failed to reset password. Please try again."));
         }
     }
 
@@ -130,6 +135,7 @@ public class AuthController {
     }
 
     @PostMapping("/send-verification-email")
+    @PreAuthorize("hasRole('ROLE_USER')")
     public ResponseEntity<?> sendVerificationEmail() {
         Long id = Long.parseLong(SecurityContextHolder.getContext().getAuthentication().getPrincipal().toString());
         LOGGER.info("Email verification request received for user: {}", id);
@@ -140,11 +146,12 @@ public class AuthController {
         } catch (Exception e) {
             LOGGER.error("Exception in send verification email for email: {} - {}: {}", 
                 id, e.getClass().getSimpleName(), e.getMessage(), e);
-            return ResponseEntity.badRequest().body(new MessageResponse("Failed to send verification email: " + e.getMessage()));
+            return ResponseEntity.badRequest().body(new MessageResponse("Failed to send verification email. Please try again."));
         }
     }
 
     @PostMapping("/verify-email")
+    @PreAuthorize("hasRole('ROLE_USER')")
     public ResponseEntity<?> verifyEmail(@RequestParam String token) {
         LOGGER.info("Email verification request received for token: {}", token);
         try {
@@ -158,11 +165,12 @@ public class AuthController {
         } catch (Exception e) {
             LOGGER.error("Exception in verify email for token: {} - {}: {}", 
                 token, e.getClass().getSimpleName(), e.getMessage(), e);
-            return ResponseEntity.badRequest().body(new MessageResponse("Failed to verify email: " + e.getMessage()));
+            return ResponseEntity.badRequest().body(new MessageResponse("Failed to verify email. Please try again."));
         }
     }
 
     @PostMapping("/refreshtoken")
+    @PreAuthorize("hasRole('ROLE_USER')")
     public ResponseEntity<?> refreshToken(@RequestBody TokenRefreshRequest request) {
         String requestRefreshToken = request.getRefreshToken();
 
@@ -177,6 +185,7 @@ public class AuthController {
     }
 
     @PostMapping("/logout")
+    @PreAuthorize("hasRole('ROLE_USER')")
     public ResponseEntity<?> logoutUser() {
         User user = userRepository.findByUsername(SecurityContextHolder.getContext().getAuthentication().getPrincipal().toString())
                 .orElseThrow(UserNotFoundException::new);
@@ -215,8 +224,9 @@ public class AuthController {
 
     @PostMapping("/admin/edit/{userId}")
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    public ResponseEntity<?> editUserByAdmin(@RequestBody EditUserRequest request, @PathVariable Long userId) {
-        return ResponseEntity.ok(authService.editUser(request.firstName(), request.lastName(), request.phone(), request.password(), request.newPassword(), request.repeatPassword(), userId));
+    public ResponseEntity<?> editUserByAdmin(@Valid @RequestBody EditUserRequest request, @PathVariable Long userId) {
+        return ResponseEntity.ok(authService.editUser(request.firstName(), request.lastName(), request.phone(),
+                request.emailVerified(), request.password(), request.newPassword(), request.repeatPassword(), userId));
     }
 
     @DeleteMapping("/admin/delete")
@@ -227,8 +237,20 @@ public class AuthController {
     }
 
     @GetMapping("/user/{userId}/email-verified")
+    @PreAuthorize("hasRole('ROLE_USER')")
     public ResponseEntity<Boolean> isUserEmailVerified(@PathVariable Long userId) {
+        // Validate that the current user can only access their own email verification status
+        Long currentUserId = Long.parseLong(SecurityContextHolder.getContext().getAuthentication().getPrincipal().toString());
+        if (!currentUserId.equals(userId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Access denied: You can only view your own email verification status");
+        }
         User user = userRepository.findById(userId).orElseThrow(UserNotFoundException::new);
         return ResponseEntity.ok(user.getEmailVerified());
+    }
+
+    @GetMapping("/admin/check")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    public ResponseEntity<?> checkAdminStatus() {
+        return ResponseEntity.ok(new MessageResponse("Admin access confirmed"));
     }
 }

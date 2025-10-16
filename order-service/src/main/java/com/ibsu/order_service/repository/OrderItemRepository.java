@@ -1,7 +1,6 @@
 package com.ibsu.order_service.repository;
 
 import com.ibsu.common.dto.LocaleItemSnapshotDTO;
-import com.ibsu.common.dto.OrderItemResponseDTO;
 import com.ibsu.order_service.model.OrderItem;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;

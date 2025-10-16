@@ -5,14 +5,17 @@ import com.ibsu.order_service.dto.OrderHistoryDTO;
 import com.ibsu.order_service.dto.OrderResponseDTO;
 import com.ibsu.order_service.exception.EmailNotVerifiedException;
 import com.ibsu.order_service.service.OrderService;
+import jakarta.validation.constraints.Positive;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @RequestMapping("/api/order")
@@ -24,6 +27,7 @@ public class OrderController {
     }
 
     @PostMapping(value = "/checkout")
+    @PreAuthorize("hasRole('ROLE_USER')")
     public ResponseEntity<OrderResponseDTO> checkout(@RequestParam DeliveryTypeEnum delivery) {
         Long userId = Long.valueOf(SecurityContextHolder.getContext().getAuthentication().getPrincipal().toString());
         
@@ -40,6 +44,7 @@ public class OrderController {
     }
 
     @GetMapping("/history")
+    @PreAuthorize("hasRole('ROLE_USER')")
     public ResponseEntity<Page<OrderHistoryDTO>> getOrdersByCurrentUser(
             @PageableDefault(page = 0, size = 9, sort = "createdAt", direction = Sort.Direction.DESC)
             Pageable pageable) {
@@ -51,18 +56,21 @@ public class OrderController {
     @PreAuthorize("hasRole('ROLE_ADMIN')")
     public ResponseEntity<Page<OrderHistoryDTO>> getUserOrdersByAdmin(
             @PageableDefault(page = 0, size = 9, sort = "createdAt", direction = Sort.Direction.DESC)
-            Pageable pageable, @PathVariable Long userId) {
+            Pageable pageable, @PathVariable @Positive(message = "User ID must be positive") Long userId) {
+        // Admin can access any user's order history
         return ResponseEntity.ok(orderService.getUserOrderHistory(userId, pageable));
     }
 
     @GetMapping("/{orderId}")
-    public ResponseEntity<OrderResponseDTO> getOrderByCurrentUser(@PathVariable Long orderId) {
+    @PreAuthorize("hasRole('ROLE_USER')")
+    public ResponseEntity<OrderResponseDTO> getOrderByCurrentUser(@PathVariable @Positive(message = "Order ID must be positive") Long orderId) {
         Long userId = Long.valueOf(SecurityContextHolder.getContext().getAuthentication().getPrincipal().toString());
         return ResponseEntity.ok(orderService.getOrderDetails(userId, orderId));
     }
 
     @DeleteMapping("/cancel/{orderId}")
-    public ResponseEntity<OrderResponseDTO> cancelOrderByCurrentUser(@PathVariable Long orderId) {
+    @PreAuthorize("hasRole('ROLE_USER')")
+    public ResponseEntity<OrderResponseDTO> cancelOrderByCurrentUser(@PathVariable @Positive(message = "Order ID must be positive") Long orderId) {
         Long userId = Long.valueOf(SecurityContextHolder.getContext().getAuthentication().getPrincipal().toString());
         orderService.deleteOrderByCurrentUser(userId, orderId);
         return ResponseEntity.ok().build();
@@ -70,7 +78,7 @@ public class OrderController {
 
     @DeleteMapping("/admin/cancel")
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    public ResponseEntity<OrderResponseDTO> cancelOrderByAdmin(@RequestParam Long orderId, @RequestParam Long userId) {
+    public ResponseEntity<OrderResponseDTO> cancelOrderByAdmin(@RequestParam @Positive(message = "Order ID must be positive") Long orderId, @RequestParam @Positive(message = "User ID must be positive") Long userId) {
         orderService.deleteOrderByCurrentUser(userId, orderId);
         return ResponseEntity.ok().build();
     }
@@ -84,7 +92,7 @@ public class OrderController {
 
     @PostMapping("/admin/approve")
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    public ResponseEntity<OrderResponseDTO> approveOrderByCurrentUser(@RequestParam Long userId, @RequestParam Long orderId) {
+    public ResponseEntity<OrderResponseDTO> approveOrderByCurrentUser(@RequestParam @Positive(message = "User ID must be positive") Long userId, @RequestParam @Positive(message = "Order ID must be positive") Long orderId) {
         orderService.approveOrder(userId, orderId);
         return ResponseEntity.ok().build();
     }

@@ -22,6 +22,8 @@ import AuctionListPage from "./pages/AuctionListPage.jsx";
 import AuctionDetailsPage from "./pages/AuctionDetailsPage.jsx";
 import AuctionFavoritesPage from "./pages/AuctionFavoritesPage.jsx";
 import EmailVerificationPage from "./pages/EmailVerificationPage.jsx";
+import AdminDashboard from "./pages/AdminDashboard.jsx";
+import AdminProtectedRoute from "./components/AdminProtectedRoute.jsx";
 // import other pages later...
 
 function App() {
@@ -50,6 +52,8 @@ function App() {
           <Route path="/email-verification" element={<EmailVerificationPage />}/>
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />  
           <Route path="/register" element={<RegisterPage />} />
+          <Route path="/admin" element={<AdminProtectedRoute><AdminDashboard /></AdminProtectedRoute>} />
+          <Route path="/admin/*" element={<AdminProtectedRoute><AdminDashboard /></AdminProtectedRoute>} />
         </Route>
         
         

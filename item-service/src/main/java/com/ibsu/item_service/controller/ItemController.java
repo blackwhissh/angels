@@ -8,6 +8,8 @@ import com.ibsu.item_service.dto.AddItemDTO;
 import com.ibsu.item_service.dto.UpdateItemDTO;
 import com.ibsu.item_service.service.ItemService;
 import com.ibsu.item_service.model.Item;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -37,12 +39,12 @@ public class ItemController {
     }
 
     @GetMapping("/get/{itemId}")
-    public ResponseEntity<ItemPreviewDTO> getItem(@PathVariable Long itemId) {
+    public ResponseEntity<ItemPreviewDTO> getItem(@PathVariable @Positive(message = "Item ID must be positive") Long itemId) {
         return ResponseEntity.ok(mapToDto(itemService.getItemById(itemId)));
     }
 
     @GetMapping("/details/{itemId}")
-    public ResponseEntity<Item> getItemDetails(@PathVariable Long itemId) {
+    public ResponseEntity<Item> getItemDetails(@PathVariable @Positive(message = "Item ID must be positive") Long itemId) {
         return ResponseEntity.ok(itemService.getItemById(itemId));
     }
 
@@ -94,7 +96,7 @@ public class ItemController {
 
 
     @GetMapping("/admin/items")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
     public ResponseEntity<Page<Item>> getAllItems(
             @PageableDefault(page = 0, size = 9, sort = "publishDate", direction = Sort.Direction.DESC)
             Pageable pageable) {
@@ -103,21 +105,21 @@ public class ItemController {
 
     @DeleteMapping("/admin/delete-items")
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    public ResponseEntity<?> deleteItems(@RequestBody List<Long> itemId) {
+    public ResponseEntity<?> deleteItems(@Valid @RequestBody List<@Positive(message = "Item ID must be positive") Long> itemId) {
         itemService.deleteItems(itemId);
         return ResponseEntity.noContent().build();
     }
 
     @DeleteMapping("/admin/delete")
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    public ResponseEntity<?> deleteItem(@RequestParam Long itemId) {
+    public ResponseEntity<?> deleteItem(@RequestParam @Positive(message = "Item ID must be positive") Long itemId) {
         itemService.deleteItem(itemId);
         return ResponseEntity.noContent().build();
     }
 
     @PatchMapping("/admin/update")
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    public ResponseEntity<Item> updateItem(@RequestBody UpdateItemDTO updateItemDTO) {
+    public ResponseEntity<Item> updateItem(@Valid @RequestBody UpdateItemDTO updateItemDTO) {
         return ResponseEntity.ok(itemService.updateItemById(
                 updateItemDTO.id(), updateItemDTO.titleEn(), updateItemDTO.titleKa(), updateItemDTO.descriptionEn(), updateItemDTO.descriptionKa(), updateItemDTO.price(),
                 updateItemDTO.artistEn(), updateItemDTO.artistKa(), updateItemDTO.size(), updateItemDTO.medium(), updateItemDTO.imageFile(),
@@ -127,7 +129,7 @@ public class ItemController {
 
     @PostMapping(value = "/admin/add", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    public ItemPreviewDTO addItem(@ModelAttribute AddItemDTO addItemDTO) {
+    public ItemPreviewDTO addItem(@Valid @ModelAttribute AddItemDTO addItemDTO) {
         boolean artistExists = artistClient.checkArtistExists(addItemDTO.getArtistEn());
         if (!artistExists) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid artist name");
@@ -144,7 +146,7 @@ public class ItemController {
     }
 
     @GetMapping("/get-by-ids")
-    public ResponseEntity<List<ItemPreviewDTO>> getItemsByIds(@RequestBody List<Long> itemIds) {
+    public ResponseEntity<List<ItemPreviewDTO>> getItemsByIds(@Valid @RequestBody List<@Positive(message = "Item ID must be positive") Long> itemIds) {
         List<ItemPreviewDTO> itemPreviewDTOS = new ArrayList<>();
         for (Long itemId : itemIds) {
             itemPreviewDTOS.add(mapToDto(itemService.getItemById(itemId)));
@@ -153,7 +155,7 @@ public class ItemController {
     }
 
     @GetMapping("/internal/item/{itemId}/status")
-    public ItemStatusEnum getItemStatusInternal(@PathVariable Long itemId) {
+    public ItemStatusEnum getItemStatusInternal(@PathVariable @Positive(message = "Item ID must be positive") Long itemId) {
         return itemService.getItemStatus(itemId);
     }
 

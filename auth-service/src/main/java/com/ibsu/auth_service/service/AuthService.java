@@ -121,13 +121,14 @@ public class AuthService {
         userRepository.save(user);
     }
 
-    public UserDTO editUser(Optional<String> firstName, Optional<String> lastName, Optional<String> phone,
+    public UserDTO editUser(Optional<String> firstName, Optional<String> lastName, Optional<String> phone, Optional<Boolean> emailVerified,
                             Optional<String> password, Optional<String> newPassword, Optional<String> repeatPassword, Long userId) {
         User user = userRepository.findById(userId).orElseThrow(UserNotFoundException::new);
 
         firstName.ifPresent(user::setFirstName);
         lastName.ifPresent(user::setLastName);
         phone.ifPresent(user::setPhone);
+        emailVerified.ifPresent(user::setEmailVerified);
         if (password.isPresent() && newPassword.isPresent() && repeatPassword.isPresent()) {
             changePassword(user, password.get(), newPassword.get(), repeatPassword.get());
         }

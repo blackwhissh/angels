@@ -8,15 +8,16 @@ import com.ibsu.cart_service.model.CartItem;
 import com.ibsu.cart_service.repository.CartItemRepository;
 import com.ibsu.common.enums.ItemStatusEnum;
 import jakarta.transaction.Transactional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
 @Service
 public class CartItemService {
-
+    private static final Logger LOGGER = LoggerFactory.getLogger(CartItemService.class);
     private final CachedItemService cachedItemService;
-
     private final CartItemRepository cartItemRepository;
     private final ItemClient itemClient;
 
@@ -27,6 +28,7 @@ public class CartItemService {
     }
 
     public CartResponseDTO getCartByUserId(Long userId) {
+        LOGGER.info("Retrieving cart by userId: {}", userId);
         List<CartItem> cartItems = cartItemRepository.findByUserId(userId);
 
         System.out.println(cartItems);
@@ -43,6 +45,7 @@ public class CartItemService {
     }
 
     public CartItem addToCart(Long userId, Long itemId) {
+        LOGGER.info("Adding item to cart: {}", userId);
         ItemPreviewDTO itemById = itemClient.getItemById(itemId);
         if (cartItemRepository.existsByUserIdAndItemId(userId, itemId)) {
             throw new IllegalArgumentException("Item already in current user's cart");
@@ -56,15 +59,18 @@ public class CartItemService {
 
     @Transactional
     public void removeFromCart(Long userId, Long itemId) {
+        LOGGER.info("Removing item from cart: {}", userId);
         cartItemRepository.deleteByUserIdAndItemId(userId, itemId);
     }
 
     @Transactional
     public void clearCart(Long userId) {
+        LOGGER.info("Clearing cart: {}", userId);
         cartItemRepository.deleteByUserId(userId);
     }
 
     public boolean existsByUserIdAndItemId(Long userId, Long itemId) {
+        LOGGER.info("Checking existence of user: {} and item: {}", userId, itemId);
         return cartItemRepository.existsByUserIdAndItemId(userId, itemId);
     }
 

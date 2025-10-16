@@ -1,22 +1,56 @@
 package com.ibsu.item_service.dto;
 
 import com.ibsu.common.enums.ItemStatusEnum;
+import jakarta.validation.constraints.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDate;
 
 public class AddItemDTO {
+    @NotBlank(message = "Title in English is required")
+    @Size(max = 200, message = "Title in English must not exceed 200 characters")
     private String titleEn;
+    
+    @NotBlank(message = "Title in Georgian is required")
+    @Size(max = 200, message = "Title in Georgian must not exceed 200 characters")
     private String titleKa;
+    
+    @NotBlank(message = "Description in English is required")
+    @Size(max = 1000, message = "Description in English must not exceed 1000 characters")
     private String descriptionEn;
+    
+    @NotBlank(message = "Description in Georgian is required")
+    @Size(max = 1000, message = "Description in Georgian must not exceed 1000 characters")
     private String descriptionKa;
+    
+    @NotBlank(message = "Size is required")
+    @Size(max = 50, message = "Size must not exceed 50 characters")
     private String size;
+    
+    @NotBlank(message = "Medium is required")
+    @Size(max = 50, message = "Medium must not exceed 50 characters")
     private String medium;
+    
+    @NotNull(message = "Price is required")
+    @Positive(message = "Price must be positive")
+    @DecimalMax(value = "999999.99", message = "Price must not exceed 999,999.99")
     private double price;
+    
+    @NotNull(message = "Image file is required")
     private MultipartFile imageFile;
+    
+    @NotNull(message = "Painted date is required")
+    @Past(message = "Painted date must be in the past")
     private LocalDate paintedDate;
+    
+    @NotBlank(message = "Artist name in English is required")
+    @Size(max = 100, message = "Artist name in English must not exceed 100 characters")
     private String artistEn;
+    
+    @NotBlank(message = "Artist name in Georgian is required")
+    @Size(max = 100, message = "Artist name in Georgian must not exceed 100 characters")
     private String artistKa;
+    
     private ItemStatusEnum itemStatus;
 
     public String getTitleEn() {
