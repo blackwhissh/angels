@@ -29,6 +29,8 @@ const processQueue = (error, token = null) => {
 };
 
 export const setupInterceptors = (auth) => {
+  console.log('Setting up interceptors with auth:', auth);
+  
   apiClient.interceptors.request.use((config) => {
     if (auth.accessToken) {
       config.headers.Authorization = `Bearer ${auth.accessToken}`;
@@ -40,9 +42,20 @@ export const setupInterceptors = (auth) => {
     (res) => res,
     async (err) => {
       const originalRequest = err.config;
+      console.log('Response interceptor triggered:', err.response?.status, originalRequest.url);
 
       if (err.response?.status === 401 && !originalRequest._retry) {
+        // Special handling for cart/exists endpoint - redirect to login
+        if (originalRequest.url && originalRequest.url.includes('/cart/exists')) {
+          console.log('401 error for cart/exists endpoint, redirecting to login...');
+          window.location.href = '/login';
+          return Promise.reject(err);
+        }
+        
+        console.log('401 error detected, attempting token refresh...');
+        
         if (isRefreshing) {
+          console.log('Already refreshing, queuing request...');
           // If already refreshing, queue this request
           return new Promise((resolve, reject) => {
             failedQueue.push({ resolve, reject });
@@ -58,11 +71,14 @@ export const setupInterceptors = (auth) => {
         isRefreshing = true;
 
         try {
+          console.log('Calling auth.refresh()...');
           const newAccessToken = await auth.refresh();
+          console.log('Token refresh successful, retrying original request...');
           processQueue(null, newAccessToken);
           originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
           return apiClient(originalRequest);
         } catch (refreshError) {
+          console.error('Token refresh failed:', refreshError);
           processQueue(refreshError, null);
           return Promise.reject(refreshError);
         } finally {

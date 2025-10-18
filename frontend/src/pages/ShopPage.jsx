@@ -209,11 +209,11 @@ function ShopPage() {
                   onChange={(e) => setSortOption(e.target.value)}
                   className="border rounded p-2 text-sm"
                 >
-                  <option value="">{t("sortBy")}</option>
-                  <option value="price,asc">{t("priceLowHigh")}</option>
-                  <option value="price,desc">{t("priceHighLow")}</option>
-                  <option value="title,asc">{t("titleAZ")}</option>
-                  <option value="title,desc">{t("titleZA")}</option>
+                  <option key="sort-default" value="">{t("sortBy")}</option>
+                  <option key="price-asc" value="price,asc">{t("priceLowHigh")}</option>
+                  <option key="price-desc" value="price,desc">{t("priceHighLow")}</option>
+                  <option key="title-asc" value="title,asc">{t("titleAZ")}</option>
+                  <option key="title-desc" value="title,desc">{t("titleZA")}</option>
                 </select>
 
                 {/* Clear Filters */}
@@ -242,8 +242,8 @@ function ShopPage() {
                 >
                   <option value="">{t(`allArtists`)}</option>
                   {artists.map((a) => (
-                    <option key={a} value={a}>
-                      {a}
+                    <option key={a.id} value={JSON.stringify({ en: a.artistEn, ka: a.artistKa })}>
+                      {currentLang === "ka" ? a.artistKa : a.artistEn}
                     </option>
                   ))}
                 </select>
@@ -288,11 +288,11 @@ function ShopPage() {
                   onChange={(e) => setSortOption(e.target.value)}
                   className="border rounded p-2 text-sm sm:text-base"
                 >
-                  <option value="">{t("sortBy")}</option>
-                  <option value="price,asc">{t("priceLowHigh")}</option>
-                  <option value="price,desc">{t("priceHighLow")}</option>
-                  <option value="title,asc">{t("titleAZ")}</option>
-                  <option value="title,desc">{t("titleZA")}</option>
+                  <option key="sort-default" value="">{t("sortBy")}</option>
+                  <option key="price-asc" value="price,asc">{t("priceLowHigh")}</option>
+                  <option key="price-desc" value="price,desc">{t("priceHighLow")}</option>
+                  <option key="title-asc" value="title,asc">{t("titleAZ")}</option>
+                  <option key="title-desc" value="title,desc">{t("titleZA")}</option>
                 </select>
 
                 <button
@@ -313,12 +313,12 @@ function ShopPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6 p-2 sm:p-4 bg-white rounded-xl">
               {loading && (
                 <>
-                  <SkeletonCard />
-                  <SkeletonCard />
-                  <SkeletonCard />
-                  <SkeletonCard />
-                  <SkeletonCard />
-                  <SkeletonCard />
+                  <SkeletonCard key="skeleton-1" />
+                  <SkeletonCard key="skeleton-2" />
+                  <SkeletonCard key="skeleton-3" />
+                  <SkeletonCard key="skeleton-4" />
+                  <SkeletonCard key="skeleton-5" />
+                  <SkeletonCard key="skeleton-6" />
                 </>
               )}
               {error && (

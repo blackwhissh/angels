@@ -288,5 +288,43 @@ public class OrderService {
         }
         return itemIds;
     }
+
+    public Page<OrderHistoryDTO> getAllOrders(Pageable pageable) {
+        LOGGER.info("Retrieving all orders for admin");
+        Page<Order> ordersPage = orderRepository.findAll(pageable);
+        return ordersPage.map(order -> {
+            OrderItem firstItem = order.getItems().isEmpty() ? null : order.getItems().get(0);
+            return new OrderHistoryDTO(
+                    order.getId(),
+                    order.getUserId(),
+                    order.getTotalPrice(),
+                    order.getCreatedAt(),
+                    firstItem != null ? firstItem.getItemImage() : null,
+                    order.getOrderStatus(),
+                    order.getDeliveryType()
+            );
+        });
+    }
+
+    public OrderResponseDTO getOrderDetailsByAdmin(Long orderId) {
+        LOGGER.info("Retrieving order details for admin, orderId: {}", orderId);
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new OrderNotFoundException("Order not found: " + orderId));
+        
+        List<LocaleItemSnapshotDTO> orderItems = orderItemRepository.findByOrderId(orderId);
+        if (orderItems == null || orderItems.isEmpty()) {
+            throw new OrderItemsNotFoundException("Order items not found!");
+        }
+        
+        return new OrderResponseDTO(
+                order.getId(), 
+                order.getUserId(), 
+                order.getTotalPrice(),
+                order.getCreatedAt(), 
+                orderItems, 
+                order.getOrderStatus(), 
+                order.getDeliveryType()
+        );
+    }
 }
 

@@ -1,6 +1,7 @@
 package com.ibsu.auction_service.service;
 
 import com.ibsu.auction_service.dto.CreateAuctionDTO;
+import com.ibsu.auction_service.dto.UpdateAuctionDTO;
 import com.ibsu.auction_service.exceptions.*;
 import com.ibsu.auction_service.model.Auction;
 import com.ibsu.auction_service.model.Bid;
@@ -378,5 +379,67 @@ public class AuctionService {
         auctionRepository.delete(auction);
         
         LOGGER.info("Auction {} deleted successfully", auctionId);
+    }
+
+    /**
+     * Get all auctions for admin management
+     */
+    @Transactional(readOnly = true)
+    public Page<AuctionResponseDTO> getAllAuctionsForAdmin(Pageable pageable) {
+        LOGGER.info("Getting all auctions for admin management");
+        
+        Page<Auction> auctions = auctionRepository.findAll(pageable);
+        return auctions.map(this::mapToResponseDTO);
+    }
+
+    /**
+     * Update auction
+     */
+    @Transactional
+    public Auction updateAuction(Long auctionId, UpdateAuctionDTO updateDTO) {
+        LOGGER.info("Updating auction: {}", auctionId);
+        
+        Auction auction = auctionRepository.findById(auctionId)
+                .orElseThrow(AuctionNotFoundException::new);
+        
+        // Validate that auction times are logical
+        if (updateDTO.getStartTime() != null && updateDTO.getEndTime() != null) {
+            if (updateDTO.getStartTime().isAfter(updateDTO.getEndTime())) {
+                throw new WrongTimesException("Start time must be before end time");
+            }
+        }
+        
+        // Update fields if provided
+        if (updateDTO.getStartPrice() != null) {
+            auction.setStartPrice(updateDTO.getStartPrice());
+        }
+        if (updateDTO.getReservePrice() != null) {
+            auction.setReservePrice(updateDTO.getReservePrice());
+        }
+        if (updateDTO.getBidIncrement() != null) {
+            auction.setBidIncrement(updateDTO.getBidIncrement());
+        }
+        if (updateDTO.getStartTime() != null) {
+            auction.setStartTime(updateDTO.getStartTime());
+        }
+        if (updateDTO.getEndTime() != null) {
+            auction.setEndTime(updateDTO.getEndTime());
+        }
+        if (updateDTO.getAuctionStatus() != null) {
+            auction.setAuctionStatus(updateDTO.getAuctionStatus());
+        }
+        if (updateDTO.getDescriptionEn() != null) {
+            auction.setDescriptionEn(updateDTO.getDescriptionEn());
+        }
+        if (updateDTO.getDescriptionKa() != null) {
+            auction.setDescriptionKa(updateDTO.getDescriptionKa());
+        }
+        
+        auction.setUpdatedAt(LocalDateTime.now(clock));
+        
+        // Clear cache when auction is updated
+        auctionRedisTemplate.delete("auction:" + auctionId);
+        
+        return auctionRepository.save(auction);
     }
 }

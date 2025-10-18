@@ -35,9 +35,9 @@ public class WebSecurityConfig {
                                 "/api/auth/forgot-password", "/api/auth/reset-password", 
                                 "/api/auth/validate-reset-token", "/api/auth/verify-email",
                                 "/favicon.ico", "/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
-                        .requestMatchers("/actuator/health", "/actuator/prometheus").permitAll()
+                        .requestMatchers("/actuator/health", "/actuator/prometheus", "/api/auth/refreshtoken").permitAll()
                         .requestMatchers("/api/auth/user", "/api/auth/edit",
-                                "/api/auth/send-verification-email", "/api/auth/refreshtoken",
+                                "/api/auth/send-verification-email",
                                 "/api/auth/logout").authenticated()
                         .anyRequest().authenticated()
                 )

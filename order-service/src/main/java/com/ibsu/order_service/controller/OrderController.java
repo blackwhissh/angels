@@ -3,19 +3,16 @@ package com.ibsu.order_service.controller;
 import com.ibsu.common.enums.DeliveryTypeEnum;
 import com.ibsu.order_service.dto.OrderHistoryDTO;
 import com.ibsu.order_service.dto.OrderResponseDTO;
-import com.ibsu.order_service.exception.EmailNotVerifiedException;
 import com.ibsu.order_service.service.OrderService;
 import jakarta.validation.constraints.Positive;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @RequestMapping("/api/order")
@@ -97,5 +94,25 @@ public class OrderController {
         return ResponseEntity.ok().build();
     }
 
+    @GetMapping("/admin/all")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    public ResponseEntity<Page<OrderHistoryDTO>> getAllOrders(
+            @PageableDefault(page = 0, size = 20, sort = "createdAt", direction = Sort.Direction.DESC)
+            Pageable pageable) {
+        return ResponseEntity.ok(orderService.getAllOrders(pageable));
+    }
+
+    @GetMapping("/admin/details/{orderId}")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    public ResponseEntity<OrderResponseDTO> getOrderDetailsByAdmin(@PathVariable @Positive(message = "Order ID must be positive") Long orderId) {
+        return ResponseEntity.ok(orderService.getOrderDetailsByAdmin(orderId));
+    }
+
+    @GetMapping("/admin/check")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    public ResponseEntity<?> checkAdminStatus() {
+        // If this endpoint is accessible, user is admin
+        return ResponseEntity.ok("Admin access confirmed for order service");
+    }
 
 }

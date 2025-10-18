@@ -10,6 +10,7 @@ import DetailsSection from "../components/DetailsSection";
 import CartButton from "../components/CartButton";
 import apiClient from "../services/apiClient";
 import { useTranslation } from "react-i18next";
+import { useAuth } from "../context/AuthContext";
 
 
 const ItemDetailsPage = () => {
@@ -17,6 +18,7 @@ const ItemDetailsPage = () => {
   const currentLang = i18n.language;
   const { itemId } = useParams();
   const navigate = useNavigate();
+  const { accessToken, logout } = useAuth();
   const [item, setItem] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -33,68 +35,57 @@ const ItemDetailsPage = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
+        // Always fetch item details first
+        const itemResponse = await apiClient.get(`/item/details/${itemId}`);
         
-        const [itemResponse, cartResponse] = await Promise.all([
-          apiClient.get(`/item/details/${itemId}`),
-          apiClient.get(`/cart/exists`, {
-            params: { itemId },
-          }).catch(err => {
-            // If cart check fails due to unauthorized access, just return false
-            if (err.response?.status === 401) {
-              return { data: false };
-            }
-            throw err;
-          }),
-        ]);
+        if (itemResponse.status !== 200 && itemResponse.status !== 201) {
+          throw new Error(t("failedToFetchItem"));
+        }
         
-        if (itemResponse.status != (200 || 201)) throw new Error(t("failedToFetchItem"));
-        if (itemResponse.status != (200 || 201)) throw new Error(t("failedToCheckCartStatus"));
         const itemData = itemResponse.data;
-        const cartData = cartResponse.data;
-        
         artistName = currentLang === "ka" ? itemData.artistKa : itemData.artistEn;
         itemData.artist = artistName;
         setItem(itemData);
 
-        setCartStatus((prev) => ({
-          ...prev,
-          isInCart: cartData,
-          checking: false,
-        }));
-      } catch (err) {
-        // Don't treat 401 errors for cart check as page errors
-        if (err.response?.status === 401 && err.config?.url?.includes('/cart/exists')) {
-          setCartStatus((prev) => ({ 
-            ...prev, 
-            isInCart: false, 
-            checking: false 
-          }));
-          // Still try to fetch the item data
+        // Only check cart status if user is logged in
+        if (accessToken) {
           try {
-            const itemResponse = await apiClient.get(`/item/details/${itemId}`);
-            if (itemResponse.status === 200 || itemResponse.status === 201) {
-              const itemData = itemResponse.data;
-              artistName = currentLang === "ka" ? itemData.artistKa : itemData.artistEn;
-              itemData.artist = artistName;
-              setItem(itemData);
+            const cartResponse = await apiClient.get(`/cart/exists`, {
+              params: { itemId },
+            });
+            
+            if (cartResponse.status === 200 || cartResponse.status === 201) {
+              const cartData = cartResponse.data;
+              setCartStatus((prev) => ({
+                ...prev,
+                isInCart: cartData,
+                checking: false,
+              }));
+            } else {
+              throw new Error(t("failedToCheckCartStatus"));
             }
-          } catch (itemErr) {
-            setError(itemErr.message);
+          } catch (cartErr) {
+            // If cart check fails, just set checking to false
+            // This allows the page to load even if cart status can't be determined
+            setCartStatus((prev) => ({ ...prev, checking: false }));
           }
         } else {
-          setError(err.message);
+          // User not logged in, skip cart check
           setCartStatus((prev) => ({ ...prev, checking: false }));
         }
+      } catch (err) {
+        setError(err.message);
+        setCartStatus((prev) => ({ ...prev, checking: false }));
       } finally {
         setLoading(false);
       }
     };
 
     fetchData();
-  }, [itemId]);
+  }, [itemId, accessToken]);
 
   const handleCartAction = async () => {
-    if (localStorage.getItem("accessToken") === null) {
+    if (!accessToken) {
       navigate("/login");
       return;
     }
@@ -138,11 +129,8 @@ const ItemDetailsPage = () => {
     } catch (err) {
       // Check if the error is due to unauthorized access (401)
       if (err.response?.status === 401) {
-        // Clear any stored tokens and redirect to login
-        localStorage.removeItem("accessToken");
-        localStorage.removeItem("refreshToken");
-        localStorage.removeItem("userId");
-        localStorage.removeItem("emailVerified");
+        // Use AuthContext logout method to properly clear state
+        logout();
         navigate("/login");
         return;
       }
@@ -156,7 +144,7 @@ const ItemDetailsPage = () => {
   };
 
   const handleGoToCart = () => {
-    if (localStorage.getItem("accessToken") === null) {
+    if (!accessToken) {
       navigate("/login");
       return;
     }

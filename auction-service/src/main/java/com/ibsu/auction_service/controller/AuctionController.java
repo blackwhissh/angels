@@ -1,6 +1,7 @@
 package com.ibsu.auction_service.controller;
 
 import com.ibsu.auction_service.dto.CreateAuctionDTO;
+import com.ibsu.auction_service.dto.UpdateAuctionDTO;
 import com.ibsu.auction_service.model.Auction;
 import com.ibsu.auction_service.model.Bid;
 import com.ibsu.auction_service.service.AuctionService;
@@ -187,6 +188,13 @@ public class AuctionController {
         return ResponseEntity.ok(auctionService.createAuction(auctionDTO));
     }
 
+    /** Update auction (admin only) */
+    @PutMapping("/admin/update/{auctionId}")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    public ResponseEntity<Auction> updateAuction(@PathVariable Long auctionId, @Valid @RequestBody UpdateAuctionDTO updateDTO) {
+        return ResponseEntity.ok(auctionService.updateAuction(auctionId, updateDTO));
+    }
+
     /** Manually close auction (admin only) */
     @PostMapping("/{auctionId}/close")
     @PreAuthorize("hasRole('ROLE_ADMIN')")
@@ -200,5 +208,35 @@ public class AuctionController {
     public ResponseEntity<String> deleteAuction(@PathVariable Long auctionId) {
         auctionService.deleteAuction(auctionId);
         return ResponseEntity.ok("Auction deleted");
+    }
+
+    /** Get all auctions for admin management */
+    @GetMapping("/admin/all")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    public ResponseEntity<Page<AuctionResponseDTO>> getAllAuctionsForAdmin(
+            @PageableDefault(page = 0, size = 20, sort = "createdAt", direction = Sort.Direction.DESC)
+            Pageable pageable) {
+        return ResponseEntity.ok(auctionService.getAllAuctionsForAdmin(pageable));
+    }
+
+    /** Get auction details for admin */
+    @GetMapping("/admin/details/{auctionId}")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    public ResponseEntity<AuctionResponseDTO> getAuctionDetailsForAdmin(@PathVariable Long auctionId) {
+        return ResponseEntity.ok(auctionService.getAuctionById(auctionId));
+    }
+
+    /** Get auction bids for admin */
+    @GetMapping("/admin/{auctionId}/bids")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    public ResponseEntity<List<Bid>> getAuctionBidsForAdmin(@PathVariable Long auctionId) {
+        return ResponseEntity.ok(bidService.getBidsForAuction(auctionId));
+    }
+
+    /** Admin status check */
+    @GetMapping("/admin/check")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    public ResponseEntity<?> checkAdminStatus() {
+        return ResponseEntity.ok("Admin access confirmed for auction service");
     }
 }

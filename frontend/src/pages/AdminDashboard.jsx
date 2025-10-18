@@ -12,6 +12,10 @@ import AdminArtistManagement from '../components/AdminArtistManagement';
 import AdminArtistStats from '../components/AdminArtistStats';
 import AdminItemManagement from '../components/AdminItemManagement';
 import AdminItemStats from '../components/AdminItemStats';
+import AdminOrderManagement from '../components/AdminOrderManagement';
+import AdminOrderStats from '../components/AdminOrderStats';
+import AdminAuctionManagement from '../components/AdminAuctionManagement';
+import AdminAuctionStats from '../components/AdminAuctionStats';
 
 const AdminDashboard = () => {
   const { t } = useTranslation();
@@ -21,6 +25,8 @@ const AdminDashboard = () => {
   const [stats, setStats] = useState(null);
   const [artistStats, setArtistStats] = useState(null);
   const [itemStats, setItemStats] = useState(null);
+  const [orderStats, setOrderStats] = useState(null);
+  const [auctionStats, setAuctionStats] = useState(null);
   const [activeTab, setActiveTab] = useState('overview');
 
   useEffect(() => {
@@ -125,6 +131,26 @@ const AdminDashboard = () => {
     }
   };
 
+  const loadOrderStats = async () => {
+    try {
+      // Order stats will be loaded by the AdminOrderStats component
+      // This is just a placeholder for consistency
+      setOrderStats({ loaded: true });
+    } catch (err) {
+      console.error('Failed to load order stats:', err);
+    }
+  };
+
+  const loadAuctionStats = async () => {
+    try {
+      // Auction stats will be loaded by the AdminAuctionStats component
+      // This is just a placeholder for consistency
+      setAuctionStats({ loaded: true });
+    } catch (err) {
+      console.error('Failed to load auction stats:', err);
+    }
+  };
+
   if (loading) {
     return <LoadingSpinner />;
   }
@@ -138,6 +164,8 @@ const AdminDashboard = () => {
     { id: 'users', label: t('admin.dashboard.users'), icon: '👥' },
     { id: 'artists', label: t('admin.dashboard.artists'), icon: '🎨' },
     { id: 'items', label: t('admin.dashboard.items'), icon: '🖼️' },
+    { id: 'orders', label: t('admin.dashboard.orders'), icon: '📦' },
+    { id: 'auctions', label: t('admin.dashboard.auctions'), icon: '🔨' },
   ];
 
   return (
@@ -200,6 +228,8 @@ const AdminDashboard = () => {
             <AdminStats stats={stats} onRefresh={loadStats} />
             <AdminArtistStats stats={artistStats} onRefresh={loadArtistStats} />
             <AdminItemStats stats={itemStats} onRefresh={loadItemStats} />
+            <AdminOrderStats stats={orderStats} onRefresh={loadOrderStats} />
+            <AdminAuctionStats stats={auctionStats} onRefresh={loadAuctionStats} />
           </div>
         )}
         {activeTab === 'users' && (
@@ -210,6 +240,12 @@ const AdminDashboard = () => {
         )}
         {activeTab === 'items' && (
           <AdminItemManagement onRefresh={loadItemStats} />
+        )}
+        {activeTab === 'orders' && (
+          <AdminOrderManagement onRefresh={loadOrderStats} />
+        )}
+        {activeTab === 'auctions' && (
+          <AdminAuctionManagement onRefresh={loadAuctionStats} />
         )}
       </div>
     </div>
