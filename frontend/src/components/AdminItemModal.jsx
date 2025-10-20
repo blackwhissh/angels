@@ -159,6 +159,10 @@ const AdminItemModal = ({ item, artists, mediums, onClose, onSave }) => {
       newErrors.paintedDate = t('admin.items.errors.paintedDateRequired');
     }
 
+    if (!formData.itemStatus) {
+      newErrors.itemStatus = t('admin.items.errors.statusRequired');
+    }
+
     if (!item && !formData.imageFile && !formData.existingImageUrl) {
       newErrors.image = t('admin.items.errors.imageRequired');
     }
@@ -457,25 +461,30 @@ const AdminItemModal = ({ item, artists, mediums, onClose, onSave }) => {
               </div>
             </div>
 
-            {/* Status Field (only for edit mode) */}
-            {isEditMode && (
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  {t('admin.items.status')}
-                </label>
-                <select
-                  name="itemStatus"
-                  value={formData.itemStatus}
-                  onChange={handleInputChange}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                >
-                  <option value="AVAILABLE">{t('admin.items.available')}</option>
-                  <option value="SOLD">{t('admin.items.sold')}</option>
-                  <option value="RESERVED">{t('admin.items.reserved')}</option>
-                  <option value="UNAVAILABLE">{t('admin.items.unavailable')}</option>
-                </select>
-              </div>
-            )}
+            {/* Status Field */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                {t('admin.items.status')} {!isEditMode && '*'}
+              </label>
+              <select
+                name="itemStatus"
+                value={formData.itemStatus}
+                onChange={handleInputChange}
+                className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                  errors.itemStatus ? 'border-red-500' : 'border-gray-300'
+                }`}
+              >
+                <option value="">{t('admin.items.selectStatus')}</option>
+                <option value="AVAILABLE">{t('admin.items.available')}</option>
+                <option value="SOLD">{t('admin.items.sold')}</option>
+                <option value="RESERVED">{t('admin.items.reserved')}</option>
+                <option value="UNAVAILABLE">{t('admin.items.unavailable')}</option>
+                <option value="FOR_AUCTION">{t('admin.items.forAuction')}</option>
+              </select>
+              {errors.itemStatus && (
+                <p className="text-red-500 text-xs mt-1">{errors.itemStatus}</p>
+              )}
+            </div>
 
             {/* Image Upload */}
             <div>

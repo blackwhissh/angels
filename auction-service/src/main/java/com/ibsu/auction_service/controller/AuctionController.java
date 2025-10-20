@@ -239,4 +239,19 @@ public class AuctionController {
     public ResponseEntity<?> checkAdminStatus() {
         return ResponseEntity.ok("Admin access confirmed for auction service");
     }
+
+    // ------------------- INTERNAL ENDPOINTS -------------------
+
+    /** Get auction status by item ID (internal) */
+    @GetMapping("/internal/item/{itemId}/auction-status")
+    public ResponseEntity<AuctionStatus> getAuctionStatusByItemId(@PathVariable Long itemId) {
+        return ResponseEntity.ok(auctionService.getAuctionStatusByItemId(itemId));
+    }
+
+    /** Delete auction by item ID (internal) */
+    @DeleteMapping("/internal/item/{itemId}/auction")
+    public ResponseEntity<String> deleteAuctionByItemId(@PathVariable Long itemId) {
+        auctionService.deleteAuctionByItemId(itemId);
+        return ResponseEntity.ok("Auction deleted for item: " + itemId);
+    }
 }

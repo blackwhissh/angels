@@ -31,6 +31,7 @@ import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 
 @Service
@@ -281,16 +282,22 @@ public class AuctionService {
     @Transactional
     public Auction createAuction(CreateAuctionDTO auction) {
         LOGGER.info("Creating new auction for item: {}", auction.getItemId());
+
+        // Check if auction already exists for this item
+        if (auctionRepository.existsByItemId(auction.getItemId())) {
+            LOGGER.warn("Auction for item already exists: {}", auction.getItemId());
+            throw new AuctionAlreadyExistsException("Auction already exists for this item");
+        }
+        // Note: Item status validation is now handled at the application level
+        // The frontend should only allow creating auctions for FOR_AUCTION items
+        // Item details are provided in the DTO from the frontend
         
         // Validate auction times
         if (auction.getStartTime().isAfter(auction.getEndTime())) {
             throw new WrongTimesException("Start time must be before end time");
         }
         
-        // Check if auction already exists for this item
-        if (auctionRepository.existsByItemId(auction.getItemId())) {
-            throw new AuctionAlreadyExistsException("Auction already exists for this item");
-        }
+
         Auction newAuction = new Auction();
         // Set initial status
         LocalDateTime now = LocalDateTime.now(clock);
@@ -302,9 +309,51 @@ public class AuctionService {
             newAuction.setAuctionStatus(AuctionStatus.ENDED);
         }
 
-        newAuction = auction.toEntity();
+        // Create auction entity with item details from DTO (provided by frontend)
+        newAuction.setItemId(auction.getItemId());
+        newAuction.setArtistEn(auction.getArtistEn());
+        newAuction.setArtistKa(auction.getArtistKa());
+        newAuction.setTitleEn(auction.getTitleEn());
+        newAuction.setTitleKa(auction.getTitleKa());
+        newAuction.setDescriptionEn(auction.getDescriptionEn());
+        newAuction.setDescriptionKa(auction.getDescriptionKa());
+        newAuction.setImageUrl(auction.getImageUrl());
+        newAuction.setStartTime(auction.getStartTime());
+        newAuction.setEndTime(auction.getEndTime());
+        newAuction.setStartPrice(auction.getStartPrice());
+        newAuction.setReservePrice(auction.getReservePrice());
+        newAuction.setBidIncrement(auction.getBidIncrement());
+        newAuction.setCurrentMaxBidPrice(auction.getStartPrice());
+        
+        LOGGER.info("Creating auction for item {}: Artist={}, Title={}",
+                   auction.getItemId(), auction.getArtistEn(), auction.getTitleEn());
         
         return auctionRepository.save(newAuction);
+    }
+
+    /**
+     * Get auction status by item ID (internal)
+     */
+    public AuctionStatus getAuctionStatusByItemId(Long itemId) {
+        LOGGER.info("Getting auction status for item: {}", itemId);
+        Optional<Auction> auction = auctionRepository.findByItemId(itemId);
+        // No auction found for this item
+        return auction.map(Auction::getAuctionStatus).orElseThrow(AuctionNotFoundException::new);
+    }
+
+    /**
+     * Delete auction by item ID (internal)
+     */
+    @Transactional
+    public void deleteAuctionByItemId(Long itemId) {
+        LOGGER.info("Deleting auction for item: {}", itemId);
+        Optional<Auction> auction = auctionRepository.findByItemId(itemId);
+        if (auction.isPresent()) {
+            auctionRepository.delete(auction.get());
+            LOGGER.info("Successfully deleted auction for item: {}", itemId);
+        } else {
+            LOGGER.warn("No auction found for item: {}", itemId);
+        }
     }
 
     /**
@@ -350,9 +399,9 @@ public class AuctionService {
                 .orElseThrow(AuctionNotFoundException::new);
         
         // Check if auction can be deleted (only if not closed/ended)
-        if (auction.getAuctionStatus() == AuctionStatus.CLOSED) {
-            LOGGER.warn("Auction {} is already closed, can not be deleted", auctionId);
-            throw new AuctionCanNotBeDeletedException("Cannot delete closed auction. Auction has already been finalized.");
+        if (auction.getAuctionStatus() == AuctionStatus.ENDED) {
+            LOGGER.warn("Auction {} is already ENDED, can not be deleted", auctionId);
+            throw new AuctionCanNotBeDeletedException("Cannot delete ended auction. Auction has already been finalized.");
         }
         
         // Delete all related bids

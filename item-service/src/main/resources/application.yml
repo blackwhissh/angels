@@ -67,6 +67,9 @@ eureka:
     service-url:
       defaultZone: http://localhost:8761/eureka
 
+auction:
+  service:
+    url: http://localhost:8089
 
 CLOUDINARY:
   URL: ${CLOUDINARY_URL:}

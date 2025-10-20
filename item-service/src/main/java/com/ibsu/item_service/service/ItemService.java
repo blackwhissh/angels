@@ -3,7 +3,10 @@ package com.ibsu.item_service.service;
 import com.ibsu.common.dto.ImagePreview;
 import com.ibsu.common.enums.ItemStatusEnum;
 import com.ibsu.common.event.ItemDeletedEvent;
+import com.ibsu.common.enums.AuctionStatus;
+import com.ibsu.item_service.client.AuctionClient;
 import com.ibsu.item_service.kafka.ItemEventProducer;
+import com.ibsu.item_service.exception.AuctionNotClosedException;
 import com.ibsu.item_service.model.Item;
 import com.ibsu.item_service.repository.ItemRepository;
 import jakarta.persistence.criteria.Predicate;
@@ -12,6 +15,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import feign.FeignException;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
@@ -29,20 +33,22 @@ public class ItemService {
     private final ItemRepository itemRepository;
     private final CloudinaryService cloudinaryService;
     private final ItemEventProducer itemEventProducer;
+    private final AuctionClient auctionClient;
 
-    public ItemService(ItemRepository itemRepository, CloudinaryService cloudinaryService, ItemEventProducer itemEventProducer) {
+    public ItemService(ItemRepository itemRepository, CloudinaryService cloudinaryService, ItemEventProducer itemEventProducer, AuctionClient auctionClient) {
         this.itemRepository = itemRepository;
         this.cloudinaryService = cloudinaryService;
         this.itemEventProducer = itemEventProducer;
+        this.auctionClient = auctionClient;
     }
 
     public Item addItem(String titleEn, String titleKa, String descriptionEn, String descriptionKa, String size, String medium,
-                        double price, MultipartFile imageFile, LocalDate paintedDate, String artistEn, String artistKa) {
+                        double price, MultipartFile imageFile, LocalDate paintedDate, String artistEn, String artistKa, ItemStatusEnum itemStatus) {
         LOGGER.info("Adding item: {}", titleEn);
         Map<String, String> imageInfo = cloudinaryService.uploadImage(imageFile, artistEn);
         String publicId = imageInfo.get("public_id");
         String imageUrl = imageInfo.get("url");
-        Item item = new Item(titleEn, titleKa, descriptionEn, descriptionKa, size, medium, price, imageUrl, paintedDate, artistEn, artistKa);
+        Item item = new Item(titleEn, titleKa, descriptionEn, descriptionKa, size, medium, price, imageUrl, paintedDate, artistEn, artistKa, itemStatus);
         item.setCloudinaryPublicId(publicId);
         return itemRepository.save(item);
     }
@@ -51,7 +57,40 @@ public class ItemService {
     public void deleteItems(List<Long> itemIds) {
         LOGGER.info("Deleting items: {}", itemIds);
 
+        // Enforce auction must be CLOSED (or missing) for each item
+        for (Long itemId : itemIds) {
+            try {
+                AuctionStatus auctionStatus = auctionClient.getAuctionStatusByItemId(itemId);
+                if (auctionStatus != null && auctionStatus != AuctionStatus.CLOSED) {
+                    throw new AuctionNotClosedException(itemId, auctionStatus.name());
+                }
+            } catch (FeignException e) {
+                if (e.status() == 404) {
+                    LOGGER.info("No auction found for item {} (404). Proceeding with deletion.", itemId);
+                } else {
+                    throw e;
+                }
+            }
+        }
+
         List<Item> items = itemRepository.findAllById(itemIds);
+
+        // Delete associated CLOSED auctions synchronously (only if present and CLOSED)
+        for (Long itemId : itemIds) {
+            try {
+                AuctionStatus auctionStatus = auctionClient.getAuctionStatusByItemId(itemId);
+                if (auctionStatus == AuctionStatus.CLOSED) {
+                    auctionClient.deleteAuctionByItemId(itemId);
+                    LOGGER.info("Deleted auction for item: {}", itemId);
+                }
+            } catch (FeignException e) {
+                if (e.status() == 404) {
+                    LOGGER.info("No auction found for item {} (404). Skipping auction deletion.", itemId);
+                } else {
+                    throw e;
+                }
+            }
+        }
 
         itemRepository.deleteAll(items);
         LOGGER.info("Deleted {} items from DB", items.size());
@@ -71,6 +110,35 @@ public class ItemService {
     public void deleteItem(Long itemId) {
         Item item = itemRepository.findById(itemId)
                 .orElseThrow(() -> new RuntimeException("Item not found"));
+
+        // Enforce auction must be CLOSED (or missing)
+        try {
+            AuctionStatus auctionStatus = auctionClient.getAuctionStatusByItemId(itemId);
+                if (auctionStatus != null && auctionStatus != AuctionStatus.CLOSED) {
+                throw new AuctionNotClosedException(itemId, auctionStatus.name());
+            }
+        } catch (FeignException e) {
+            if (e.status() == 404) {
+                LOGGER.info("No auction found for item {} (404). Proceeding with deletion.", itemId);
+            } else {
+                throw e;
+            }
+        }
+
+        // Delete associated CLOSED auction if exists
+        try {
+            AuctionStatus auctionStatus = auctionClient.getAuctionStatusByItemId(itemId);
+            if (auctionStatus == AuctionStatus.CLOSED) {
+                auctionClient.deleteAuctionByItemId(itemId);
+                LOGGER.info("Deleted auction for item: {}", itemId);
+            }
+        } catch (FeignException e) {
+            if (e.status() == 404) {
+                LOGGER.info("No auction found for item {} (404). Skipping auction deletion.", itemId);
+            } else {
+                throw e;
+            }
+        }
 
         itemRepository.delete(item);
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
@@ -136,9 +204,34 @@ public class ItemService {
         return itemRepository.findAll(pageable);
     }
 
+    public Page<Item> getItemsByStatus(ItemStatusEnum status, Pageable pageable) {
+        LOGGER.info("Getting items by status: {}", status);
+        return itemRepository.findAll((root, query, cb) -> {
+            return cb.equal(root.get("itemStatus"), status);
+        }, pageable);
+    }
+
     @Transactional
     public void editStatusByIdList(List<Long> itemIds, ItemStatusEnum status) {
         LOGGER.info("Updating item status");
+        // Prevent moving away from FOR_AUCTION when auction is not CLOSED
+        if (status != ItemStatusEnum.FOR_AUCTION) {
+            for (Long itemId : itemIds) {
+                ItemStatusEnum current = getItemStatus(itemId);
+                if (current == ItemStatusEnum.FOR_AUCTION) {
+                    try {
+                        AuctionStatus auctionStatus = auctionClient.getAuctionStatusByItemId(itemId);
+                        if (auctionStatus != null && auctionStatus != AuctionStatus.CLOSED) {
+                            throw new com.ibsu.item_service.exception.AuctionNotClosedException(itemId, auctionStatus.name());
+                        }
+                    } catch (feign.FeignException e) {
+                        if (e.status() != 404) {
+                            throw e;
+                        }
+                    }
+                }
+            }
+        }
         itemRepository.updateItemsStatusByIds(itemIds, status);
     }
 
@@ -146,6 +239,19 @@ public class ItemService {
     public Item updateItemStatus(Long itemId, ItemStatusEnum status) {
         LOGGER.info("Updating item status for item: {} to {}", itemId, status);
         Item item = getItemById(itemId);
+        // Prevent moving away from FOR_AUCTION when auction is not CLOSED
+        if (item.getItemStatus() == ItemStatusEnum.FOR_AUCTION && status != ItemStatusEnum.FOR_AUCTION) {
+            try {
+                AuctionStatus auctionStatus = auctionClient.getAuctionStatusByItemId(itemId);
+                if (auctionStatus != null && auctionStatus != AuctionStatus.CLOSED) {
+                    throw new com.ibsu.item_service.exception.AuctionNotClosedException(itemId, auctionStatus.name());
+                }
+            } catch (feign.FeignException e) {
+                if (e.status() != 404) {
+                    throw e;
+                }
+            }
+        }
         item.setItemStatus(status);
         return itemRepository.save(item);
     }
@@ -175,7 +281,22 @@ public class ItemService {
             item.setImageUrl(imageInfo.get("url"));
         }
         paintedDate.ifPresent(item::setPaintedDate);
-        itemStatus.ifPresent(item::setItemStatus);
+        if (itemStatus.isPresent()) {
+            ItemStatusEnum newStatus = itemStatus.get();
+            if (item.getItemStatus() == ItemStatusEnum.FOR_AUCTION && newStatus != ItemStatusEnum.FOR_AUCTION) {
+                try {
+                    AuctionStatus auctionStatus = auctionClient.getAuctionStatusByItemId(id);
+                    if (auctionStatus != null && auctionStatus != AuctionStatus.CLOSED) {
+                        throw new com.ibsu.item_service.exception.AuctionNotClosedException(id, auctionStatus.name());
+                    }
+                } catch (feign.FeignException e) {
+                    if (e.status() != 404) {
+                        throw e;
+                    }
+                }
+            }
+            item.setItemStatus(newStatus);
+        }
 
         return itemRepository.save(item);
     }

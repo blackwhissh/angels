@@ -106,3 +106,4 @@ public class UpdateAuctionDTO {
         this.descriptionKa = descriptionKa;
     }
 }
+

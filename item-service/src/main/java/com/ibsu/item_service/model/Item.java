@@ -43,6 +43,11 @@ public class Item {
 
     public Item(String titleEn, String titleKa, String descriptionEn, String descriptionKa, String size, String medium, Double price,
                 String imageUrl, LocalDate paintedDate, String artistEn, String artistKa) {
+        this(titleEn, titleKa, descriptionEn, descriptionKa, size, medium, price, imageUrl, paintedDate, artistEn, artistKa, ItemStatusEnum.AVAILABLE);
+    }
+
+    public Item(String titleEn, String titleKa, String descriptionEn, String descriptionKa, String size, String medium, Double price,
+                String imageUrl, LocalDate paintedDate, String artistEn, String artistKa, ItemStatusEnum itemStatus) {
         this.titleEn = titleEn;
         this.titleKa = titleKa;
         this.descriptionEn = descriptionEn;
@@ -55,7 +60,7 @@ public class Item {
         this.imageUrl = imageUrl;
         this.publishDate = LocalDateTime.now();
         this.paintedDate = paintedDate;
-        this.itemStatus = ItemStatusEnum.AVAILABLE;
+        this.itemStatus = itemStatus;
     }
 
     public Item() {

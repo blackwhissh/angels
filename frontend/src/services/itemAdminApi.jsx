@@ -141,6 +141,12 @@ export const itemAdminApi = {
     return response.data;
   },
 
+  // Get items by status
+  getItemsByStatus: async (status, page = 0, size = 1000) => {
+    const response = await apiClient.get(`/item/admin/items/by-status?status=${status}&page=${page}&size=${size}`);
+    return response.data;
+  },
+
   // Check admin status for item service
   checkAdminStatus: async () => {
     const response = await apiClient.get('/item/admin/check');

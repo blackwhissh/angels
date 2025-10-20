@@ -100,7 +100,20 @@ const AdminItemManagement = ({ onRefresh }) => {
           break;
       }
     } catch (err) {
-      setError(err.message || t('admin.items.actionError'));
+      let errorMessage = t('admin.items.actionError');
+      const status = err?.response?.status;
+      const serverMessage = err?.response?.data?.message || err?.response?.data?.error || err?.message;
+
+      if (status === 409 && serverMessage) {
+        // Show descriptive backend message (e.g., auction not closed)
+        errorMessage = serverMessage;
+      } else if (status === 400 && serverMessage) {
+        errorMessage = serverMessage;
+      } else if (serverMessage) {
+        errorMessage = serverMessage;
+      }
+
+      setError(errorMessage);
     }
   };
 
@@ -210,6 +223,7 @@ const AdminItemManagement = ({ onRefresh }) => {
               <option value="UNAVAILABLE">{t('admin.items.unavailable')}</option>
               <option value="SOLD">{t('admin.items.sold')}</option>
               <option value="RESERVED">{t('admin.items.reserved')}</option>
+              <option value="FOR_AUCTION">{t('admin.items.forAuction')}</option>
             </select>
           </div>
           <div>
@@ -312,6 +326,7 @@ const AdminItemManagement = ({ onRefresh }) => {
                 <option value="SOLD">{t('admin.items.setSold')}</option>
                 <option value="RESERVED">{t('admin.items.setReserved')}</option>
                 <option value="UNAVAILABLE">{t('admin.items.setUnavailable')}</option>
+                <option value="FOR_AUCTION">{t('admin.items.setForAuction')}</option>
               </select>
               <button
                 onClick={() => handleItemAction('bulkDelete', null, { itemIds: selectedItems })}

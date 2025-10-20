@@ -444,6 +444,7 @@
       "unavailable": "Unavailable",
       "sold": "Sold",
       "reserved": "Reserved",
+      "forAuction": "For Auction",
       "filterByArtist": "Filter by Artist",
       "allArtists": "All Artists",
       "filterByMedium": "Filter by Medium",
@@ -502,6 +503,7 @@
       "artistKaAutoFillDesc": "Georgian name will be filled automatically when you select an artist",
       "pricePlaceholder": "0.00",
       "selectMedium": "Select Medium",
+      "selectStatus": "Select Status",
       "errors": {
         "titleEnRequired": "Title in English is required",
         "titleKaRequired": "Title in Georgian is required",
@@ -513,6 +515,7 @@
         "artistEnRequired": "Artist name in English is required",
         "artistKaRequired": "Artist name in Georgian is required",
         "paintedDateRequired": "Painted date is required",
+        "statusRequired": "Status is required",
         "imageRequired": "Image is required for new items",
         "invalidArtist": "The selected artist does not exist in the system",
         "validationError": "Please check all required fields and try again"
@@ -524,6 +527,7 @@
       "setSold": "Set as Sold",
       "setReserved": "Set as Reserved",
       "setUnavailable": "Set as Unavailable",
+      "setForAuction": "Set as For Auction",
       "bulkDelete": "Delete Selected",
       "confirmBulkDelete": "Are you sure you want to delete {{count}} item(s)?",
       "stats": {

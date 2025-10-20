@@ -46,7 +46,7 @@ const AdminAuctionCreateModal = ({ isOpen, onClose, onSave }) => {
   const loadItems = async () => {
     try {
       setLoadingItems(true);
-      const response = await itemAdminApi.getAllItems(0, 1000); // Get all items
+      const response = await itemAdminApi.getItemsByStatus('FOR_AUCTION', 0, 1000); // Get only FOR_AUCTION items
       setItems(response.content || []);
     } catch (err) {
       console.error('Error loading items:', err);
@@ -63,9 +63,9 @@ const AdminAuctionCreateModal = ({ isOpen, onClose, onSave }) => {
       [name]: value
     }));
 
-    // Auto-fill artist names when item is selected
+    // Auto-fill item details when item is selected
     if (name === 'itemId' && value) {
-      const selectedItem = items.find(item => item.id.toString() === value);
+      const selectedItem = items.find(item => (item?.itemId ?? item?.id)?.toString() === value);
       if (selectedItem) {
         setFormData(prev => ({
           ...prev,
@@ -78,6 +78,18 @@ const AdminAuctionCreateModal = ({ isOpen, onClose, onSave }) => {
           imageUrl: selectedItem.imageUrl || ''
         }));
       }
+    } else if (name === 'itemId' && !value) {
+      // Clear item details when no item is selected
+      setFormData(prev => ({
+        ...prev,
+        artistEn: '',
+        artistKa: '',
+        titleEn: '',
+        titleKa: '',
+        descriptionEn: '',
+        descriptionKa: '',
+        imageUrl: ''
+      }));
     }
   };
 
@@ -175,13 +187,42 @@ const AdminAuctionCreateModal = ({ isOpen, onClose, onSave }) => {
                 className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                 disabled={loadingItems}
               >
-                <option value="">{loadingItems ? t('adminAuctions.create.loadingItems') : t('adminAuctions.create.selectItemPlaceholder')}</option>
+                <option value="">
+                  {loadingItems 
+                    ? t('adminAuctions.create.loadingItems') 
+                    : items.length === 0 
+                      ? 'No items available for auction (only FOR_AUCTION status items)'
+                      : t('adminAuctions.create.selectItemPlaceholder')
+                  }
+                </option>
                 {items.map((item) => (
-                  <option key={item.id} value={item.id}>
+                  <option key={(item?.itemId ?? item?.id)} value={(item?.itemId ?? item?.id)}>
                     {item.titleEn} - {item.artistEn}
                   </option>
                 ))}
               </select>
+              {items.length === 0 && !loadingItems && (
+                <p className="mt-2 text-sm text-amber-600">
+                  <strong>Note:</strong> Only items with FOR_AUCTION status are available for auction creation. 
+                  Please update item status to FOR_AUCTION in the item management section.
+                </p>
+              )}
+            </div>
+
+            {/* Auto-populated fields note */}
+            <div className="bg-blue-50 border border-blue-200 rounded-md p-4 mb-4">
+              <div className="flex">
+                <div className="flex-shrink-0">
+                  <svg className="h-5 w-5 text-blue-400" viewBox="0 0 20 20" fill="currentColor">
+                    <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
+                  </svg>
+                </div>
+                <div className="ml-3">
+                  <p className="text-sm text-blue-700">
+                    <strong>Auto-Population:</strong> Only items with FOR_AUCTION status are shown. Item details (title, artist, description, and image) are automatically filled from the selected item. These fields are read-only and will be validated against the item entity.
+                  </p>
+                </div>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -196,7 +237,8 @@ const AdminAuctionCreateModal = ({ isOpen, onClose, onSave }) => {
                   value={formData.artistEn}
                   onChange={handleInputChange}
                   required
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  readOnly
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-50"
                   placeholder={t('adminAuctions.create.artistEnPlaceholder')}
                 />
               </div>
@@ -212,7 +254,8 @@ const AdminAuctionCreateModal = ({ isOpen, onClose, onSave }) => {
                   value={formData.artistKa}
                   onChange={handleInputChange}
                   required
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  readOnly
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-50"
                   placeholder={t('adminAuctions.create.artistKaPlaceholder')}
                 />
               </div>
@@ -228,7 +271,8 @@ const AdminAuctionCreateModal = ({ isOpen, onClose, onSave }) => {
                   value={formData.titleEn}
                   onChange={handleInputChange}
                   required
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  readOnly
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-50"
                   placeholder={t('adminAuctions.create.titleEnPlaceholder')}
                 />
               </div>
@@ -244,7 +288,8 @@ const AdminAuctionCreateModal = ({ isOpen, onClose, onSave }) => {
                   value={formData.titleKa}
                   onChange={handleInputChange}
                   required
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  readOnly
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-50"
                   placeholder={t('adminAuctions.create.titleKaPlaceholder')}
                 />
               </div>
@@ -361,7 +406,8 @@ const AdminAuctionCreateModal = ({ isOpen, onClose, onSave }) => {
                 value={formData.imageUrl}
                 onChange={handleInputChange}
                 required
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                readOnly
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-50"
                 placeholder={t('adminAuctions.create.imageUrlPlaceholder')}
               />
             </div>
@@ -376,8 +422,9 @@ const AdminAuctionCreateModal = ({ isOpen, onClose, onSave }) => {
                 value={formData.descriptionEn}
                 onChange={handleInputChange}
                 required
+                readOnly
                 rows={3}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-50"
                 placeholder={t('adminAuctions.create.descriptionEnPlaceholder')}
               />
             </div>
@@ -392,8 +439,9 @@ const AdminAuctionCreateModal = ({ isOpen, onClose, onSave }) => {
                 value={formData.descriptionKa}
                 onChange={handleInputChange}
                 required
+                readOnly
                 rows={3}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-50"
                 placeholder={t('adminAuctions.create.descriptionKaPlaceholder')}
               />
             </div>
@@ -426,3 +474,4 @@ const AdminAuctionCreateModal = ({ isOpen, onClose, onSave }) => {
 };
 
 export default AdminAuctionCreateModal;
+

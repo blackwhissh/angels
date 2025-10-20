@@ -103,6 +103,15 @@ public class ItemController {
         return ResponseEntity.ok(itemService.getAllItems(pageable));
     }
 
+    @GetMapping("/admin/items/by-status")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    public ResponseEntity<Page<Item>> getItemsByStatus(
+            @RequestParam ItemStatusEnum status,
+            @PageableDefault(page = 0, size = 1000, sort = "publishDate", direction = Sort.Direction.DESC)
+            Pageable pageable) {
+        return ResponseEntity.ok(itemService.getItemsByStatus(status, pageable));
+    }
+
     @DeleteMapping("/admin/delete-items")
     @PreAuthorize("hasRole('ROLE_ADMIN')")
     public ResponseEntity<?> deleteItems(@Valid @RequestBody List<@Positive(message = "Item ID must be positive") Long> itemId) {
@@ -137,7 +146,7 @@ public class ItemController {
         Item saved = itemService.addItem(
                 addItemDTO.getTitleEn(), addItemDTO.getTitleKa(), addItemDTO.getDescriptionEn(), addItemDTO.getDescriptionKa(), addItemDTO.getSize(),
                 addItemDTO.getMedium(), addItemDTO.getPrice(), addItemDTO.getImageFile(),
-                addItemDTO.getPaintedDate(), addItemDTO.getArtistEn(), addItemDTO.getArtistKa()
+                addItemDTO.getPaintedDate(), addItemDTO.getArtistEn(), addItemDTO.getArtistKa(), addItemDTO.getItemStatus()
         );
 
         ItemPreviewDTO dto = mapToDto(saved);

@@ -67,6 +67,23 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
     }
 
+    @ExceptionHandler(AuctionNotClosedException.class)
+    public ResponseEntity<SecureErrorResponse> handleAuctionNotClosedException(Exception e, WebRequest request) {
+        String traceId = generateTraceId();
+
+        SecureErrorResponse response = new SecureErrorResponse(
+                HttpStatus.BAD_REQUEST.value(),
+                "Cannot delete item 41",
+                "Item has an auction that is not closed. Current auction status: SCHEDULED",
+                request.getDescription(false)
+        );
+        response.setTraceId(traceId);
+
+        e.printStackTrace();
+
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
+    }
+
     private String generateTraceId() {
         return UUID.randomUUID().toString().substring(0, 8);
     }

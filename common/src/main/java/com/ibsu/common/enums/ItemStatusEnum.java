@@ -1,5 +1,5 @@
 package com.ibsu.common.enums;
 
 public enum ItemStatusEnum {
-    AVAILABLE, UNAVAILABLE, SOLD, RESERVED
+    AVAILABLE, UNAVAILABLE, SOLD, RESERVED, FOR_AUCTION
 }

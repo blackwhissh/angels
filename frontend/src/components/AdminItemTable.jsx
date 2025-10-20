@@ -30,7 +30,8 @@ const AdminItemTable = ({
       AVAILABLE: { color: 'bg-green-100 text-green-800', text: t('admin.items.available') },
       UNAVAILABLE: { color: 'bg-gray-100 text-gray-800', text: t('admin.items.unavailable') },
       SOLD: { color: 'bg-red-100 text-red-800', text: t('admin.items.sold') },
-      RESERVED: { color: 'bg-yellow-100 text-yellow-800', text: t('admin.items.reserved') }
+      RESERVED: { color: 'bg-yellow-100 text-yellow-800', text: t('admin.items.reserved') },
+      FOR_AUCTION: { color: 'bg-purple-100 text-purple-800', text: t('admin.items.forAuction') }
     };
 
     const config = statusConfig[status] || statusConfig.UNAVAILABLE;
@@ -65,7 +66,7 @@ const AdminItemTable = ({
                   {t('admin.items.image')}
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  {t('admin.items.title')}
+                  {t('title')}
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   {t('admin.items.artist')}
