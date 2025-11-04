@@ -42,7 +42,19 @@ export const setupInterceptors = (auth) => {
     (res) => res,
     async (err) => {
       const originalRequest = err.config;
-      console.log('Response interceptor triggered:', err.response?.status, originalRequest.url);
+
+      // Handle email verification errors globally
+      const status = err.response?.status;
+      const data = err.response?.data;
+      console.log('data:', data.error);
+      const isEmailNotVerified =
+        (status === 400 && (
+          data?.error === 'Email Not Verified'
+        )) || status === 403;
+      if (isEmailNotVerified) {
+        window.location.href = '/email-verification';
+        return Promise.reject(err);
+      }
 
       if (err.response?.status === 401 && !originalRequest._retry) {
         // Special handling for cart/exists endpoint - redirect to login
