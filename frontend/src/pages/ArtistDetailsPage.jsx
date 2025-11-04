@@ -133,9 +133,9 @@ const ArtistDetailsPage = () => {
                   )}
 
                   {bio && (
-                    <p className="text-gray-700 text-base sm:text-lg leading-relaxed">
+                    <div className="text-gray-700 text-base sm:text-lg leading-relaxed whitespace-pre-wrap">
                       {bio}
-                    </p>
+                    </div>
                   )}
                 </div>
               </div>

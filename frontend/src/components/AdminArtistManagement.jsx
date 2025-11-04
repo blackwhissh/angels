@@ -5,6 +5,7 @@ import LoadingSpinner from './LoadingSpinner';
 import ErrorDisplay from './ErrorDisplay';
 import AdminArtistTable from './AdminArtistTable';
 import AdminArtistModal from './AdminArtistModal';
+import ConfirmationModal from './ConfirmationModal';
 
 const AdminArtistManagement = ({ onRefresh }) => {
   const { t } = useTranslation();
@@ -20,6 +21,7 @@ const AdminArtistManagement = ({ onRefresh }) => {
   const [filterType, setFilterType] = useState('');
   const [sortBy, setSortBy] = useState('created');
   const [sortDirection, setSortDirection] = useState('DESC');
+  const [confirmModal, setConfirmModal] = useState({ isOpen: false, artistId: null });
 
   useEffect(() => {
     loadArtists();
@@ -55,11 +57,7 @@ const AdminArtistManagement = ({ onRefresh }) => {
           setIsModalOpen(true);
           break;
         case 'delete':
-          if (window.confirm(t('admin.artists.confirmDelete'))) {
-            await artistAdminApi.deleteArtist(artistId);
-            await loadArtists();
-            onRefresh && onRefresh();
-          }
+          setConfirmModal({ isOpen: true, artistId });
           break;
         default:
           break;
@@ -214,6 +212,25 @@ const AdminArtistManagement = ({ onRefresh }) => {
           onSave={handleModalSave}
         />
       )}
+
+      {/* Confirmation Modal */}
+      <ConfirmationModal
+        isOpen={confirmModal.isOpen}
+        onClose={() => setConfirmModal({ isOpen: false, artistId: null })}
+        onConfirm={async () => {
+          try {
+            await artistAdminApi.deleteArtist(confirmModal.artistId);
+            await loadArtists();
+            onRefresh && onRefresh();
+            setConfirmModal({ isOpen: false, artistId: null });
+          } catch (err) {
+            setError(err.message || t('admin.artists.actionError'));
+          }
+        }}
+        title={t('admin.artists.confirmDelete')}
+        message={t('admin.artists.deleteMessage', 'Are you sure you want to delete this artist? This action cannot be undone.')}
+        variant="danger"
+      />
     </div>
   );
 };

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import auctionAdminApi from '../services/auctionAdminApi';
+import ConfirmationModal from './ConfirmationModal';
 
 const AdminAuctionModal = ({ auction, isOpen, onClose, onCloseAuction, onDelete, onEdit }) => {
   const { t } = useTranslation();
@@ -11,6 +12,7 @@ const AdminAuctionModal = ({ auction, isOpen, onClose, onCloseAuction, onDelete,
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [activeTab, setActiveTab] = useState('details');
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
   useEffect(() => {
     if (isOpen && auction) {
@@ -51,13 +53,17 @@ const AdminAuctionModal = ({ auction, isOpen, onClose, onCloseAuction, onDelete,
   };
 
   const handleDelete = async () => {
-    if (window.confirm(t('adminAuctions.details.confirmDelete'))) {
-      try {
-        await onDelete(auction);
-        onClose();
-      } catch (err) {
-        console.error('Error deleting auction:', err);
-      }
+    setShowDeleteConfirm(true);
+  };
+
+  const confirmDelete = async () => {
+    try {
+      await onDelete(auction);
+      setShowDeleteConfirm(false);
+      onClose();
+    } catch (err) {
+      console.error('Error deleting auction:', err);
+      setError(err.message || t('adminAuctions.details.deleteError'));
     }
   };
 
@@ -349,6 +355,16 @@ const AdminAuctionModal = ({ auction, isOpen, onClose, onCloseAuction, onDelete,
           )}
         </div>
       </div>
+
+      {/* Confirmation Modal */}
+      <ConfirmationModal
+        isOpen={showDeleteConfirm}
+        onClose={() => setShowDeleteConfirm(false)}
+        onConfirm={confirmDelete}
+        title={t('adminAuctions.details.confirmDelete')}
+        message={t('adminAuctions.details.deleteMessage', 'Are you sure you want to delete this auction? This action cannot be undone.')}
+        variant="danger"
+      />
     </div>
   );
 };

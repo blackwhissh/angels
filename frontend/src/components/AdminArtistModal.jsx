@@ -177,8 +177,8 @@ const AdminArtistModal = ({ artist, onClose, onSave }) => {
                   name="artistBioEn"
                   value={formData.artistBioEn}
                   onChange={handleInputChange}
-                  rows={4}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  rows={8}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 whitespace-pre-wrap"
                   placeholder={t('admin.artists.bioEnPlaceholder')}
                 />
               </div>
@@ -191,8 +191,8 @@ const AdminArtistModal = ({ artist, onClose, onSave }) => {
                   name="artistBioKa"
                   value={formData.artistBioKa}
                   onChange={handleInputChange}
-                  rows={4}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  rows={8}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 whitespace-pre-wrap"
                   placeholder={t('admin.artists.bioKaPlaceholder')}
                 />
               </div>

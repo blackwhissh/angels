@@ -6,6 +6,7 @@ import ErrorDisplay from './ErrorDisplay';
 import AdminItemTable from './AdminItemTable';
 import AdminItemModal from './AdminItemModal';
 import AdminMediumsModal from './AdminMediumsModal';
+import ConfirmationModal from './ConfirmationModal';
 
 const AdminItemManagement = ({ onRefresh }) => {
   const { t } = useTranslation();
@@ -28,6 +29,7 @@ const AdminItemManagement = ({ onRefresh }) => {
   const [adminMediums, setAdminMediums] = useState([]);
   const [isMediumsModalOpen, setIsMediumsModalOpen] = useState(false);
   const [selectedItems, setSelectedItems] = useState([]);
+  const [confirmModal, setConfirmModal] = useState({ isOpen: false, action: null, data: null });
 
   useEffect(() => {
     loadItems();
@@ -79,11 +81,11 @@ const AdminItemManagement = ({ onRefresh }) => {
           setIsModalOpen(true);
           break;
         case 'delete':
-          if (window.confirm(t('admin.items.confirmDelete'))) {
-            await itemAdminApi.deleteItem(itemId);
-            await loadItems();
-            onRefresh && onRefresh();
-          }
+          setConfirmModal({
+            isOpen: true,
+            action: 'delete',
+            data: { itemId }
+          });
           break;
         case 'bulkStatusChange':
           for (const id of data.itemIds) {
@@ -94,12 +96,11 @@ const AdminItemManagement = ({ onRefresh }) => {
           onRefresh && onRefresh();
           break;
         case 'bulkDelete':
-          if (window.confirm(t('admin.items.confirmBulkDelete', { count: data.itemIds.length }))) {
-            await itemAdminApi.deleteItems(data.itemIds);
-            setSelectedItems([]);
-            await loadItems();
-            onRefresh && onRefresh();
-          }
+          setConfirmModal({
+            isOpen: true,
+            action: 'bulkDelete',
+            data: { itemIds: data.itemIds }
+          });
           break;
         default:
           break;
@@ -384,6 +385,36 @@ const AdminItemManagement = ({ onRefresh }) => {
           }}
         />
       )}
+
+      {/* Confirmation Modal */}
+      <ConfirmationModal
+        isOpen={confirmModal.isOpen}
+        onClose={() => setConfirmModal({ isOpen: false, action: null, data: null })}
+        onConfirm={async () => {
+          try {
+            if (confirmModal.action === 'delete') {
+              await itemAdminApi.deleteItem(confirmModal.data.itemId);
+              await loadItems();
+              onRefresh && onRefresh();
+            } else if (confirmModal.action === 'bulkDelete') {
+              await itemAdminApi.deleteItems(confirmModal.data.itemIds);
+              setSelectedItems([]);
+              await loadItems();
+              onRefresh && onRefresh();
+            }
+            setConfirmModal({ isOpen: false, action: null, data: null });
+          } catch (err) {
+            setError(err.message || t('admin.items.actionError'));
+          }
+        }}
+        title={confirmModal.action === 'bulkDelete' 
+          ? t('admin.items.confirmBulkDelete', { count: confirmModal.data?.itemIds?.length || 0 })
+          : t('admin.items.confirmDelete')}
+        message={confirmModal.action === 'bulkDelete'
+          ? t('admin.items.bulkDeleteMessage', { count: confirmModal.data?.itemIds?.length || 0 })
+          : t('admin.items.deleteMessage')}
+        variant="danger"
+      />
     </div>
   );
 };

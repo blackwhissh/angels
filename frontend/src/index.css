@@ -4,11 +4,13 @@
 
 body {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+  font-family: "Plus Jakarta Sans", "Noto Sans", -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
     'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
     sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "kern" 1;
+  text-rendering: optimizeLegibility;
 
   -ms-overflow-style: none;  /* IE and Edge */
   scrollbar-width: none;     /* Firefox */
@@ -54,31 +56,57 @@ code {
     monospace;
 }
 
-/* Success notification */
+/* Toast Notifications - Success */
 .Toastify__toast--success {
-  background: #f0fdf4;
-  color: #166534;
-  border-left: 4px solid #22c55e;
+  background: #f0fdf4 !important;
+  color: #166534 !important;
+  border-left: 4px solid #22c55e !important;
 }
 
-/* Error notification */
+.Toastify__progress-bar--success {
+  background: #22c55e !important;
+  height: 3px !important;
+}
+
+/* Toast Notifications - Error */
 .Toastify__toast--error {
-  background: #fef2f2;
-  color: #991b1b;
-  border-left: 4px solid #ef4444;
+  background: #fef2f2 !important;
+  color: #991b1b !important;
+  border-left: 4px solid #ef4444 !important;
+}
+
+.Toastify__progress-bar--error {
+  background: #ef4444 !important;
+  height: 3px !important;
+}
+
+/* Toast Notifications - Warning */
+.Toastify__toast--warning {
+  background: #fffbeb !important;
+  color: #92400e !important;
+  border-left: 4px solid #f59e0b !important;
+}
+
+.Toastify__progress-bar--warning {
+  background: #f59e0b !important;
+  height: 3px !important;
+}
+
+/* Toast Notifications - Info */
+.Toastify__toast--info {
+  background: #eff6ff !important;
+  color: #1e40af !important;
+  border-left: 4px solid #3b82f6 !important;
+}
+
+.Toastify__progress-bar--info {
+  background: #3b82f6 !important;
+  height: 3px !important;
 }
 
 /* Progress bar */
 .Toastify__progress-bar {
-  height: 3px;
-}
-
-.Toastify__progress-bar--success {
-  background: #22c55e;
-}
-
-.Toastify__progress-bar--error {
-  background: #ef4444;
+  height: 3px !important;
 }
 
 
@@ -165,12 +193,18 @@ code {
 @keyframes fadeIn {
   from {
     opacity: 0;
-    transform: translateY(10px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
   }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.2s ease-out;
+}
+
+.animate-slide-in {
+  animation: slideIn 0.3s ease-out;
 }
 
 .slide-in {
@@ -190,6 +224,21 @@ code {
 
 /* Improved focus styles for accessibility */
 .focus-ring:focus {
+  outline: 2px solid #ed8b2a;
+  outline-offset: 2px;
+}
+
+.focus-ring:focus-visible {
+  outline: 2px solid #ed8b2a;
+  outline-offset: 2px;
+}
+
+/* Ensure all interactive elements have proper focus styles */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
   outline: 2px solid #ed8b2a;
   outline-offset: 2px;
 }

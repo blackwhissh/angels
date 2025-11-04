@@ -5,6 +5,7 @@ import LoadingSpinner from './LoadingSpinner';
 import ErrorDisplay from './ErrorDisplay';
 import AdminUserTable from './AdminUserTable';
 import AdminUserModal from './AdminUserModal';
+import ConfirmationModal from './ConfirmationModal';
 
 const AdminUserManagement = ({ onRefresh }) => {
   const { t } = useTranslation();
@@ -19,6 +20,7 @@ const AdminUserManagement = ({ onRefresh }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterRole, setFilterRole] = useState('');
   const [filterStatus, setFilterStatus] = useState('');
+  const [confirmModal, setConfirmModal] = useState({ isOpen: false, userId: null });
 
   useEffect(() => {
     loadUsers();
@@ -64,11 +66,7 @@ const AdminUserManagement = ({ onRefresh }) => {
           onRefresh && onRefresh();
           break;
         case 'delete':
-          if (window.confirm(t('admin.users.confirmDelete'))) {
-            await adminApi.deleteUser(userId);
-            await loadUsers();
-            onRefresh && onRefresh();
-          }
+          setConfirmModal({ isOpen: true, userId });
           break;
         default:
           break;
@@ -215,6 +213,25 @@ const AdminUserManagement = ({ onRefresh }) => {
           onSave={handleModalSave}
         />
       )}
+
+      {/* Confirmation Modal */}
+      <ConfirmationModal
+        isOpen={confirmModal.isOpen}
+        onClose={() => setConfirmModal({ isOpen: false, userId: null })}
+        onConfirm={async () => {
+          try {
+            await adminApi.deleteUser(confirmModal.userId);
+            await loadUsers();
+            onRefresh && onRefresh();
+            setConfirmModal({ isOpen: false, userId: null });
+          } catch (err) {
+            setError(err.message || t('admin.users.actionError'));
+          }
+        }}
+        title={t('admin.users.confirmDelete')}
+        message={t('admin.users.deleteMessage', 'Are you sure you want to delete this user? This action cannot be undone.')}
+        variant="danger"
+      />
     </div>
   );
 };

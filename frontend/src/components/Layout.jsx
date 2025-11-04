@@ -21,8 +21,8 @@ const Layout = () => {
   <div className="relative z-10 flex flex-col min-h-screen">
         <Header />
          {/* Info notice about local purchase */}
-        <div className="bg-yellow-100 text-yellow-900 px-4 py-2 text-center shadow-md">
-          {t("alert")}
+        <div className="bg-warning-50 text-warning-900 px-4 py-2 text-center shadow-soft border-b border-warning-200">
+          <p className="text-sm font-medium">{t("alert")}</p>
         </div>
         <main id="main-content" className="flex-grow">
           <Outlet />

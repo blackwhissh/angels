@@ -6,14 +6,15 @@ const ErrorDisplay = ({ message, onRetry, title }) => {
 
   return (
     <div className="flex flex-col items-center justify-center min-h-[400px] p-8 text-center">
-      <div className="bg-red-50 border border-red-200 rounded-lg p-6 max-w-md w-full">
-        <div className="flex items-center justify-center w-12 h-12 mx-auto mb-4 bg-red-100 rounded-full">
+      <div className="bg-error-50 border border-error-200 rounded-xl p-6 max-w-md w-full shadow-soft">
+        <div className="flex items-center justify-center w-12 h-12 mx-auto mb-4 bg-error-100 rounded-full">
           <svg
-            className="w-6 h-6 text-red-600"
+            className="w-6 h-6 text-error-600"
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
             xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
           >
             <path
               strokeLinecap="round"
@@ -24,18 +25,19 @@ const ErrorDisplay = ({ message, onRetry, title }) => {
           </svg>
         </div>
         
-        <h3 className="text-lg font-semibold text-red-800 mb-2">
+        <h3 className="text-lg font-semibold text-error-800 mb-2">
           {title || t('error.occurred', 'Something went wrong')}
         </h3>
         
-        <p className="text-red-600 mb-4 text-sm">
+        <p className="text-error-600 mb-4 text-sm">
           {message || t('error.generic', 'An unexpected error occurred. Please try again.')}
         </p>
         
         {onRetry && (
           <button
             onClick={onRetry}
-            className="bg-red-600 text-white px-4 py-2 rounded-md hover:bg-red-700 transition-colors button-press focus-ring"
+            className="bg-error-600 text-white px-4 py-2 rounded-xl hover:bg-error-700 focus:outline-none focus:ring-2 focus:ring-error-500 focus:ring-offset-2 transition-colors button-press min-h-[44px]"
+            aria-label={t('error.tryAgain', 'Try Again')}
           >
             {t('error.tryAgain', 'Try Again')}
           </button>
