@@ -18,11 +18,12 @@ export const artistAdminApi = {
   addArtist: async (artistData) => {
     const formData = new FormData();
     
-    // Add text fields
-    formData.append('artistNameEn', artistData.artistNameEn);
-    formData.append('artistNameKa', artistData.artistNameKa);
-    formData.append('artistBioEn', artistData.artistBioEn);
-    formData.append('artistBioKa', artistData.artistBioKa);
+    // Add text fields (preserve line breaks by sending as-is)
+    formData.append('artistNameEn', artistData.artistNameEn || '');
+    formData.append('artistNameKa', artistData.artistNameKa || '');
+    // Preserve all line breaks in bio fields
+    formData.append('artistBioEn', String(artistData.artistBioEn ?? ''));
+    formData.append('artistBioKa', String(artistData.artistBioKa ?? ''));
     
     // Add artist types
     if (artistData.artistTypes && artistData.artistTypes.length > 0) {
@@ -44,18 +45,21 @@ export const artistAdminApi = {
   updateArtist: async (artistId, artistData) => {
     const formData = new FormData();
     
-    // Add text fields only if they have values
-    if (artistData.artistNameEn !== undefined && artistData.artistNameEn !== '') {
-      formData.append('artistNameEn', artistData.artistNameEn);
+    // Add text fields if they are defined
+    if (artistData.artistNameEn !== undefined) {
+      formData.append('artistNameEn', artistData.artistNameEn || '');
     }
-    if (artistData.artistNameKa !== undefined && artistData.artistNameKa !== '') {
-      formData.append('artistNameKa', artistData.artistNameKa);
+    if (artistData.artistNameKa !== undefined) {
+      formData.append('artistNameKa', artistData.artistNameKa || '');
     }
-    if (artistData.artistBioEn !== undefined && artistData.artistBioEn !== '') {
-      formData.append('artistBioEn', artistData.artistBioEn);
+    // Always send bio fields if defined to preserve line breaks (send as-is, including newlines)
+    if (artistData.artistBioEn !== undefined) {
+      // Use the exact value from textarea, preserving all line breaks
+      formData.append('artistBioEn', String(artistData.artistBioEn ?? ''));
     }
-    if (artistData.artistBioKa !== undefined && artistData.artistBioKa !== '') {
-      formData.append('artistBioKa', artistData.artistBioKa);
+    if (artistData.artistBioKa !== undefined) {
+      // Use the exact value from textarea, preserving all line breaks
+      formData.append('artistBioKa', String(artistData.artistBioKa ?? ''));
     }
     
     // Add artist types if provided

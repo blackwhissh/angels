@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import apiClient from "../services/apiClient";
 import { useTranslation } from "react-i18next";
@@ -22,6 +22,9 @@ const ArtistDetailsPage = () => {
   const [error, setError] = useState(null);
   const [page, setPage] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
+  const [isBioExpanded, setIsBioExpanded] = useState(false);
+  const [showExpandButton, setShowExpandButton] = useState(false);
+  const bioRef = useRef(null);
 
   useEffect(() => {
     const fetchArtistAndArtworks = async () => {
@@ -84,6 +87,36 @@ const ArtistDetailsPage = () => {
     }
   }, [page, currentLang]);
 
+  // Reset expanded state when artist or language changes
+  useEffect(() => {
+    setIsBioExpanded(false);
+  }, [artist?.artistId, currentLang]);
+
+  // Check if bio text exceeds 4 rows
+  useEffect(() => {
+    if (bioRef.current && artist) {
+      const bio = currentLang === "ka" ? artist.artistBioKa : artist.artistBioEn;
+      if (bio) {
+        const bioElement = bioRef.current;
+        // Use setTimeout to ensure DOM is fully rendered
+        setTimeout(() => {
+          // Temporarily expand to measure full height
+          const originalMaxHeight = bioElement.style.maxHeight;
+          bioElement.style.maxHeight = 'none';
+          const fullHeight = bioElement.scrollHeight;
+          // Reset to collapsed state
+          bioElement.style.maxHeight = originalMaxHeight || '6rem';
+          // Calculate 4 rows height (approximately 6rem or 96px with line-height 1.5 and text-base)
+          const lineHeight = parseFloat(getComputedStyle(bioElement).lineHeight);
+          const fourRowsHeight = lineHeight * 4;
+          setShowExpandButton(fullHeight > fourRowsHeight);
+        }, 100);
+      } else {
+        setShowExpandButton(false);
+      }
+    }
+  }, [artist, currentLang]);
+
   const handlePageChange = (newPage) => {
     setPage(newPage);
   };
@@ -133,8 +166,53 @@ const ArtistDetailsPage = () => {
                   )}
 
                   {bio && (
-                    <div className="text-gray-700 text-base sm:text-lg leading-relaxed whitespace-pre-wrap">
-                      {bio}
+                    <div className="relative">
+                      <div
+                        ref={bioRef}
+                        className={`text-gray-700 text-base sm:text-lg leading-relaxed whitespace-pre-wrap transition-all duration-300 ease-in-out ${
+                          !isBioExpanded ? 'max-h-24 overflow-hidden' : ''
+                        }`}
+                        style={{
+                          maxHeight: isBioExpanded ? 'none' : '6rem', // 4 rows approximate height
+                        }}
+                      >
+                        {bio}
+                      </div>
+                      
+                      {/* Gradient fade overlay when collapsed */}
+                      {!isBioExpanded && showExpandButton && (
+                        <div 
+                          className="absolute bottom-0 left-0 right-0 h-12 pointer-events-none"
+                          style={{
+                            background: 'linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 1))'
+                          }}
+                        />
+                      )}
+                      
+                      {/* Show More/Show Less button */}
+                      {showExpandButton && (
+                        <button
+                          onClick={() => setIsBioExpanded(!isBioExpanded)}
+                          className="mt-2 text-orange-500 hover:text-orange-600 font-medium text-sm transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-offset-2 rounded px-2 py-1"
+                          aria-label={isBioExpanded ? t("showLess", "Show Less") : t("showMore", "Show More")}
+                        >
+                          {isBioExpanded ? (
+                            <span className="flex items-center gap-1">
+                              {t("showLess", "Show Less")}
+                              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 15l7-7 7 7" />
+                              </svg>
+                            </span>
+                          ) : (
+                            <span className="flex items-center gap-1">
+                              {t("showMore", "Show More")}
+                              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                              </svg>
+                            </span>
+                          )}
+                        </button>
+                      )}
                     </div>
                   )}
                 </div>
