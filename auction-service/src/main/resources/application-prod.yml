@@ -9,6 +9,8 @@ spring:
   kafka:
     consumer:
       bootstrap-servers: kafka:9092
+    producer:
+      bootstrap-servers: kafka:9092
 
 eureka:
   client:

@@ -14,12 +14,27 @@ public class Artist {
     @SequenceGenerator(name = "artist_id_seq", sequenceName = "artist_id_seq", allocationSize = 1)
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "artist_id_seq")
     private Long artistId;
+    
+    @Column(name = "artist_name_en", length = 500)
     private String artistNameEn;
+    
+    @Column(name = "artist_name_ka", length = 500)
     private String artistNameKa;
+    
+    @Lob
+    @Column(name = "artist_bio_en", columnDefinition = "TEXT")
     private String artistBioEn;
+    
+    @Lob
+    @Column(name = "artist_bio_ka", columnDefinition = "TEXT")
     private String artistBioKa;
+    
+    @Column(name = "image_url", length = 2000)
     private String imageUrl;
+    
+    @Column(name = "cloudinary_public_id", length = 500)
     private String cloudinaryPublicId;
+    
     private LocalDateTime created;
     private LocalDateTime updated;
     @ElementCollection(targetClass = ArtistType.class, fetch = FetchType.EAGER)
