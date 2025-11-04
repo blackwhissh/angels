@@ -96,6 +96,7 @@ public class JwtAuthFilter implements GatewayFilterFactory<JwtAuthFilter.Config>
                path.startsWith("/api/item/details/") ||
                path.startsWith("/api/item/artists") ||
                path.startsWith("/api/item/mediums") ||
+               path.startsWith("/api/artist") ||
                path.startsWith("/ws-items") ||
                path.startsWith("/topic") ||
                path.startsWith("/actuator/health") ||
