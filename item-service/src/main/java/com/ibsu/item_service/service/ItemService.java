@@ -9,6 +9,8 @@ import com.ibsu.item_service.kafka.ItemEventProducer;
 import com.ibsu.item_service.exception.AuctionNotClosedException;
 import com.ibsu.item_service.model.Item;
 import com.ibsu.item_service.repository.ItemRepository;
+import com.ibsu.item_service.repository.MediumRepository;
+import com.ibsu.item_service.model.Medium;
 import jakarta.persistence.criteria.Predicate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -34,22 +36,27 @@ public class ItemService {
     private final CloudinaryService cloudinaryService;
     private final ItemEventProducer itemEventProducer;
     private final AuctionClient auctionClient;
+    private final MediumRepository mediumRepository;
 
-    public ItemService(ItemRepository itemRepository, CloudinaryService cloudinaryService, ItemEventProducer itemEventProducer, AuctionClient auctionClient) {
+    public ItemService(ItemRepository itemRepository, CloudinaryService cloudinaryService, ItemEventProducer itemEventProducer, AuctionClient auctionClient, MediumRepository mediumRepository) {
         this.itemRepository = itemRepository;
         this.cloudinaryService = cloudinaryService;
         this.itemEventProducer = itemEventProducer;
         this.auctionClient = auctionClient;
+        this.mediumRepository = mediumRepository;
     }
 
-    public Item addItem(String titleEn, String titleKa, String descriptionEn, String descriptionKa, String size, String medium,
-                        double price, MultipartFile imageFile, LocalDate paintedDate, String artistEn, String artistKa, ItemStatusEnum itemStatus) {
+    public Item addItem(String titleEn, String titleKa, String descriptionEn, String descriptionKa, String size, Long mediumId,
+                        double price, MultipartFile imageFile, LocalDate paintedDate,
+                        String artistEn, String artistKa, Long artistId, ItemStatusEnum itemStatus) {
         LOGGER.info("Adding item: {}", titleEn);
         Map<String, String> imageInfo = cloudinaryService.uploadImage(imageFile, artistEn);
         String publicId = imageInfo.get("public_id");
         String imageUrl = imageInfo.get("url");
+        Medium medium = mediumRepository.findById(mediumId).orElseThrow();
         Item item = new Item(titleEn, titleKa, descriptionEn, descriptionKa, size, medium, price, imageUrl, paintedDate, artistEn, artistKa, itemStatus);
         item.setCloudinaryPublicId(publicId);
+        item.setArtistId(artistId);
         return itemRepository.save(item);
     }
 
@@ -173,7 +180,7 @@ public class ItemService {
             }
 
             if (medium != null && !medium.isEmpty()) {
-                predicates.add(cb.equal(root.get("medium"), medium));
+                predicates.add(cb.equal(root.get("medium").get("name"), medium));
             }
             if (minPrice != null) {
                 predicates.add(cb.greaterThanOrEqualTo(root.get("price"), minPrice));
@@ -196,7 +203,7 @@ public class ItemService {
     }
 
     public List<String> getAllMediums() {
-        return itemRepository.findDistinctMediums();
+        return mediumRepository.findAllActiveNames();
     }
 
     public Page<Item> getAllItems(Pageable pageable) {
@@ -262,7 +269,7 @@ public class ItemService {
     }
 
     public Item updateItemById(Long id, Optional<String> titleEn, Optional<String> titleKa, Optional<String> descriptionEn, Optional<String> descriptionKa, Optional<Double> price,
-                               Optional<String> artistEn, Optional<String> artistKa, Optional<String> size, Optional<String> medium,
+                               Optional<String> artistEn, Optional<String> artistKa, Optional<String> size, Optional<Long> mediumId,
                                Optional<MultipartFile> imageFile, Optional<LocalDate> paintedDate, Optional<ItemStatusEnum> itemStatus) {
         LOGGER.info("Updating item: {}", id);
         Item item = getItemById(id);
@@ -274,7 +281,10 @@ public class ItemService {
         artistEn.ifPresent(item::setArtistEn);
         artistKa.ifPresent(item::setArtistKa);
         size.ifPresent(item::setSize);
-        medium.ifPresent(item::setMedium);
+        if (mediumId.isPresent()) {
+            Medium medium = mediumRepository.findById(mediumId.get()).orElseThrow();
+            item.setMedium(medium);
+        }
         if (imageFile.isPresent()) {
             Map<String, String> imageInfo = cloudinaryService.uploadImage(imageFile.get(), item.getArtistEn());
             item.setCloudinaryPublicId(imageInfo.get("public_id"));
@@ -349,5 +359,13 @@ public class ItemService {
         for (Item item : items) {
             deleteItemFromCloudinary(item);
         }
+    }
+
+    @Transactional
+    public void deleteByArtist(Long artistId) {
+        LOGGER.info("Deleting items by artist: {}", artistId);
+        List<Long> allByArtistId = itemRepository.findAllByArtistId(artistId).stream().map(Item::getItemId).toList();
+        LOGGER.info("Found {} items", allByArtistId.size());
+        deleteItems(allByArtistId);
     }
 }

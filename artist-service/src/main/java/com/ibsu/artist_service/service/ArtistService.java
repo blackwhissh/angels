@@ -2,10 +2,12 @@ package com.ibsu.artist_service.service;
 
 import com.ibsu.artist_service.dto.AddArtistDTO;
 import com.ibsu.artist_service.dto.UpdateArtistDTO;
+import com.ibsu.artist_service.kafka.ArtistEventProducer;
 import com.ibsu.artist_service.model.Artist;
 import com.ibsu.artist_service.repository.ArtistRepository;
 import com.ibsu.artist_service.utils.ArtistToPreview;
 import com.ibsu.common.dto.ArtistPreviewDTO;
+import com.ibsu.common.event.ArtistDeletedEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
@@ -24,10 +26,12 @@ public class ArtistService {
     private static final Logger LOGGER = LoggerFactory.getLogger(ArtistService.class);
     private final ArtistRepository artistRepository;
     private final CloudinaryService cloudinaryService;
+    private final ArtistEventProducer artistEventProducer;
 
-    public ArtistService(ArtistRepository artistRepository, CloudinaryService cloudinaryService) {
+    public ArtistService(ArtistRepository artistRepository, CloudinaryService cloudinaryService, ArtistEventProducer artistEventProducer) {
         this.artistRepository = artistRepository;
         this.cloudinaryService = cloudinaryService;
+        this.artistEventProducer = artistEventProducer;
     }
 
     public Artist getArtistById(Long artistId) {
@@ -70,7 +74,25 @@ public class ArtistService {
     @Transactional
     public void deleteArtist(Long artistId) {
         LOGGER.info("Deleting artist {}", artistId);
-        artistRepository.deleteById(artistId);
+        Artist artist = artistRepository.findById(artistId).orElseThrow(IllegalArgumentException::new);
+
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                    String publicId = artist.getCloudinaryPublicId();
+                    if (publicId != null && !publicId.isBlank()) {
+                        try {
+                            cloudinaryService.deleteImage(publicId);
+                            LOGGER.info("Deleted Cloudinary image: {}", publicId);
+                        } catch (Exception e) {
+                            LOGGER.error("Failed to delete Cloudinary image for artist {}: {}", artist.getArtistId(), e.getMessage());
+                        }
+                    }
+            }
+        });
+
+        artistEventProducer.sendArtistDeletedEvent(new ArtistDeletedEvent(artistId));
+        artistRepository.delete(artist);
     }
 
     @Transactional

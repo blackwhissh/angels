@@ -5,6 +5,7 @@ import LoadingSpinner from './LoadingSpinner';
 import ErrorDisplay from './ErrorDisplay';
 import AdminItemTable from './AdminItemTable';
 import AdminItemModal from './AdminItemModal';
+import AdminMediumsModal from './AdminMediumsModal';
 
 const AdminItemManagement = ({ onRefresh }) => {
   const { t } = useTranslation();
@@ -24,6 +25,8 @@ const AdminItemManagement = ({ onRefresh }) => {
   const [sortDirection, setSortDirection] = useState('DESC');
   const [artists, setArtists] = useState([]);
   const [mediums, setMediums] = useState([]);
+  const [adminMediums, setAdminMediums] = useState([]);
+  const [isMediumsModalOpen, setIsMediumsModalOpen] = useState(false);
   const [selectedItems, setSelectedItems] = useState([]);
 
   useEffect(() => {
@@ -49,12 +52,14 @@ const AdminItemManagement = ({ onRefresh }) => {
 
   const loadArtistsAndMediums = async () => {
     try {
-      const [artistsResponse, mediumsResponse] = await Promise.all([
+      const [artistsResponse, mediumsNamesResponse, mediumsAdminResponse] = await Promise.all([
         itemAdminApi.getAllArtistsWithNames(),
-        itemAdminApi.getAllMediums()
+        itemAdminApi.getAllMediums(),
+        itemAdminApi.getAdminMediums()
       ]);
       setArtists(artistsResponse);
-      setMediums(mediumsResponse);
+      setMediums(mediumsNamesResponse);
+      setAdminMediums(mediumsAdminResponse);
     } catch (err) {
       console.error('Failed to load artists and mediums:', err);
     }
@@ -161,7 +166,7 @@ const AdminItemManagement = ({ onRefresh }) => {
     
     const matchesStatus = !filterStatus || item.itemStatus === filterStatus;
     const matchesArtist = !filterArtist || item.artistEn === filterArtist;
-    const matchesMedium = !filterMedium || item.medium === filterMedium;
+    const matchesMedium = !filterMedium || item.medium?.name === filterMedium;
     
     return matchesSearch && matchesStatus && matchesArtist && matchesMedium;
   });
@@ -182,16 +187,24 @@ const AdminItemManagement = ({ onRefresh }) => {
             {t('admin.items.subtitle')}
           </p>
         </div>
-        <button
-          onClick={() => {
-            setSelectedItem(null);
-            setIsModalOpen(true);
-          }}
-          className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg flex items-center space-x-2 transition-colors"
-        >
-          <span>➕</span>
-          <span>{t('admin.items.addItem')}</span>
-        </button>
+        <div className="flex gap-2">
+          <button
+            onClick={() => setIsMediumsModalOpen(true)}
+            className="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-lg transition-colors"
+          >
+            {t('admin.items.manageMediums', { defaultValue: 'Manage Mediums' })}
+          </button>
+          <button
+            onClick={() => {
+              setSelectedItem(null);
+              setIsModalOpen(true);
+            }}
+            className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg flex items-center space-x-2 transition-colors"
+          >
+            <span>➕</span>
+            <span>{t('admin.items.addItem')}</span>
+          </button>
+        </div>
       </div>
 
       {/* Filters and Sorting */}
@@ -357,9 +370,18 @@ const AdminItemManagement = ({ onRefresh }) => {
         <AdminItemModal
           item={selectedItem}
           artists={artists}
-          mediums={mediums}
+          mediums={adminMediums}
           onClose={handleModalClose}
           onSave={handleModalSave}
+        />
+      )}
+
+      {isMediumsModalOpen && (
+        <AdminMediumsModal
+          onClose={async () => {
+            setIsMediumsModalOpen(false);
+            await loadArtistsAndMediums();
+          }}
         />
       )}
     </div>

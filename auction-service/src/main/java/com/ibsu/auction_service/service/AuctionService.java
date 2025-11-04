@@ -338,7 +338,7 @@ public class AuctionService {
         LOGGER.info("Getting auction status for item: {}", itemId);
         Optional<Auction> auction = auctionRepository.findByItemId(itemId);
         // No auction found for this item
-        return auction.map(Auction::getAuctionStatus).orElseThrow(AuctionNotFoundException::new);
+        return auction.map(Auction::getAuctionStatus).orElse(null);
     }
 
     /**

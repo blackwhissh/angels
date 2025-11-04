@@ -24,8 +24,11 @@ public class Item {
     private Double price;
     private String artistEn;
     private String artistKa;
+    private Long artistId;
     private String size;
-    private String medium;
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    @JoinColumn(name = "medium_id", nullable = false)
+    private Medium medium;
     private String imageUrl;
     private String cloudinaryPublicId;
     private LocalDateTime publishDate;
@@ -41,12 +44,12 @@ public class Item {
         this.cloudinaryPublicId = cloudinaryPublicId;
     }
 
-    public Item(String titleEn, String titleKa, String descriptionEn, String descriptionKa, String size, String medium, Double price,
+    public Item(String titleEn, String titleKa, String descriptionEn, String descriptionKa, String size, Medium medium, Double price,
                 String imageUrl, LocalDate paintedDate, String artistEn, String artistKa) {
         this(titleEn, titleKa, descriptionEn, descriptionKa, size, medium, price, imageUrl, paintedDate, artistEn, artistKa, ItemStatusEnum.AVAILABLE);
     }
 
-    public Item(String titleEn, String titleKa, String descriptionEn, String descriptionKa, String size, String medium, Double price,
+    public Item(String titleEn, String titleKa, String descriptionEn, String descriptionKa, String size, Medium medium, Double price,
                 String imageUrl, LocalDate paintedDate, String artistEn, String artistKa, ItemStatusEnum itemStatus) {
         this.titleEn = titleEn;
         this.titleKa = titleKa;
@@ -153,11 +156,11 @@ public class Item {
         this.size = size;
     }
 
-    public String getMedium() {
+    public Medium getMedium() {
         return medium;
     }
 
-    public void setMedium(String medium) {
+    public void setMedium(Medium medium) {
         this.medium = medium;
     }
 
@@ -175,5 +178,13 @@ public class Item {
 
     public void setItemStatus(ItemStatusEnum itemStatus) {
         this.itemStatus = itemStatus;
+    }
+
+    public Long getArtistId() {
+        return artistId;
+    }
+
+    public void setArtistId(Long artistId) {
+        this.artistId = artistId;
     }
 }

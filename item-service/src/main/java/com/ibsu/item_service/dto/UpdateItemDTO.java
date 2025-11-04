@@ -33,8 +33,8 @@ public record UpdateItemDTO (
         Optional<@Size(max = 50, message = "Size must not exceed 50 characters")
                 String> size,
         
-        Optional<@Size(max = 50, message = "Medium must not exceed 50 characters")
-                String> medium,
+        Optional<@Positive(message = "Medium ID must be positive")
+                Long> mediumId,
         
         Optional<MultipartFile> imageFile,
         

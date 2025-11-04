@@ -9,10 +9,11 @@ const AdminItemModal = ({ item, artists, mediums, onClose, onSave }) => {
     descriptionEn: '',
     descriptionKa: '',
     size: '',
-    medium: '',
+    mediumId: '',
     price: '',
     artistEn: '',
     artistKa: '',
+    artistId: '',
     paintedDate: '',
     imageFile: null,
     existingImageUrl: '',
@@ -32,10 +33,11 @@ const AdminItemModal = ({ item, artists, mediums, onClose, onSave }) => {
         descriptionEn: item.descriptionEn || '',
         descriptionKa: item.descriptionKa || '',
         size: item.size || '',
-        medium: item.medium || '',
+        mediumId: item.medium?.id || '',
         price: item.price || '',
         artistEn: item.artistEn || '',
         artistKa: item.artistKa || '',
+        artistId: item.artistId || '',
         paintedDate: item.paintedDate ? new Date(item.paintedDate).toISOString().split('T')[0] : '',
         imageFile: null,
         existingImageUrl: item.imageUrl || '',
@@ -49,10 +51,11 @@ const AdminItemModal = ({ item, artists, mediums, onClose, onSave }) => {
         descriptionEn: '',
         descriptionKa: '',
         size: '',
-        medium: '',
+        mediumId: '',
         price: '',
         artistEn: '',
         artistKa: '',
+        artistId: '',
         paintedDate: '',
         imageFile: null,
         existingImageUrl: '',
@@ -105,7 +108,8 @@ const AdminItemModal = ({ item, artists, mediums, onClose, onSave }) => {
     setFormData(prev => ({
       ...prev,
       artistEn: artist.artistNameEn,
-      artistKa: artist.artistNameKa
+      artistKa: artist.artistNameKa,
+      artistId: artist.artistId
     }));
     setArtistSearchTerm(artist.artistNameEn);
     setShowArtistDropdown(false);
@@ -139,7 +143,7 @@ const AdminItemModal = ({ item, artists, mediums, onClose, onSave }) => {
       newErrors.size = t('admin.items.errors.sizeRequired');
     }
 
-    if (!formData.medium.trim()) {
+    if (!formData.mediumId) {
       newErrors.medium = t('admin.items.errors.mediumRequired');
     }
 
@@ -404,16 +408,16 @@ const AdminItemModal = ({ item, artists, mediums, onClose, onSave }) => {
                   {t('admin.items.medium')} *
                 </label>
                 <select
-                  name="medium"
-                  value={formData.medium}
+                  name="mediumId"
+                  value={formData.mediumId}
                   onChange={handleInputChange}
                   className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
                     errors.medium ? 'border-red-500' : 'border-gray-300'
                   }`}
                 >
                   <option value="">{t('admin.items.selectMedium')}</option>
-                  {mediums.map((medium, index) => (
-                    <option key={index} value={medium}>{medium}</option>
+                  {mediums.map((medium) => (
+                    <option key={medium.id} value={medium.id}>{medium.name}</option>
                   ))}
                 </select>
                 {errors.medium && (

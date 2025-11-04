@@ -1,6 +1,7 @@
 package com.ibsu.item_service.kafka;
 
 import com.ibsu.common.enums.ItemStatusEnum;
+import com.ibsu.common.event.ArtistDeletedEvent;
 import com.ibsu.common.event.ItemsReservedEvent;
 import com.ibsu.common.event.OrderCanceledEvent;
 import com.ibsu.common.event.OrderConfirmedEvent;
@@ -36,6 +37,19 @@ public class ItemEventListener {
             }
 
             messagingTemplate.convertAndSend("/topic/items/removed", new ItemsRemovedDTO(event.getItemIds()));
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    @KafkaListener(topics = "artist.deleted")
+    public void handleArtistDeleted(ArtistDeletedEvent event) {
+        LOGGER.info("Received artist deleted request: {}", event.artistId());
+        try {
+            if (event.artistId() != null) {
+                itemService.deleteByArtist(event.artistId());
+            }
+
         } catch (Exception e) {
             throw new RuntimeException(e);
         }

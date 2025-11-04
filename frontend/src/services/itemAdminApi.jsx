@@ -32,10 +32,11 @@ export const itemAdminApi = {
     formData.append('descriptionEn', itemData.descriptionEn);
     formData.append('descriptionKa', itemData.descriptionKa);
     formData.append('size', itemData.size);
-    formData.append('medium', itemData.medium);
+    formData.append('mediumId', itemData.mediumId);
     formData.append('price', itemData.price.toString());
     formData.append('artistEn', itemData.artistEn);
     formData.append('artistKa', itemData.artistKa);
+    formData.append('artistId', itemData.artistId);
     formData.append('paintedDate', itemData.paintedDate);
     
     // Add image file
@@ -79,8 +80,8 @@ export const itemAdminApi = {
     if (itemData.size !== undefined && itemData.size !== '') {
       formData.append('size', itemData.size);
     }
-    if (itemData.medium !== undefined && itemData.medium !== '') {
-      formData.append('medium', itemData.medium);
+    if (itemData.mediumId !== undefined && itemData.mediumId !== '') {
+      formData.append('mediumId', itemData.mediumId);
     }
     if (itemData.price !== undefined && itemData.price !== '') {
       formData.append('price', itemData.price.toString());
@@ -138,6 +139,17 @@ export const itemAdminApi = {
   // Get all mediums
   getAllMediums: async () => {
     const response = await apiClient.get('/item/mediums');
+    return response.data;
+  },
+
+  // Admin mediums (full objects)
+  getAdminMediums: async () => {
+    const response = await apiClient.get('/item/admin/mediums');
+    return response.data;
+  },
+
+  createMedium: async (payload) => {
+    const response = await apiClient.post('/item/admin/mediums', payload);
     return response.data;
   },
 

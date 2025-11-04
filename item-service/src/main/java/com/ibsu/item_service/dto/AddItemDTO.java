@@ -27,9 +27,8 @@ public class AddItemDTO {
     @Size(max = 50, message = "Size must not exceed 50 characters")
     private String size;
     
-    @NotBlank(message = "Medium is required")
-    @Size(max = 50, message = "Medium must not exceed 50 characters")
-    private String medium;
+    @NotNull(message = "Medium is required")
+    private Long mediumId;
     
     @NotNull(message = "Price is required")
     @Positive(message = "Price must be positive")
@@ -50,6 +49,9 @@ public class AddItemDTO {
     @NotBlank(message = "Artist name in Georgian is required")
     @Size(max = 100, message = "Artist name in Georgian must not exceed 100 characters")
     private String artistKa;
+
+    @NotNull(message = "Artist ID is required")
+    private Long artistId;
     
     private ItemStatusEnum itemStatus;
 
@@ -93,12 +95,12 @@ public class AddItemDTO {
         this.size = size;
     }
 
-    public String getMedium() {
-        return medium;
+    public Long getMediumId() {
+        return mediumId;
     }
 
-    public void setMedium(String medium) {
-        this.medium = medium;
+    public void setMediumId(Long mediumId) {
+        this.mediumId = mediumId;
     }
 
     public double getPrice() {
@@ -148,5 +150,13 @@ public class AddItemDTO {
 
     public void setArtistKa(String artistKa) {
         this.artistKa = artistKa;
+    }
+
+    public Long getArtistId() {
+        return artistId;
+    }
+
+    public void setArtistId(Long artistId) {
+        this.artistId = artistId;
     }
 }

@@ -28,8 +28,10 @@ public interface ItemRepository extends JpaRepository<Item, Long>, JpaSpecificat
     @Query("SELECT DISTINCT i.artistKa FROM Item i WHERE i.itemStatus = 'AVAILABLE'")
     List<String> findDistinctArtistsKa();
 
-    @Query("SELECT DISTINCT i.medium FROM Item i WHERE i.itemStatus = 'AVAILABLE'")
+    @Query("SELECT DISTINCT i.medium.name FROM Item i WHERE i.itemStatus = 'AVAILABLE'")
     List<String> findDistinctMediums();
 
     Page<ImagePreview> findImagesByArtistEnIgnoreCase(Pageable pageable, String artist);
+
+    List<Item> findAllByArtistId(Long artistId);
 }

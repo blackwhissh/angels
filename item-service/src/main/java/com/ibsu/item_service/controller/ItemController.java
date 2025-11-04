@@ -131,7 +131,7 @@ public class ItemController {
     public ResponseEntity<Item> updateItem(@RequestParam("id") Long itemId, @Valid @ModelAttribute UpdateItemDTO updateItemDTO) {
         return ResponseEntity.ok(itemService.updateItemById(
                 itemId, updateItemDTO.titleEn(), updateItemDTO.titleKa(), updateItemDTO.descriptionEn(), updateItemDTO.descriptionKa(), updateItemDTO.price(),
-                updateItemDTO.artistEn(), updateItemDTO.artistKa(), updateItemDTO.size(), updateItemDTO.medium(), updateItemDTO.imageFile(),
+                updateItemDTO.artistEn(), updateItemDTO.artistKa(), updateItemDTO.size(), updateItemDTO.mediumId(), updateItemDTO.imageFile(),
                 updateItemDTO.paintedDate(), updateItemDTO.itemStatus()
         ));
     }
@@ -145,8 +145,8 @@ public class ItemController {
         }
         Item saved = itemService.addItem(
                 addItemDTO.getTitleEn(), addItemDTO.getTitleKa(), addItemDTO.getDescriptionEn(), addItemDTO.getDescriptionKa(), addItemDTO.getSize(),
-                addItemDTO.getMedium(), addItemDTO.getPrice(), addItemDTO.getImageFile(),
-                addItemDTO.getPaintedDate(), addItemDTO.getArtistEn(), addItemDTO.getArtistKa(), addItemDTO.getItemStatus()
+                addItemDTO.getMediumId(), addItemDTO.getPrice(), addItemDTO.getImageFile(), addItemDTO.getPaintedDate(),
+                addItemDTO.getArtistEn(), addItemDTO.getArtistKa(), addItemDTO.getArtistId(),addItemDTO.getItemStatus()
         );
 
         ItemPreviewDTO dto = mapToDto(saved);

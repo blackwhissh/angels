@@ -132,7 +132,7 @@ const AdminItemTable = ({
                     {formatPrice(item.price)}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                    {item.medium || '-'}
+                    {item.medium?.name || '-'}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
                     {getStatusBadge(item.itemStatus)}
