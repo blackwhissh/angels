@@ -10,7 +10,7 @@ const Navbar = ({ onNavigate }) => {
   const navItems = [
     { to: "/", label: t("home") },
     { to: "/shop", label: t("shop.title") },
-    { to: "/artist/get/1", label: t("privateCollection.title") },
+    { to: "/artist/get/6", label: t("privateCollection.title") },
     ...(userId
       ? [
           { to: "/cart", label: t("cart.title") },
