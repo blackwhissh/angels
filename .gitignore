@@ -1,0 +1,198 @@
+# ============================================
+# Maven / Java
+# ============================================
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
+*.class
+*.jar
+*.war
+*.ear
+*.nar
+hs_err_pid*
+replay_pid*
+
+# ============================================
+# Node.js / Frontend
+# ============================================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+.pnp
+.pnp.js
+package-lock.json
+yarn.lock
+
+# Build outputs
+frontend/build/
+frontend/dist/
+frontend/.vite/
+frontend/.cache/
+
+# ============================================
+# IDE - IntelliJ IDEA
+# ============================================
+.idea/
+*.iws
+*.iml
+*.ipr
+out/
+
+# ============================================
+# IDE - Eclipse
+# ============================================
+.classpath
+.project
+.settings/
+.factorypath
+.apt_generated
+.sts4-cache/
+
+# ============================================
+# IDE - VS Code
+# ============================================
+.vscode/
+*.code-workspace
+
+# ============================================
+# IDE - NetBeans
+# ============================================
+nbproject/private/
+nbbuild/
+dist/
+nbdist/
+.nb-gradle/
+
+# ============================================
+# Spring Boot
+# ============================================
+.springBeans
+application-*.yml
+!application-docker.yml
+!application-prod.yml
+!application.yml
+application-local.yml
+application-dev.yml
+
+# ============================================
+# Environment Variables
+# ============================================
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+*.env
+*.secret
+
+# ============================================
+# Logs
+# ============================================
+logs/
+*.log
+*.log.*
+log/
+
+# ============================================
+# OS Files
+# ============================================
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+Desktop.ini
+$RECYCLE.BIN/
+*.cab
+*.msi
+*.msix
+*.msm
+*.msp
+*.lnk
+
+# Linux
+*~
+.directory
+.Trash-*
+
+# ============================================
+# Docker
+# ============================================
+*.dockerignore.bak
+docker-compose.override.yml
+.docker/
+
+
+# ============================================
+# Testing
+# ============================================
+coverage/
+.nyc_output/
+*.lcov
+test-results/
+surefire-reports/
+failsafe-reports/
+*.test.log
+
+# ============================================
+# Temporary Files
+# ============================================
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+*~
+.cache/
+.tmp/
+tmp/
+temp/
+
+# ============================================
+# Build Tools
+# ============================================
+.gradle/
+build/
+.gradletasknamecache
+gradle-app.setting
+!gradle-wrapper.jar
+.gradlew
+
+# ============================================
+# Other
+# ============================================
+HELP.md
+*.pid
+*.seed
+*.pid.lock
+snyk.exe
+*.exe
+*.dll
+*.so
+*.dylib
+
+# ============================================
+# Generated Files
+# ============================================
+generated-sources/
+generated-test-sources/
+generated/
+.apt_generated/
+

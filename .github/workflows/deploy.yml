@@ -1,0 +1,133 @@
+name: CI/CD Deployment
+
+on:
+  push:
+    branches:
+      - cicd
+
+jobs:
+  detect-changes:
+    runs-on: ubuntu-latest
+    outputs:
+      services: ${{ steps.changes.outputs.services }}
+      rebuild-all: ${{ steps.changes.outputs.rebuild-all }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Detect changed services
+        id: changes
+        run: |
+          echo "Detecting changed services..."
+          
+          # Get changed files
+          if [ "${{ github.event.before }}" = "0000000000000000000000000000000000000000" ]; then
+            # First commit, all files changed
+            CHANGED_FILES=$(git diff --name-only --diff-filter=A HEAD)
+          else
+            CHANGED_FILES=$(git diff --name-only ${{ github.event.before }} ${{ github.sha }})
+          fi
+          
+          echo "Changed files:"
+          echo "$CHANGED_FILES"
+          
+          # Check for root-level changes that require full rebuild
+          REBUILD_ALL=false
+          if echo "$CHANGED_FILES" | grep -qE "^(pom\.xml|docker-compose\.prod\.yml|\.env\.prod|Dockerfile)$|^common/"; then
+            REBUILD_ALL=true
+            echo "Root-level or common module changed - will rebuild all services"
+          fi
+          
+          # Detect changed services
+          SERVICES=()
+          
+          if [ "$REBUILD_ALL" = "true" ]; then
+            SERVICES=("eureka-server" "api-gateway" "auth-service" "profile-service" "order-service" "item-service" "cart-service" "artist-service" "auction-service" "frontend")
+          else
+            # Check each service directory
+            if echo "$CHANGED_FILES" | grep -qE "^eureka-server/"; then
+              SERVICES+=("eureka-server")
+            fi
+            if echo "$CHANGED_FILES" | grep -qE "^api-gateway/"; then
+              SERVICES+=("api-gateway")
+            fi
+            if echo "$CHANGED_FILES" | grep -qE "^auth-service/"; then
+              SERVICES+=("auth-service")
+            fi
+            if echo "$CHANGED_FILES" | grep -qE "^profile-service/"; then
+              SERVICES+=("profile-service")
+            fi
+            if echo "$CHANGED_FILES" | grep -qE "^order-service/"; then
+              SERVICES+=("order-service")
+            fi
+            if echo "$CHANGED_FILES" | grep -qE "^item-service/"; then
+              SERVICES+=("item-service")
+            fi
+            if echo "$CHANGED_FILES" | grep -qE "^cart-service/"; then
+              SERVICES+=("cart-service")
+            fi
+            if echo "$CHANGED_FILES" | grep -qE "^artist-service/"; then
+              SERVICES+=("artist-service")
+            fi
+            if echo "$CHANGED_FILES" | grep -qE "^auction-service/"; then
+              SERVICES+=("auction-service")
+            fi
+            if echo "$CHANGED_FILES" | grep -qE "^frontend/"; then
+              SERVICES+=("frontend")
+            fi
+          fi
+          
+          # Convert array to comma-separated string
+          SERVICES_STR=$(IFS=','; echo "${SERVICES[*]}")
+          
+          echo "services=$SERVICES_STR" >> $GITHUB_OUTPUT
+          echo "rebuild-all=$REBUILD_ALL" >> $GITHUB_OUTPUT
+          
+          echo "Services to rebuild: $SERVICES_STR"
+          
+          if [ -z "$SERVICES_STR" ]; then
+            echo "No services changed, skipping deployment"
+            exit 0
+          fi
+
+  deploy:
+    needs: detect-changes
+    runs-on: ubuntu-latest
+    if: needs.detect-changes.outputs.services != ''
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          ssh-keyscan -H ${{ secrets.SERVER_HOST }} >> ~/.ssh/known_hosts
+
+      - name: Deploy to server
+        env:
+          SERVER_HOST: ${{ secrets.SERVER_HOST }}
+          SERVER_USER: ${{ secrets.SERVER_USER }}
+          SERVICES: ${{ needs.detect-changes.outputs.services }}
+          REBUILD_ALL: ${{ needs.detect-changes.outputs.rebuild-all }}
+        run: |
+          echo "Deploying services: $SERVICES"
+          echo "Rebuild all: $REBUILD_ALL"
+          
+          # Create deployment command
+          DEPLOY_CMD="cd ${{ secrets.SERVER_DEPLOY_PATH }} && bash scripts/deploy.sh '$SERVICES' $REBUILD_ALL"
+          
+          # Execute deployment via SSH
+          ssh -o StrictHostKeyChecking=no $SERVER_USER@$SERVER_HOST "$DEPLOY_CMD"
+          
+          if [ $? -ne 0 ]; then
+            echo "Deployment failed!"
+            exit 1
+          fi
+          
+          echo "Deployment completed successfully!"
+
+

@@ -37,7 +37,7 @@ function DashboardPage() {
   };
 
   // Slide indices
-  const slides = [1, 2, 3, 4];
+  const slides = [1, 2, 3];
 
   return (
     <div className="flex flex-col flex-grow px-4 sm:px-6 md:px-8 lg:px-16">
