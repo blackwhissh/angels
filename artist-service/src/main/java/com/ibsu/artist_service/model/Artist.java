@@ -21,12 +21,10 @@ public class Artist {
     @Column(name = "artist_name_ka", length = 500)
     private String artistNameKa;
     
-    @Lob
-    @Column(name = "artist_bio_en", columnDefinition = "TEXT")
+    @Column(name = "artist_bio_en", length = 2500)
     private String artistBioEn;
     
-    @Lob
-    @Column(name = "artist_bio_ka", columnDefinition = "TEXT")
+    @Column(name = "artist_bio_ka", length = 2500)
     private String artistBioKa;
     
     @Column(name = "image_url", length = 2000)
