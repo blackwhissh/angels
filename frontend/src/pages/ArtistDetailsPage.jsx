@@ -89,7 +89,8 @@ const ArtistDetailsPage = () => {
   }, [page, currentLang]);
 
   useEffect(() => {
-    // Recalculate bio overflow when artist or language changes
+    // Recalculate bio overflow when artist, language, or loading state changes
+    if (loading) return;
     setIsBioExpanded(false);
     const el = bioRef.current;
     if (!el) return;
@@ -98,7 +99,7 @@ const ArtistDetailsPage = () => {
       setBioFullHeight(el.scrollHeight);
     });
     return () => cancelAnimationFrame(rAF);
-  }, [artist, currentLang]);
+  }, [artist, currentLang, loading]);
 
   const handlePageChange = (newPage) => {
     setPage(newPage);
