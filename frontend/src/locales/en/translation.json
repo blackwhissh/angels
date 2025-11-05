@@ -762,6 +762,7 @@
       "totalBids": "Total Bids",
       "totalRevenue": "Total Revenue"
     }
-  }
-
+  },
+  "showMore": "Show More",
+  "showLess": "Show Less"
 }

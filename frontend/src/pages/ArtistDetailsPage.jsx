@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import apiClient from "../services/apiClient";
 import { useTranslation } from "react-i18next";
@@ -22,6 +22,10 @@ const ArtistDetailsPage = () => {
   const [error, setError] = useState(null);
   const [page, setPage] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
+  const [isBioExpanded, setIsBioExpanded] = useState(false);
+  const [bioOverflows, setBioOverflows] = useState(false);
+  const bioRef = useRef(null);
+  const [bioFullHeight, setBioFullHeight] = useState(0);
 
   useEffect(() => {
     const fetchArtistAndArtworks = async () => {
@@ -84,6 +88,18 @@ const ArtistDetailsPage = () => {
     }
   }, [page, currentLang]);
 
+  useEffect(() => {
+    // Recalculate bio overflow when artist or language changes
+    setIsBioExpanded(false);
+    const el = bioRef.current;
+    if (!el) return;
+    const rAF = requestAnimationFrame(() => {
+      setBioOverflows(el.scrollHeight > el.clientHeight + 1);
+      setBioFullHeight(el.scrollHeight);
+    });
+    return () => cancelAnimationFrame(rAF);
+  }, [artist, currentLang]);
+
   const handlePageChange = (newPage) => {
     setPage(newPage);
   };
@@ -112,7 +128,7 @@ const ArtistDetailsPage = () => {
           <div className="layout-content-container flex flex-col max-w-[1200px] w-full">
             
             {/* Artist Preview Section */}
-            <div className="bg-white rounded-2xl shadow-lg p-6 mb-8">
+            <div className="bg-white rounded-2xl shadow-lg p-6 mb-8 relative">
               <div className="flex flex-col md:flex-row items-center md:items-start gap-6">
                 {/* Artist Image */}
                 <div
@@ -133,12 +149,50 @@ const ArtistDetailsPage = () => {
                   )}
 
                   {bio && (
-                    <div className="text-gray-700 text-base sm:text-lg leading-relaxed whitespace-pre-wrap">
-                      {bio}
+                    <div className="relative">
+                      <div
+                        ref={bioRef}
+                        id="artist-bio"
+                        className="overflow-hidden text-gray-700 text-base sm:text-lg leading-relaxed whitespace-pre-wrap transition-[height] duration-500 ease-in-out"
+                        style={{ height: isBioExpanded ? (bioFullHeight || undefined) : 105 }}
+                      >
+                        {bio}
+                      </div>
+
+                      {!isBioExpanded && bioOverflows && (
+                        <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-12 bg-gradient-to-t from-white to-transparent" />
+                      )}
                     </div>
                   )}
                 </div>
               </div>
+              {bioOverflows && !isBioExpanded && (
+                <div className="pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 transform z-10">
+                  <button
+                    type="button"
+                    onClick={() => setIsBioExpanded((v) => !v)}
+                    className="pointer-events-auto text-sm font-medium text-orange-600 hover:text-orange-700 focus:outline-none bg-white px-4 py-1.5 rounded-full shadow-sm"
+                    aria-expanded={isBioExpanded}
+                    aria-controls="artist-bio"
+                  >
+                    {t("showMore", "Show more")}
+                  </button>
+                </div>
+              )}
+
+              {bioOverflows && isBioExpanded && (
+                <div className="mt-4 flex justify-center">
+                  <button
+                    type="button"
+                    onClick={() => setIsBioExpanded((v) => !v)}
+                    className="text-sm font-medium text-orange-600 hover:text-orange-700 focus:outline-none bg-white px-4 py-1.5 rounded-full shadow-sm"
+                    aria-expanded={isBioExpanded}
+                    aria-controls="artist-bio"
+                  >
+                    {t("showLess", "Show less")}
+                  </button>
+                </div>
+              )}
             </div>
 
             {/* Artworks Section */}
