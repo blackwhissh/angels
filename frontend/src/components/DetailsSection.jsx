@@ -7,7 +7,7 @@ const DetailsSection = ({ item, t }) => (
       {[
         [t("artist"), item.artist],
         [t("size"), item.size],
-        [t("medium"), item.medium],
+        [t("medium"), item?.medium?.name || item?.mediumName || "-"],
         [t("date"), item.paintedDate],
       ].map(([label, value]) => (
         <div

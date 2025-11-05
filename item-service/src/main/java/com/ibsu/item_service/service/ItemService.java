@@ -332,7 +332,6 @@ public class ItemService {
         return itemRepository.findAll((root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
 
-            predicates.add(cb.equal(root.get("itemStatus"), ItemStatusEnum.AVAILABLE));
 
             if ("ka".equalsIgnoreCase(lang)) {
                 predicates.add(cb.equal(root.get("artistKa"), artist));
