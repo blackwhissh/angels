@@ -16,14 +16,32 @@ const AdminAuctionEditModal = ({ auction, isOpen, onClose, onSave }) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
+  // Helper function to convert ISO string to datetime-local format (extracts UTC time without conversion)
+  const formatISOForInput = (isoString) => {
+    // ISO format: "YYYY-MM-DDTHH:mm:ss.sssZ"
+    // datetime-local format: "YYYY-MM-DDTHH:mm"
+    // Extract the date and time part directly (treat as UTC, no conversion)
+    if (!isoString) return '';
+    return isoString.slice(0, 16);
+  };
+
+  // Helper function to convert datetime-local string to ISO string (treats input as UTC, no timezone conversion)
+  const convertToISOString = (datetimeLocalString) => {
+    // datetime-local format: "YYYY-MM-DDTHH:mm"
+    // We need to convert it to ISO format: "YYYY-MM-DDTHH:mm:ss.sssZ"
+    // Treat the input as UTC (no timezone conversion)
+    if (!datetimeLocalString) return null;
+    return `${datetimeLocalString}:00.000Z`;
+  };
+
   useEffect(() => {
     if (isOpen && auction) {
       setFormData({
         startPrice: auction.startPrice || '',
         reservePrice: auction.reservePrice || '',
         bidIncrement: auction.bidIncrement || '',
-        startTime: auction.startTime ? new Date(auction.startTime).toISOString().slice(0, 16) : '',
-        endTime: auction.endTime ? new Date(auction.endTime).toISOString().slice(0, 16) : '',
+        startTime: formatISOForInput(auction.startTime),
+        endTime: formatISOForInput(auction.endTime),
         auctionStatus: auction.status || '',
         descriptionEn: auction.descriptionEn || '',
         descriptionKa: auction.descriptionKa || ''
@@ -52,8 +70,8 @@ const AdminAuctionEditModal = ({ auction, isOpen, onClose, onSave }) => {
       if (formData.startPrice) updateData.startPrice = parseFloat(formData.startPrice);
       if (formData.reservePrice) updateData.reservePrice = parseFloat(formData.reservePrice);
       if (formData.bidIncrement) updateData.bidIncrement = parseFloat(formData.bidIncrement);
-      if (formData.startTime) updateData.startTime = new Date(formData.startTime).toISOString();
-      if (formData.endTime) updateData.endTime = new Date(formData.endTime).toISOString();
+      if (formData.startTime) updateData.startTime = convertToISOString(formData.startTime);
+      if (formData.endTime) updateData.endTime = convertToISOString(formData.endTime);
       if (formData.auctionStatus) updateData.auctionStatus = formData.auctionStatus;
       if (formData.descriptionEn) updateData.descriptionEn = formData.descriptionEn;
       if (formData.descriptionKa) updateData.descriptionKa = formData.descriptionKa;

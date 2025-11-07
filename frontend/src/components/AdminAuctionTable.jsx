@@ -34,6 +34,15 @@ const AdminAuctionTable = ({
     return date.toLocaleDateString() + ' ' + date.toLocaleTimeString();
   };
 
+  const formatDateWithTimeBelow = (dateString) => {
+    if (!dateString) return { date: '-', time: '' };
+    const date = new Date(dateString);
+    return {
+      date: date.toLocaleDateString(),
+      time: date.toLocaleTimeString()
+    };
+  };
+
   const formatPrice = (price) => {
     return price ? `$${price.toFixed(2)}` : '-';
   };
@@ -60,8 +69,10 @@ const AdminAuctionTable = ({
   return (
     <div className="bg-white shadow overflow-hidden sm:rounded-md">
       <div className="px-4 py-5 sm:p-6">
-        <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
+        <div className="overflow-x-auto -mx-4 sm:mx-0">
+          <div className="inline-block min-w-full align-middle">
+            <div className="overflow-hidden">
+              <table className="min-w-full divide-y divide-gray-200" style={{ minWidth: '1200px' }}>
             <thead className="bg-gray-50">
               <tr>
                 <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
@@ -75,28 +86,28 @@ const AdminAuctionTable = ({
                     className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
                   />
                 </th>
-                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">
                   {t('adminAuctions.table.auctionId')}
                 </th>
-                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">
                   {t('adminAuctions.table.title')}
                 </th>
-                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">
                   {t('adminAuctions.table.artist')}
                 </th>
-                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">
                   {t('adminAuctions.table.currentBid')}
                 </th>
-                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">
                   {t('adminAuctions.table.status')}
                 </th>
-                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">
                   {t('adminAuctions.table.startTime')}
                 </th>
-                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">
                   {t('adminAuctions.table.endTime')}
                 </th>
-                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">
                   {t('adminAuctions.table.actions')}
                 </th>
               </tr>
@@ -133,7 +144,7 @@ const AdminAuctionTable = ({
                     </div>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                    {auction.artistEn}
+                    {auction.artistEn || auction.item?.artistEn || '-'}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                     {formatPrice(auction.currentMaxBidPrice)}
@@ -143,46 +154,66 @@ const AdminAuctionTable = ({
                       {t(`adminAuctions.status.${auction.status?.toLowerCase()}`)}
                     </span>
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                    {formatDate(auction.startTime)}
+                  <td className="px-6 py-4 text-sm text-gray-500">
+                    {(() => {
+                      const { date, time } = formatDateWithTimeBelow(auction.startTime);
+                      return (
+                        <div className="flex flex-col">
+                          <span className="whitespace-nowrap">{date}</span>
+                          {time && <span className="text-xs text-gray-400 whitespace-nowrap">{time}</span>}
+                        </div>
+                      );
+                    })()}
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                    {formatDate(auction.endTime)}
+                  <td className="px-6 py-4 text-sm text-gray-500">
+                    {(() => {
+                      const { date, time } = formatDateWithTimeBelow(auction.endTime);
+                      return (
+                        <div className="flex flex-col">
+                          <span className="whitespace-nowrap">{date}</span>
+                          {time && <span className="text-xs text-gray-400 whitespace-nowrap">{time}</span>}
+                        </div>
+                      );
+                    })()}
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
-                    <button
-                      onClick={() => onViewDetails(auction)}
-                      className="text-blue-600 hover:text-blue-900"
-                    >
-                      {t('adminAuctions.table.viewDetails')}
-                    </button>
-                    <button
-                      onClick={() => onEdit(auction)}
-                      className="text-green-600 hover:text-green-900"
-                    >
-                      {t('adminAuctions.table.edit')}
-                    </button>
-                    {auction.status === 'ACTIVE' && (
+                  <td className="px-6 py-4 text-sm font-medium">
+                    <div className="flex flex-col space-y-1">
                       <button
-                        onClick={() => onClose(auction)}
-                        className="text-orange-600 hover:text-orange-900"
+                        onClick={() => onViewDetails(auction)}
+                        className="text-blue-600 hover:text-blue-900 whitespace-nowrap text-left"
                       >
-                        {t('adminAuctions.table.close')}
+                        {t('adminAuctions.table.viewDetails')}
                       </button>
-                    )}
-                    {(auction.status === 'ENDED' || auction.status === 'CLOSED') && (
                       <button
-                        onClick={() => onDelete(auction)}
-                        className="text-red-600 hover:text-red-900"
+                        onClick={() => onEdit(auction)}
+                        className="text-green-600 hover:text-green-900 whitespace-nowrap text-left"
                       >
-                        {t('adminAuctions.table.delete')}
+                        {t('adminAuctions.table.edit')}
                       </button>
-                    )}
+                      {auction.status === 'ACTIVE' && (
+                        <button
+                          onClick={() => onClose(auction)}
+                          className="text-orange-600 hover:text-orange-900 whitespace-nowrap text-left"
+                        >
+                          {t('adminAuctions.table.close')}
+                        </button>
+                      )}
+                      {(auction.status === 'ENDED' || auction.status === 'CLOSED') && (
+                        <button
+                          onClick={() => onDelete(auction)}
+                          className="text-red-600 hover:text-red-900 whitespace-nowrap text-left"
+                        >
+                          {t('adminAuctions.table.delete')}
+                        </button>
+                      )}
+                    </div>
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+              </table>
+            </div>
+          </div>
         </div>
       </div>
     </div>

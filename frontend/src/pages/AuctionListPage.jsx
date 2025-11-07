@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import apiClient from '../services/apiClient';
 import LoadingSpinner from '../components/LoadingSpinner';
@@ -36,12 +36,6 @@ const AuctionListPage = () => {
     fetchAuctions();
   }, [currentPage, filters]);
 
-  useEffect(() => {
-    if (accessToken && userId) {
-      fetchUserFavorites();
-    }
-  }, [accessToken, userId]);
-
   const fetchAuctions = async () => {
     try {
       setLoading(true);
@@ -68,11 +62,18 @@ const AuctionListPage = () => {
     }
   };
 
-  const fetchUserFavorites = async () => {
+  const fetchUserFavorites = useCallback(async (auctionList = []) => {
+    if (!accessToken || !userId) {
+      return;
+    }
+
     try {
-      if (auctions.length === 0) return;
+      if (!auctionList.length) {
+        setFavorites(new Set());
+        return;
+      }
       
-      const favoriteAuctions = auctions.map(auction => auction.auctionId);
+      const favoriteAuctions = auctionList.map(auction => auction.auctionId);
       const favoritePromises = favoriteAuctions.map(auctionId =>
         apiClient.get(`/auctions/${auctionId}/favorite/status`)
       );
@@ -90,7 +91,15 @@ const AuctionListPage = () => {
     } catch (err) {
       console.error('Error fetching user favorites:', err);
     }
-  };
+  }, [accessToken, userId]);
+
+  useEffect(() => {
+    if (accessToken && userId && auctions.length > 0) {
+      fetchUserFavorites(auctions);
+    } else if (auctions.length === 0) {
+      setFavorites(new Set());
+    }
+  }, [accessToken, userId, auctions, fetchUserFavorites]);
 
   const toggleFavorite = async (auctionId) => {
     if (!accessToken) {

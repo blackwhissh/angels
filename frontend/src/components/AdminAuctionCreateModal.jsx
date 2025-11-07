@@ -26,6 +26,25 @@ const AdminAuctionCreateModal = ({ isOpen, onClose, onSave }) => {
   const [items, setItems] = useState([]);
   const [loadingItems, setLoadingItems] = useState(false);
 
+  // Helper function to format date for datetime-local input (uses local time, not UTC)
+  const formatDateForInput = (date) => {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    const hours = String(date.getHours()).padStart(2, '0');
+    const minutes = String(date.getMinutes()).padStart(2, '0');
+    return `${year}-${month}-${day}T${hours}:${minutes}`;
+  };
+
+  // Helper function to convert datetime-local string to ISO string (treats input as UTC, no timezone conversion)
+  const convertToISOString = (datetimeLocalString) => {
+    // datetime-local format: "YYYY-MM-DDTHH:mm"
+    // We need to convert it to ISO format: "YYYY-MM-DDTHH:mm:ss.sssZ"
+    // Treat the input as UTC (no timezone conversion)
+    if (!datetimeLocalString) return null;
+    return `${datetimeLocalString}:00.000Z`;
+  };
+
   useEffect(() => {
     if (isOpen) {
       loadItems();
@@ -33,12 +52,13 @@ const AdminAuctionCreateModal = ({ isOpen, onClose, onSave }) => {
       // Set default times (1 hour from now for start, 7 days from now for end)
       const now = new Date();
       const startTime = new Date(now.getTime() + 60 * 60 * 1000); // 1 hour from now
+      console.log(startTime);
       const endTime = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000); // 7 days from now
       
       setFormData(prev => ({
         ...prev,
-        startTime: startTime.toISOString().slice(0, 16),
-        endTime: endTime.toISOString().slice(0, 16)
+        startTime: formatDateForInput(startTime),
+        endTime: formatDateForInput(endTime)
       }));
     }
   }, [isOpen]);
@@ -108,8 +128,8 @@ const AdminAuctionCreateModal = ({ isOpen, onClose, onSave }) => {
         descriptionEn: formData.descriptionEn,
         descriptionKa: formData.descriptionKa,
         imageUrl: formData.imageUrl,
-        startTime: new Date(formData.startTime).toISOString(),
-        endTime: new Date(formData.endTime).toISOString(),
+        startTime: convertToISOString(formData.startTime),
+        endTime: convertToISOString(formData.endTime),
         startPrice: parseInt(formData.startPrice),
         reservePrice: formData.reservePrice ? parseInt(formData.reservePrice) : null,
         bidIncrement: parseInt(formData.bidIncrement),

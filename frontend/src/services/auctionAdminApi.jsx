@@ -23,6 +23,7 @@ const auctionAdminApi = {
 
   // Create new auction
   createAuction: async (auctionData) => {
+    console.log(auctionData);
     const response = await apiClient.post('/auctions/create', auctionData);
     return response.data;
   },
